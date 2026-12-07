@@ -6,10 +6,12 @@ using UnityEngine;
 namespace BelowTheCity.Vehicles
 {
     /// <summary>
-    /// On the player: finds the nearest vehicle and handles the Enter/Exit buttons.
+    /// Oyuncunun üzerinde durur: yakındaki aracı bulur, F tuşuyla biner ve iner.
+    /// Kamera değişimi, input haritası değişimi, oyuncuyu gizleme gibi işleri
+    /// DriverModeSwitcher yapar; bu sınıf yalnızca "ne zaman, hangi araca" kararını verir.
     ///
-    /// STUDENT-OWNED GAMEPLAY CODE — Docs/STUDENT_GUIDE_PART1.md §3.
-    /// Mode switching (camera, input map, hiding the player) is already done by DriverModeSwitcher.
+    /// IDrivable bir ARAYÜZ (interface): "binilebilir her şey şu metotlara sahiptir" der.
+    /// Bu sayede kamyonet, taksi, ileride tekne... hepsi bu kodla çalışır.
     /// </summary>
     public sealed class VehicleEnterExit : MonoBehaviour
     {
@@ -18,19 +20,20 @@ namespace BelowTheCity.Vehicles
         [SerializeField, Min(0.5f)] private float searchRadius = 3f;
         [SerializeField] private LayerMask vehicleLayers;
 
-        private readonly Collider[] overlapBuffer = new Collider[8];
+        // Her karede yeni dizi oluşturmamak için bir kez ayırıyoruz (çöp üretmez).
+        // Bir araçta 7-8 collider olabiliyor (gövde + 4 tekerlek...), o yüzden 16.
+        private readonly Collider[] overlapBuffer = new Collider[16];
         private IDrivable nearest;
 
-        /// <summary>The vehicle currently driven, or null.</summary>
         public IDrivable CurrentVehicle { get; private set; }
-
-        /// <summary>For the PART 2 world-space "F - Sür" prompt.</summary>
         public IDrivable NearestVehicle => nearest;
+        /// <summary>İleride "F - Sür" yazısını göstermek için.</summary>
         public event Action<IDrivable> NearestVehicleChanged;
 
         private void OnEnable()
         {
             if (input == null) return;
+            // Tuşa her basıldığında bu metotlar çağrılır (polling değil, event)
             input.EnterVehiclePressed += TryEnter;
             input.ExitVehiclePressed += TryExit;
         }
@@ -44,6 +47,7 @@ namespace BelowTheCity.Vehicles
 
         private void Update()
         {
+            // Araçtayken etrafa bakmaya gerek yok
             var found = CurrentVehicle == null ? FindNearestVehicle() : null;
             if (!ReferenceEquals(found, nearest))
             {
@@ -52,45 +56,70 @@ namespace BelowTheCity.Vehicles
             }
         }
 
-        // =====================================================================
-        // TODO(STUDENT) F — Find the nearest free vehicle (Guide §3.1)
-        //   int count = Physics.OverlapSphereNonAlloc(transform.position, searchRadius,
-        //                   overlapBuffer, vehicleLayers, QueryTriggerInteraction.Ignore);
-        //   for i < count: var d = overlapBuffer[i].GetComponentInParent<IDrivable>();
-        //       skip null / d.IsOccupied; keep the one with the smallest sqr distance
-        //       to (d as Component).transform.position.
-        //   return best (or null).
-        // =====================================================================
+        // ---------------------------------------------------------------------
+        // EN YAKIN BOŞ ARACI BUL
+        // ---------------------------------------------------------------------
         private IDrivable FindNearestVehicle()
         {
-            return null;
+            // Oyuncunun etrafında searchRadius yarıçaplı bir küre içindeki,
+            // sadece "Vehicle" katmanındaki collider'ları bul.
+            int count = Physics.OverlapSphereNonAlloc(transform.position, searchRadius,
+                overlapBuffer, vehicleLayers, QueryTriggerInteraction.Ignore);
+
+            IDrivable best = null;
+            float bestSqrDistance = float.MaxValue;
+
+            for (int i = 0; i < count; i++)
+            {
+                // Çarptığımız collider aracın bir parçası (ör. tekerlek). IDrivable,
+                // aracın kök objesinde; GetComponentInParent yukarı doğru arar.
+                var drivable = overlapBuffer[i].GetComponentInParent<IDrivable>();
+                if (drivable == null || drivable.IsOccupied) continue;
+
+                // Uzaklığın karesini kullanıyoruz: karekök hesaplamaya gerek yok, karşılaştırma aynı.
+                var vehicleTransform = ((Component)drivable).transform;
+                float sqr = (vehicleTransform.position - transform.position).sqrMagnitude;
+                if (sqr < bestSqrDistance)
+                {
+                    bestSqrDistance = sqr;
+                    best = drivable;
+                }
+            }
+            return best;
         }
 
-        // =====================================================================
-        // TODO(STUDENT) G — Enter (Guide §3.2)
-        //   if CurrentVehicle != null || nearest == null -> return
-        //   if !nearest.TryEnter(gameObject) -> return
-        //   CurrentVehicle = nearest;  modeSwitcher.EnterDrivingMode(CurrentVehicle);
-        // =====================================================================
+        // ---------------------------------------------------------------------
+        // BİN (F)
+        // ---------------------------------------------------------------------
         private void TryEnter()
         {
+            if (CurrentVehicle != null || nearest == null) return;  // zaten araçtayım / yakında araç yok
+            if (!nearest.TryEnter(gameObject)) return;              // araç dolu olabilir
+
+            CurrentVehicle = nearest;
+            modeSwitcher.EnterDrivingMode(CurrentVehicle);           // kamera, input, gizleme
         }
 
-        // =====================================================================
-        // TODO(STUDENT) H — Exit (Guide §3.3)
-        //   if CurrentVehicle == null -> return
-        //   if !CurrentVehicle.CanExitNow -> return          (too fast: PART 2 shows a hint)
-        //   if !CurrentVehicle.TryGetExitPose(out pos, out yaw) -> return
-        //   CurrentVehicle.Exit();  modeSwitcher.ExitDrivingMode(pos, yaw);  CurrentVehicle = null;
-        // =====================================================================
+        // ---------------------------------------------------------------------
+        // İN (F)
+        // ---------------------------------------------------------------------
         private void TryExit()
         {
+            if (CurrentVehicle == null) return;
+            if (!CurrentVehicle.CanExitNow) return;   // 8 km/s üstünde inilmez
+
+            // Boş ve güvenli bir çıkış noktası yoksa araçta kal
+            if (!CurrentVehicle.TryGetExitPose(out Vector3 position, out float yaw)) return;
+
+            CurrentVehicle.Exit();
+            modeSwitcher.ExitDrivingMode(position, yaw);
+            CurrentVehicle = null;
         }
 
         private void OnDrawGizmosSelected()
         {
             Gizmos.color = new Color(1f, 0.8f, 0.1f, 0.5f);
-            Gizmos.DrawWireSphere(transform.position, searchRadius);
+            Gizmos.DrawWireSphere(transform.position, searchRadius); // arama küresi
         }
     }
 }

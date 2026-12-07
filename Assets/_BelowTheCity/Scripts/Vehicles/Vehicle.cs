@@ -6,7 +6,7 @@ namespace BelowTheCity.Vehicles
 {
     /// <summary>
     /// IDrivable implementation: seat, camera target, exit points and occupancy.
-    /// TryGetExitPose is student-owned (safe exit). Everything else is plumbing.
+    /// TryGetExitPose: güvenli çıkış (kapsül + zemin kontrolü).
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public sealed class Vehicle : MonoBehaviour, IDrivable
@@ -53,39 +53,61 @@ namespace BelowTheCity.Vehicles
             DriverExited?.Invoke();
         }
 
-        // =====================================================================
-        // TODO(STUDENT) E — Safe exit (Guide §3.3)
-        // For each exit point in order:
-        //   1) bottom = p.position + Vector3.up * exitCapsuleRadius;
-        //      top    = p.position + Vector3.up * (exitCapsuleHeight - exitCapsuleRadius);
-        //      if Physics.CheckCapsule(bottom, top, exitCapsuleRadius, exitBlockers,
-        //                              QueryTriggerInteraction.Ignore) -> blocked, continue
-        //   2) Physics.Raycast(p.position + Vector3.up, Vector3.down, out hit,
-        //                      maxGroundDistance + 1f, exitBlockers, Ignore) must hit,
-        //      and hit.collider must NOT be on the "Water" layer -> else continue
-        //   3) position = hit.point; yaw = transform.eulerAngles.y; return true;
-        // If none is free: return false (the player stays in the car, show a HUD hint in PART 2).
-        // The placeholder below ignores obstacles: replace it.
-        // =====================================================================
+        // Kapsülü yerden biraz yukarıda başlatıyoruz; yoksa kaldırım/zemin ile çakışır
+        // ve her çıkış noktası "dolu" sanılır.
+        private const float GroundClearance = 0.3f;
+
+        // ---------------------------------------------------------------------
+        // GÜVENLİ ÇIKIŞ
+        // Her çıkış noktasını sırayla dene (önce sürücü tarafı):
+        //   1) Orada insan boyunda bir kapsül sığar mı? (duvar, başka araç var mı?)
+        //   2) Altında zemin var mı, ve bu zemin su DEĞİL mi?
+        // İkisi de tamamsa oraya in. Hiçbiri olmazsa false döner, oyuncu araçta kalır.
+        // ---------------------------------------------------------------------
         public bool TryGetExitPose(out Vector3 position, out float yaw)
         {
-            yaw = transform.eulerAngles.y;
-            if (exitPoints.Length > 0 && exitPoints[0] != null)
+            int waterLayer = LayerMask.NameToLayer("Water");
+
+            foreach (var point in exitPoints)
             {
-                position = exitPoints[0].position;
+                if (point == null) continue;
+
+                // 1) Kapsülün alt ve üst küre merkezleri
+                Vector3 bottom = point.position + Vector3.up * (GroundClearance + exitCapsuleRadius);
+                Vector3 top = point.position + Vector3.up * (exitCapsuleHeight - exitCapsuleRadius);
+
+                // CheckCapsule: bu hacimde herhangi bir collider var mı? (trigger'ları yok say)
+                if (Physics.CheckCapsule(bottom, top, exitCapsuleRadius, exitBlockers, QueryTriggerInteraction.Ignore))
+                    continue; // dolu, sıradaki noktayı dene
+
+                // 2) 1 m yukarıdan aşağı ışın at: zemin bul
+                Vector3 rayStart = point.position + Vector3.up;
+                if (!Physics.Raycast(rayStart, Vector3.down, out RaycastHit hit, maxGroundDistance + 1f,
+                        exitBlockers, QueryTriggerInteraction.Ignore))
+                    continue; // altında boşluk var
+
+                if (hit.collider.gameObject.layer == waterLayer)
+                    continue; // denize inme
+
+                // 3) Bulduk
+                position = hit.point;
+                yaw = transform.eulerAngles.y;   // araçla aynı yöne bak
                 return true;
             }
-            position = transform.position + transform.right * -2f;
-            return true;
+
+            position = default;
+            yaw = 0f;
+            return false;
         }
 
+        // Sahne görünümünde aracı seçince çıkış kapsüllerini yeşil çizer (hata ayıklama için)
         private void OnDrawGizmosSelected()
         {
             Gizmos.color = new Color(0.2f, 1f, 0.6f, 0.6f);
             foreach (var p in exitPoints)
             {
                 if (p == null) continue;
-                Gizmos.DrawWireSphere(p.position + Vector3.up * exitCapsuleRadius, exitCapsuleRadius);
+                Gizmos.DrawWireSphere(p.position + Vector3.up * (GroundClearance + exitCapsuleRadius), exitCapsuleRadius);
                 Gizmos.DrawWireSphere(p.position + Vector3.up * (exitCapsuleHeight - exitCapsuleRadius), exitCapsuleRadius);
                 Gizmos.DrawLine(p.position + Vector3.up, p.position + Vector3.down * maxGroundDistance);
             }

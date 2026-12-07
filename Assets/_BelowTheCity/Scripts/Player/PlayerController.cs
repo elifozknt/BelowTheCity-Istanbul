@@ -6,32 +6,35 @@ using UnityEngine;
 namespace BelowTheCity.Player
 {
     /// <summary>
-    /// Third-person CharacterController movement.
+    /// Üçüncü şahıs karakter hareketi (CharacterController tabanlı).
     ///
-    /// ┌──────────────────────────────────────────────────────────────────────────┐
-    /// │ STUDENT-OWNED GAMEPLAY CODE (rubric: "Gameplay code must be written by   │
-    /// │ you"). The plumbing (fields, events, Update order, Teleport) is ready.   │
-    /// │ Fill every method marked TODO(STUDENT) following                          │
-    /// │ Docs/STUDENT_GUIDE_PART1.md §1. Until then the player stands still but   │
-    /// │ the project compiles and runs.                                            │
-    /// └──────────────────────────────────────────────────────────────────────────┘
+    /// NASIL ÇALIŞIR? Her karede (Update) sırasıyla:
+    ///   1) Yerde miyim?                         -> UpdateGrounding
+    ///   2) Nereye, ne hızla gitmek istiyorum?    -> ComputeDesiredPlanarVelocity
+    ///   3) Mevcut hızı o hedefe yavaşça yaklaştır -> Accelerate
+    ///   4) Karakteri gittiği yöne çevir          -> RotateTowards
+    ///   5) Zıplama + yerçekimi                   -> HandleJumpAndGravity
+    ///   6) Hepsini tek seferde uygula            -> controller.Move
+    ///
+    /// Yatay hız (planarVelocity) ve dikey hız (verticalVelocity) AYRI tutulur.
+    /// Böylece zıplarken yürüme hızın bozulmaz, yürürken yerçekimi bozulmaz.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public sealed class PlayerController : MonoBehaviour
     {
-        [SerializeField] private PlayerMotorSettings settings;
-        [SerializeField] private PlayerInputReader input;
-        [SerializeField] private CameraLookController cameraLook;
+        [SerializeField] private PlayerMotorSettings settings;   // tüm ayarlar burada (SO_PlayerMotor)
+        [SerializeField] private PlayerInputReader input;        // klavye/gamepad değerleri
+        [SerializeField] private CameraLookController cameraLook; // kameranın yatay açısı (yaw)
 
         private CharacterController controller;
 
-        // --- runtime state (read these in your TODO methods) ---
-        private Vector3 planarVelocity;      // world-space XZ velocity
-        private float verticalVelocity;      // Y velocity
+        // --- Anlık durum ---
+        private Vector3 planarVelocity;      // dünya uzayında XZ hızı (m/s)
+        private float verticalVelocity;      // Y hızı (m/s) - zıplama artı, düşme eksi
         private bool isGrounded;
-        private float lastGroundedTime = float.NegativeInfinity;
-        private float lastJumpPressedTime = float.NegativeInfinity;
-        private float turnVelocity;          // ref value for Mathf.SmoothDampAngle
+        private float lastGroundedTime = float.NegativeInfinity;    // en son ne zaman yerdeydim
+        private float lastJumpPressedTime = float.NegativeInfinity; // en son ne zaman Space'e bastım
+        private float turnVelocity;          // SmoothDampAngle'ın kendi iç hafızası
         private bool controlEnabled = true;
 
         public Vector3 Velocity => planarVelocity + Vector3.up * verticalVelocity;
@@ -40,9 +43,9 @@ namespace BelowTheCity.Player
         public bool IsSprinting { get; private set; }
         public PlayerMotorSettings Settings => settings;
 
-        /// <summary>Raise when a jump actually starts (animation, audio listen to this).</summary>
+        /// <summary>Zıplama başladığında (animasyon/ses dinler).</summary>
         public event Action Jumped;
-        /// <summary>Raise on the frame the player touches the ground after being airborne.</summary>
+        /// <summary>Havadan yere değdiği karede.</summary>
         public event Action Landed;
 
         private void Awake()
@@ -60,6 +63,8 @@ namespace BelowTheCity.Player
             if (input != null) input.JumpPressed -= OnJumpPressed;
         }
 
+        // Space'e basıldığı ANI kaydediyoruz; zıplamayı hemen yapmıyoruz.
+        // Böylece "jump buffer" yapabiliyoruz (aşağıda 5. adım).
         private void OnJumpPressed() => lastJumpPressedTime = Time.time;
 
         private void Update()
@@ -71,85 +76,131 @@ namespace BelowTheCity.Player
             UpdateGrounding();
             Vector3 desired = ComputeDesiredPlanarVelocity();
             planarVelocity = Accelerate(planarVelocity, desired, dt);
-            RotateTowards(desired, dt);
+            RotateTowards(desired);
             HandleJumpAndGravity(dt);
 
+            // Hız (m/s) x süre (s) = bu karedeki yer değiştirme (m)
             controller.Move(Velocity * dt);
         }
 
-        // =====================================================================
-        // TODO(STUDENT) 1 — Grounding
-        // Guide §1.2. Steps:
-        //   a) bool wasGrounded = isGrounded;  isGrounded = controller.isGrounded;
-        //   b) if grounded: lastGroundedTime = Time.time;
-        //   c) if (!wasGrounded && isGrounded) -> Landed?.Invoke();
-        // =====================================================================
+        // ---------------------------------------------------------------------
+        // 1) YERDE MİYİM?
+        // controller.isGrounded, bir ÖNCEKİ Move çağrısının sonucudur:
+        // "aşağı doğru hareket ederken bir şeye çarptım mı?"
+        // ---------------------------------------------------------------------
         private void UpdateGrounding()
         {
-            isGrounded = controller.isGrounded; // placeholder: replace with the full version
+            bool wasGrounded = isGrounded;
+            isGrounded = controller.isGrounded;
+
+            if (isGrounded) lastGroundedTime = Time.time;
+
+            // Önceki karede havadaydım, şimdi yerdeyim => iniş anı
+            if (!wasGrounded && isGrounded) Landed?.Invoke();
         }
 
-        // =====================================================================
-        // TODO(STUDENT) 2 — Camera-relative target velocity
-        // Guide §1.3. Steps:
-        //   a) Vector2 move = input.Move; clamp its magnitude to 1.
-        //   b) Build a yaw-only rotation from cameraLook.Yaw
-        //      (Quaternion.Euler(0, yaw, 0)) and rotate (move.x, 0, move.y) by it.
-        //   c) IsSprinting = input.SprintHeld && move.sqrMagnitude > 0.01f;
-        //   d) speed = IsSprinting ? settings.runSpeed : settings.walkSpeed;
-        //   e) return direction * speed * move.magnitude;   (analog stick = partial speed)
-        // =====================================================================
+        // ---------------------------------------------------------------------
+        // 2) HEDEF HIZ (kameraya göre)
+        // W tuşu dünyanın kuzeyine değil, KAMERANIN baktığı yöne götürmeli.
+        // ---------------------------------------------------------------------
         private Vector3 ComputeDesiredPlanarVelocity()
         {
-            return Vector3.zero;
+            // Klavyede çapraz (W+D) basınca vektör uzunluğu 1.41 olur;
+            // ClampMagnitude ile 1'e sınırlıyoruz ki çapraz gidiş daha hızlı olmasın.
+            Vector2 move = Vector2.ClampMagnitude(input.Move, 1f);
+
+            // Sadece kameranın YATAY açısını kullanıyoruz (pitch değil).
+            // Pitch'i de kullansaydık yukarı bakınca karakter yavaşlardı.
+            float yaw = cameraLook != null ? cameraLook.Yaw : transform.eulerAngles.y;
+            Quaternion cameraYaw = Quaternion.Euler(0f, yaw, 0f);
+
+            // Girdi (x = sağ/sol, y = ileri/geri) -> 3D yön (x, 0, z), sonra kameraya göre döndür
+            Vector3 direction = cameraYaw * new Vector3(move.x, 0f, move.y);
+
+            IsSprinting = input.SprintHeld && move.sqrMagnitude > 0.01f;
+            float speed = IsSprinting ? settings.runSpeed : settings.walkSpeed;
+
+            // direction'ın uzunluğu = çubuğa ne kadar bastığın (0..1).
+            // Gamepad çubuğunu yarım itersen yarım hızla yürürsün.
+            return direction * speed;
         }
 
-        // =====================================================================
-        // TODO(STUDENT) 3 — Acceleration
-        // Guide §1.4. Use settings.groundAcceleration when grounded, else airAcceleration.
-        //   return Vector3.MoveTowards(current, target, accel * dt);
-        // =====================================================================
+        // ---------------------------------------------------------------------
+        // 3) İVME
+        // Hız bir anda hedefe zıplamasın; saniyede "accel" m/s kadar yaklaşsın.
+        // MoveTowards sabit ivme verir ve kare hızından bağımsızdır (dt ile çarpıyoruz).
+        // ---------------------------------------------------------------------
         private Vector3 Accelerate(Vector3 current, Vector3 target, float dt)
         {
-            return current;
+            // Havada daha az kontrol: düşük ivme
+            float accel = isGrounded ? settings.groundAcceleration : settings.airAcceleration;
+            return Vector3.MoveTowards(current, target, accel * dt);
         }
 
-        // =====================================================================
-        // TODO(STUDENT) 4 — Face the movement direction
-        // Guide §1.5. If desired.sqrMagnitude > 0.01:
-        //   targetYaw = Mathf.Atan2(desired.x, desired.z) * Mathf.Rad2Deg;
-        //   yaw = Mathf.SmoothDampAngle(transform.eulerAngles.y, targetYaw,
-        //                               ref turnVelocity, settings.rotationSmoothTime);
-        //   transform.rotation = Quaternion.Euler(0, yaw, 0);
-        // =====================================================================
-        private void RotateTowards(Vector3 desired, float dt)
+        // ---------------------------------------------------------------------
+        // 4) GİTTİĞİ YÖNE DÖN
+        // ---------------------------------------------------------------------
+        private void RotateTowards(Vector3 desired)
         {
+            // Hareket yoksa dönme (yoksa karakter durunca kuzeye döner)
+            if (desired.sqrMagnitude < 0.01f) return;
+
+            // Atan2(x, z): XZ düzlemindeki bir yönün açısını derece cinsinden verir
+            float targetYaw = Mathf.Atan2(desired.x, desired.z) * Mathf.Rad2Deg;
+
+            // SmoothDampAngle, 350° -> 10° geçişinde kısa yoldan (20°) döner.
+            // Lerp kullansaydık 340° geri dönerdi.
+            float yaw = Mathf.SmoothDampAngle(transform.eulerAngles.y, targetYaw,
+                ref turnVelocity, settings.rotationSmoothTime);
+
+            transform.rotation = Quaternion.Euler(0f, yaw, 0f);
         }
 
-        // =====================================================================
-        // TODO(STUDENT) 5 — Jump (with coyote time + jump buffer) and gravity
-        // Guide §1.6. Steps:
-        //   a) bool buffered = Time.time - lastJumpPressedTime <= settings.jumpBufferTime;
-        //      bool coyote   = Time.time - lastGroundedTime   <= settings.coyoteTime;
-        //   b) if (buffered && coyote):
-        //        verticalVelocity = Mathf.Sqrt(settings.jumpHeight * -2f * settings.gravity);
-        //        lastJumpPressedTime = lastGroundedTime = float.NegativeInfinity;  (consume)
-        //        Jumped?.Invoke(); return;
-        //   c) if (isGrounded && verticalVelocity < 0) verticalVelocity = settings.groundedStickVelocity;
-        //      else verticalVelocity += settings.gravity * dt;
-        //   d) clamp: verticalVelocity = Mathf.Max(verticalVelocity, -settings.maxFallSpeed);
-        //   Slopes: CharacterController.slopeLimit (prefab, 45°) and stepOffset (0.35 m)
-        //   already block too-steep walls; the stick velocity keeps you glued on ramps.
-        // =====================================================================
+        // ---------------------------------------------------------------------
+        // 5) ZIPLAMA + YERÇEKİMİ
+        // Coyote time: kenardan düştükten sonra 0.12 sn boyunca hâlâ zıplayabilirsin.
+        // Jump buffer: yere inmeden 0.12 sn önce bastıysan, inince zıplar.
+        // İkisi de oyunu "affedici" ve akıcı hissettirir.
+        // ---------------------------------------------------------------------
         private void HandleJumpAndGravity(float dt)
         {
-            if (isGrounded && verticalVelocity < 0f) verticalVelocity = -2f; // placeholder
-            else verticalVelocity += -20f * dt;                               // placeholder
+            bool jumpBuffered = Time.time - lastJumpPressedTime <= settings.jumpBufferTime;
+            bool coyoteOk = Time.time - lastGroundedTime <= settings.coyoteTime;
+
+            if (jumpBuffered && coyoteOk)
+            {
+                // Fizik: h yüksekliğe çıkmak için gereken ilk hız v = sqrt(2 * g * h)
+                // gravity negatif (-20) olduğu için -2 ile çarpıyoruz.
+                verticalVelocity = Mathf.Sqrt(settings.jumpHeight * -2f * settings.gravity);
+
+                // Zıplamayı "harca": aynı basışla ikinci kez zıplamasın
+                lastJumpPressedTime = float.NegativeInfinity;
+                lastGroundedTime = float.NegativeInfinity;
+                isGrounded = false;
+
+                Jumped?.Invoke();
+                return;
+            }
+
+            if (isGrounded && verticalVelocity < 0f)
+            {
+                // Yerdeyken hızı 0 değil küçük bir eksi değer yapıyoruz:
+                // karakter rampadan inerken zemine yapışık kalır, sekmez.
+                verticalVelocity = settings.groundedStickVelocity;
+            }
+            else
+            {
+                // Havada: her saniye hız "gravity" kadar azalır (aşağı doğru artar)
+                verticalVelocity += settings.gravity * dt;
+            }
+
+            // Çok yüksekten düşünce hız sonsuza gitmesin
+            verticalVelocity = Mathf.Max(verticalVelocity, -settings.maxFallSpeed);
         }
 
-        // ---------------- Plumbing (provided) ----------------
+        // ---------------- Yardımcılar ----------------
 
-        /// <summary>Safe teleport: CharacterController must be disabled while moving the transform.</summary>
+        /// <summary>Güvenli ışınlama: CharacterController açıkken transform'u değiştirirsen geri çeker.</summary>
         public void Teleport(Vector3 position, Quaternion rotation)
         {
             bool wasEnabled = controller.enabled;
@@ -161,7 +212,7 @@ namespace BelowTheCity.Player
             if (cameraLook != null) cameraLook.SetYaw(rotation.eulerAngles.y);
         }
 
-        /// <summary>Used by DriverModeSwitcher when entering/leaving vehicles and by cutscenes.</summary>
+        /// <summary>Araca binince kontrolü kapatmak için.</summary>
         public void SetControlEnabled(bool value)
         {
             controlEnabled = value;
