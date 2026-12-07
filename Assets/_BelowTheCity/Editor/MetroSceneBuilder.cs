@@ -71,6 +71,8 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetRef(spawner, "defaultSpawn", spawn.transform);
             EditorUtil.SetRef(EditorUtil.Empty("DevQuickSave (F5/F9/F3)", systems).AddComponent<BelowTheCity.DevTools.DevQuickSave>(), "player", player.transform);
 
+            ScenePolish.Apply(a);   // PART 4: audio, impulse listeners, loops, water, light budget
+
             EditorSceneManager.SaveScene(scene, BTCPaths.MetroScene);
             Debug.Log("[BTC Setup] BTC_Metro built.");
         }

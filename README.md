@@ -1,20 +1,26 @@
 # Below The City: İstanbul
 *Every city has another city beneath it.*
 
-CSE 4213 Game Programming final projesi. Track: **3D**, Unity **6.3 LTS**, URP, Input System, Cinemachine 3.
+CSE 4213 Game Programming final projesi. Track: **3D**. Motor: Unity **6.3 LTS**; paketler: URP, Input System, Cinemachine 3, AI Navigation.
 
-İstanbul'da teslimat yapan bir kurye, gizemli bir sinyalin peşinden haritalarda olmayan bir metro istasyonuna ve şehrin altındaki teknolojik şehre, District Zero'ya iner. Yer altında onarılan enerji hatları yüzeydeki İstanbul'u değiştirir (Dual World Energy System).
+İstanbul'da teslimat yapan bir kurye, gizemli bir sinyalin peşine düşer. Sinyal onu haritalarda olmayan bir metro istasyonuna, oradan da şehrin altındaki teknolojik şehre, District Zero'ya götürür. **Dual World Energy System:** yer altında onarılan enerji hatları yüzeydeki İstanbul'u değiştirir.
+- Teslimattan sonra şehir karanlığa gömülür.
+- Enerji hatları onarılınca ışıklar geri gelir.
+- Çekirdek uyanınca Boğaz'da havai fişekler patlar.
 
-## Durum
-**PART 3 — District Zero & Final** (baştan sona oynanabilir: 5 görev, 3 NPC türü, Dual World Energy System, Victory). Grafikler placeholder. Ayrıntılar için `PROGRESS.md`'ye bak.
-> Proje Unity'de henüz derlenmedi ve çalıştırılmadı. Kurulum: `Docs/SETUP_PART1.md` → `SETUP_PART2.md` → `SETUP_PART3.md`.
+## Durum: PART 4 (final)
+Oyun baştan sona oynanabilir: 5 görev, 3 NPC türü, 4 sahne, kazanma ve kaybetme. Ses, VFX, kalite ayarları ve build araçları dahil.
+- Kod Unity dışında gerçek C# derleyicisiyle derlendi; **43/43 test geçti**; kullanılan 1.024 Unity API sembolü Unity kaynağıyla doğrulandı (`Docs/TEST_REPORT.md`).
+- **Henüz Unity'de oynanarak test edilmedi ve standalone build alınmadı.** Build tek menü komutuyla alınır: `Docs/BUILD.md`.
+- Karakterler placeholder (kapsül/kutu). Mixamo animasyonları için: `Docs/STUDENT_GUIDE_PART1.md` §4.
 
-## Hızlı kurulum
-1. Unity 6.3 LTS ile **Universal 3D** şablonundan proje oluştur, bu klasörün içeriğini köke kopyala.
-2. Paketler: Cinemachine 3.x, Input System, AI Navigation, ProBuilder.
-3. Window → TextMeshPro → Import TMP Essential Resources.
-4. **Below The City → Run Full Setup (Part 1 + 2 + 3)**.
-5. `BTC_MainMenu` veya `BTC_Istanbul` → Play.
+## Kurulum
+1. Unity 6.3 LTS ile **Universal 3D** projesi oluştur. Paketler: Cinemachine 3.x, Input System, AI Navigation (ProBuilder isteğe bağlı).
+2. Bu repodaki `Assets/_BelowTheCity` klasörünü projenin `Assets/` klasörüne kopyala. `Window → TextMeshPro → Import TMP Essential Resources`.
+3. **Below The City → Run Full Setup (All Parts)**, sonra **Below The City → Build → Validate Project**.
+4. `BTC_MainMenu` → Play. Build için: **Below The City → Build → Windows (64-bit)**.
+
+Ayrıntılı adımlar: `Docs/SETUP_PART1.md` … `Docs/SETUP_PART4.md`
 
 ## Kontroller
 | Eylem | Klavye/Fare | Gamepad |
@@ -25,29 +31,34 @@ CSE 4213 Game Programming final projesi. Track: **3D**, Unity **6.3 LTS**, URP, 
 | Araca bin–in | F | Y |
 | Gaz / fren–geri / direksiyon | W / S / A–D | RT / LT / sol çubuk |
 | El freni / korna | Space / H | B / sol çubuk bas |
-| Etkileşim / al-bırak · fırlat | E · Sol tık | X · RT |
-| Tarayıcı · telefon · harita | Q · Tab · M | RB · D-pad ↑ · Select |
+| Etkileşim, al-bırak / fırlat | E / Sol tık | X / RT |
+| Tarayıcı / telefon / harita | Q / Tab / M | RB / D-pad ↑ / Select |
 | Duraklat | Esc / P | Start |
+| FPS göstergesi / 30 sn benchmark | F2 / F10 | — |
 | Geliştirici: hızlı kayıt / yükle / AI etiketleri | F5 / F9 / F3 | — |
 
 ## Rubrik eşlemesi
-Tam tablo: `Docs/RUBRIC_CHECKLIST.md`.
+Tam tablo ve dürüst durum: `Docs/RUBRIC_CHECKLIST.md`
+
 | Kriter | Puan | Ana sistemler |
 |---|---|---|
-| NPC & AI | 25 | Civilian (6 durum), Sentinel (8 durum), görüş konisi + LOS + duyma + alarm, Mender (5 durum, müttefik), NavMesh |
-| Player & camera | 15 | `PlayerController` (CharacterController), `PlayerInputReader`, Cinemachine ThirdPersonFollow + Deoccluder |
-| Core loop | 10 | `GameManager` + `GameStateMachine`, menüler, pause, game over/victory, restart |
-| Level design | 10 | Karaköy, Galata (rampa/merdiven), Taksim, garaj, metro, District Zero (4 ada + üst kat) |
-| Physics | 8 | WheelCollider araçlar, fırlatılabilir enerji hücresi + yuva, kol/köprü, hareketli platform, trigger'lar, raycast'ler |
-| UI | 7 | Event tabanlı hız göstergesi, TMP menüler, world-space istemler (PART 2) |
-| Animation/VFX | 8 | Mixamo humanoid + blend tree, kıvılcım/patlama/havai fişek partikülleri, ışık dalgası, post-processing |
-| Audio | 5 | AudioManager + Mixer (4 kanal), 3D motor sesi |
-| Code | 7 | Interface'ler, SO event kanalları, asmdef'ler, birim testleri |
-| Build | 5 | PART 4 |
+| NPC & AI | 25 | Civilian (6 durum), Sentinel (8 durum: görüş konisi + LOS + duyma + ekip alarmı), Mender (5 durum, müttefik), NavMesh, takılma kurtarma |
+| Player & camera | 15 | `PlayerController` (CharacterController), Input System (klavye, fare, touchpad, gamepad), Cinemachine ThirdPersonFollow + Deoccluder |
+| Core loop | 10 | `GameManager` + `GameStateMachine`, 5 görev, kontrol noktaları, Game Over / Victory, menüler |
+| Level design | 10 | Karaköy, Galata, Taksim, garaj, metro, sarnıç, District Zero (4 ada + üst kat); prosedürel PBR dokular |
+| Physics | 8 | WheelCollider araçlar, fırlatılabilir enerji hücresi ve yuvası, kol/köprü, hareketli platform, trigger'lar, raycast'ler |
+| UI | 7 | Olayla güncellenen HUD, minimap + GPS, telefon, world-space istemler, ?/! simgeleri, ayarlar |
+| Animation/VFX | 8 | Blend tree (Mixamo atama aracı), kıvılcım, patlama, havai fişek, ışık dalgası, kamera sarsıntısı, hasar flaşı, post-processing |
+| Audio | 5 | 4 müzik + 4 ambiyans (Dual World durumuna göre), 35 efekt, 3D kaynaklar, 4 kanallı ses ayarı |
+| Code | 7 | Küçük component'ler, ScriptableObject veri ve event kanalları, interface'ler, asmdef'ler, 43 birim testi |
+| Build | 5 | `BuildTools` (doğrulama + build + rapor), kalite ön ayarları, F2/F10 ölçüm, SRP Batcher, gölge bütçesi |
 
 ## Belgeler
-`Docs/SETUP_PART1.md` · `Docs/SETUP_PART2.md` · `Docs/SETUP_PART3.md` · `Docs/STUDENT_GUIDE_PART1.md` · `Docs/RUBRIC_CHECKLIST.md` · `Docs/ARCHITECTURE.md` · `Docs/GDD.md` · `Docs/ASSET_CREDITS.md` · `Docs/TEST_REPORT.md` · `PROGRESS.md`
+- Kurulum: `Docs/SETUP_PART1.md` · `SETUP_PART2.md` · `SETUP_PART3.md` · `SETUP_PART4.md`
+- Build ve test: `Docs/BUILD.md` · `Docs/TEST_REPORT.md` · `Docs/RUBRIC_CHECKLIST.md`
+- Tasarım: `Docs/ARCHITECTURE.md` · `Docs/GDD.md`
+- Teslim: `Docs/VIDEO_PLAN.md` · `Docs/DEMO_QA.md` · `Docs/ASSET_CREDITS.md` · `Docs/STUDENT_GUIDE_PART1.md` · `PROGRESS.md`
+- Araçlar: `tools/gen_textures.py`, `tools/gen_audio.py`, `tools/gen_inputactions.py`, `tools/compilecheck/`
 
 ## Krediler
-Üçüncü taraf assetler `Docs/ASSET_CREDITS.md`'de listelenir. PART 1'de üçüncü taraf asset yoktur.
-Hazır oyun şablonu veya kit kullanılmamıştır (rubrik kuralı).
+Üçüncü taraf asset yoktur. Geometri, dokular, müzik ve ses efektleri bu projede kodla üretildi (CC0). Font: LiberationSans (SIL OFL). Hazır oyun şablonu veya kit kullanılmamıştır. Ayrıntı: `Docs/ASSET_CREDITS.md`.

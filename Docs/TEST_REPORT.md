@@ -1,5 +1,71 @@
 # TEST_REPORT
 
+## PART 4 — 7 Aralık 2026 (final)
+
+### Ortam
+Unity Editor bu bulut ortamında yok. Unity indirme ve paket sunucularına ağ erişimi engelli, bu yüzden **Unity'de çalıştırma ve standalone build burada yapılamadı.** Yapılabilen tüm testler gerçek araçlarla yapıldı:
+- Roslyn C# derleyicisi (.NET SDK 8.0.134), C# 9 (Unity 6 ile aynı dil sürümü)
+- NUnit 2.6.3, mono 6.8
+- Unity'nin gerçek C# kaynakları (git ile alındı):
+  - UnityCsReference `6000.3` dalı
+  - Unity-Technologies/InputSystem (1.20.3)
+  - com.unity.cinemachine (3.1.8)
+  - Graphics `6000.3/staging` (URP + Core RP)
+  - uGUI (TMP dahil)
+  - NavMeshComponents
+
+### Gerçekten yapılan testler
+| # | Test | Araç | Sonuç |
+|---|---|---|---|
+| 1 | Tüm C# kodu asmdef ayrımıyla derleme: Scripts (oyuncu build'i gibi), Scripts (`UNITY_EDITOR`, `DEVELOPMENT_BUILD`), Editor, Tests | Roslyn + `tools/compilecheck/stubs` | ✅ 4 assembly, **0 hata** |
+| 2 | EditMode testleri | NUnit console | ✅ **43/43 geçti** (önceki partlardan 35 + PART 4'te 8 yeni) |
+| 3 | Kullanılan her Unity API sembolünün gerçekten var olduğu (ad + parametre sayısı) | Roslyn semantic model + `verify_api.py` | ✅ **1.024 sembol**: 1.009'u otomatik doğrulandı. 15'ini araç `#if` blokları yüzünden bulamadı; hepsi kaynakta elle bulundu (ör. `UniversalRenderPipelineAsset.shadowDistance`, satır 1463) |
+| 4 | Cinemachine alan yolları (`DefaultBlend.Time`, `AvoidObstacles.*`, `TrackerSettings.BindingMode`, `CollideAgainst`, Impulse alanları) | Cinemachine 3.1.8 kaynağı | ✅ |
+| 5 | Editörün bağladığı 197 serialized alan yolu runtime'da var mı | Python | ✅ çözülemeyen yol yok |
+| 6 | Unity lint: mesaj imzaları, `UnityEngine.Object` üzerinde `?.` / `??`, string `StartCoroutine` | Roslyn (`Lint.cs`) | ✅ 1 gerçek risk düzeltildi (`Shader.Find ?? ...`). Kalan 24 `?.` kapanınca null'lanan singleton'larda, güvenli |
+| 7 | Performans lint: `Update`/`LateUpdate`/`OnGUI`/`Tick` içinde lookup, LINQ, `new`, string | Roslyn (`PerfLint.cs`) | ✅ yalnızca F2 overlay metni vardı; saniyede 4'e indirildi |
+| 8 | Görev grafiği: 18 hedefin tetikleyicisi ve GPS hedefi | Python | ✅ hepsi bağlı |
+| 9 | Ses QA: 43 klibin tepe seviyesi, RMS, döngü dikişi ve kırpılması | numpy + ffmpeg | ✅ kırpılma yok; efektler −17 dB RMS'e eşitlendi; motor/asansör/kıvılcım döngü dikişi < 0,01 |
+| 10 | Dokular: 22 PNG'nin görsel kontrolü (kontakt sayfası) | PIL | ✅ |
+| 11 | Sözdizimi + sınıf adı = dosya adı (141 dosya) | tree-sitter | ✅ |
+
+Yeniden çalıştırma: `tools/compilecheck/build.sh` (README aynı klasörde).
+
+### Sınırlar (stub'larla test edilemeyenler)
+- Sahne/prefab bağlantıları, shader'lar, fizik ve NavMesh davranışı, gerçek ses çalma, Cinemachine impulse hissi.
+- PlayMode davranışı.
+
+Bunlar için Unity'de: **Below The City → Build → Validate Project** (otomatik) ve aşağıdaki manuel liste.
+
+### Manuel oynanış testi (PART 4)
+| # | Adım | Beklenen | ☐ |
+|---|---|---|---|
+| 1 | Validate Project | 0 error | ☐ |
+| 2 | Ana menü | İstanbul müziği + şehir ambiyansı; butonlarda hover/tık sesi | ☐ |
+| 3 | Ayarlar → Müzik 0 | Müzik susar, efektler devam eder | ☐ |
+| 4 | Ayarlar → Grafik Düşük | Post-process kapanır (build'de görüntü de yumuşar) | ☐ |
+| 5 | Yürü / koş / zıpla | Adım sesleri (koşarken daha yüksek), zıplama ve iniş sesi | ☐ |
+| 6 | Kamyonet | 3D motor sesi devire göre değişir; H korna; duvara çarpınca metal ses + sarsıntı | ☐ |
+| 7 | Teslimat sonrası | Gergin müzik + deniz ambiyansı (karartma) | ☐ |
+| 8 | Metro Sentinel | ? → bip, ! → alarm; yakalanınca zap + Game Over müziği | ☐ |
+| 9 | District Zero | Kıvılcım sesi hat onarılınca kesilir; asansör yalnızca hareket ederken uğuldar | ☐ |
+| 10 | Çekirdek | Patlama sesi + güçlü sarsıntı; müzik final temasına geçer | ☐ |
+| 11 | Galata finali | Havai fişek patlamaları 3D; Victory müziği | ☐ |
+| 12 | Duvarlar ve yollar | Dokular uzamıyor; tuğla/taş ölçeği gerçekçi; su dalgalanıyor | ☐ |
+| 13 | F2 / F10 | Gösterge açılır; 30 sn sonra sonuç bildirimi + CSV dosyası | ☐ |
+| 14 | Ayarlar → Kamera Sarsıntısı kapalı | Hiç sarsıntı yok | ☐ |
+| 15 | Standalone build | Açılır, menü → oyun → Esc → Ana menü; Console/Player.log'da hata yok | ☐ |
+
+### Performans ölçümleri (kullanıcı dolduracak, F10)
+| Sahne | Kalite | Ortalama FPS | %1 düşük | Batches | Donanım |
+|---|---|---|---|---|---|
+| İstanbul (araçla) | Yüksek | | | | |
+| Metro | Yüksek | | | | |
+| District Zero | Yüksek | | | | |
+
+---
+
+
 ## PART 3 — 7 Aralık 2026
 
 ### Gerçekten yapılanlar (Unity dışında)

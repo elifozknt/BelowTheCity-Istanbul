@@ -73,6 +73,8 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetRef(EditorUtil.Empty("DevQuickSave (F5/F9/F3)", systems).AddComponent<BelowTheCity.DevTools.DevQuickSave>(), "player", player.transform);
             _ = nodes;
 
+            ScenePolish.Apply(a);   // PART 4: audio, impulse listeners, loops, water, light budget
+
             EditorSceneManager.SaveScene(scene, BTCPaths.DistrictZeroScene);
             Debug.Log("[BTC Setup] BTC_DistrictZero built.");
         }

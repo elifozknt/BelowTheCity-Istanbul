@@ -1,5 +1,50 @@
 # PROGRESS
 
+## PART 4 — Polish, Audio, Performance, Build · 7 Aralık 2026 · ✅ Kod teslim edildi / ⏳ Unity'de doğrulama ve build bekliyor
+
+### Gerçek testler (bu ortamda yapıldı)
+- **Derleme:** Tüm proje Roslyn (C# 9) ile asmdef ayrımına göre derlendi. Scripts iki kez derlendi (oyuncu build'i gibi ve `UNITY_EDITOR` ile); Editor ve Tests de derlendi. Hepsi **0 hata**. Ayrıntı: `tools/compilecheck/`.
+- **Testler:** 43 EditMode testi NUnit ile gerçekten çalıştırıldı: **43/43 geçti** (önceki partlardan 35 + PART 4'te 8 yeni).
+- **API doğrulaması:** Kodun kullandığı **1.024 Unity API sembolü**, Unity'nin gerçek C# kaynaklarıyla karşılaştırıldı (UnityCsReference 6000.3, Cinemachine 3.1.8, Input System 1.20, URP 6000.3, uGUI/TMP). 15 sembolü otomatik araç bulamadı; hepsi kaynakta elle bulundu.
+- **Unity lint:** Yanlış yazılmış mesaj imzası yok. Sahte-null riski taşıyan 1 kullanım (`Shader.Find ?? ...`) düzeltildi. Kalan 24 `?.` kullanımı, kapanınca `Instance` alanını null'layan singleton'larda; bunlar güvenli.
+- **Performans lint:** Kare başına çalışan kodda `GetComponent`/`Find`/LINQ/`new` yok. Sadece F2 overlay'inde metin oluşturma vardı; saniyede 4 kereye indirildi.
+- **Görev grafiği:** 5 görevdeki 18 hedefin her birinin sahnede onu tetikleyen bir nesnesi ve GPS hedefi var.
+- **Ses QA:** 43 klip kontrol edildi: tepe seviyesi, RMS, döngü dikişi ve kırpılma ölçüldü.
+
+### Eklenenler
+- **Ses (sıfırdan üretildi, CC0):**
+  - 4 müzik döngüsü: Galata Sunset (hicaz), Station Zero, Machine City, Wake the City.
+  - 4 ambiyans döngüsü: şehir, deniz, metro, District Zero.
+  - 35 efekt: adım ×4, UI, telefon, tarayıcı, Sentinel alarmları, enerji hattı, çekirdek, havai fişek, korna, motor döngüsü vb.
+  - Kod: `AudioLibrary` (ScriptableObject), havuzlu 3D `Sfx` sistemi, `GameAudioDirector` (olaylar → ses).
+  - `SceneAudio`: müzik Dual World durumunu takip eder. Karartmada gergin tema çalar, final temasında havai fişek sesleri gelir.
+  - 4 ses kaydırıcısı BTC_Mixer olmadan da çalışıyor.
+- **Geri bildirim:**
+  - Cinemachine Impulse ile kamera sarsıntısı: çekirdek, enerji hattı, yakalanma, sert iniş, araç çarpması. Ayarlardan kapatılabilir.
+  - Hasar sesi, UI hover/tıklama sesleri, araç çarpma geri bildirimi.
+- **Grafik:**
+  - 11 prosedürel, tekrarlanabilir doku seti: asfalt, arnavut kaldırımı, karo, sıva, tuğla, kesme taş, beton, metal panel, DZ zemini (ışıyan derzler), kaya, su normal haritası.
+  - **Dünya ölçülü UV'li küp mesh'leri:** dokular duvarlarda uzamıyor, her yüzeyde aynı yoğunlukta.
+  - Hareketli su dalgacıkları.
+- **Performans:**
+  - Kalite ön ayarları (Düşük/Orta/Yüksek: render ölçeği, gölge mesafesi ve kaskadı, ışık sınırı, post-process, LOD).
+  - URP ayarı: SRP Batcher, HDR, 110 m gölge, 8 ek ışık.
+  - Nokta ışık gölge bütçesi ve katman bazlı culling mesafeleri.
+  - **F2** FPS/draw call göstergesi; **F10** 30 sn benchmark → CSV dosyası.
+- **Build:**
+  - `Below The City → Build → Windows / macOS / Linux`.
+  - `Validate Project`: sahneler, Build Settings, URP, TMP, Resources, katmanlar, eksik script, kamera ve ses dinleyicisi, NavMesh, gölge bütçesi.
+  - Komut satırı build'i (`-executeMethod ...BuildWindowsBatch`) ve `build_report.txt`.
+- **Ayarlar menüsü:** iki sütun; grafik kalitesi, kamera sarsıntısı ve FPS göstergesi eklendi.
+
+### Yapılamayanlar (dürüst durum)
+1. **Standalone build alınamadı.** Bu ortamda Unity Editor yok; Unity indirme sunucularına erişim engelli. Build kullanıcının bilgisayarında tek menü komutuyla alınır (`Docs/BUILD.md`).
+2. Unity'de oynanış testi ve Profiler ölçümü bekleniyor (`Docs/TEST_REPORT.md` listesi).
+3. Karakterler hâlâ kapsül/kutu. Mixamo animasyonları kullanıcı hesabı gerektiriyor (`Docs/STUDENT_GUIDE_PART1.md` §4). Rubrik 7a bu yüzden "Good" sınırında.
+4. Müzik ve efektler prosedürel sentez. İstenirse CC0 kayıtlarla değiştirilebilir; `AudioLibrary` üzerinden tek tek değiştirilebilir.
+
+---
+
 ## PART 3 — District Zero & Final · 7 Aralık 2026 · ✅ Kod teslim edildi / ⏳ Unity doğrulaması bekliyor
 
 ### Eklenenler

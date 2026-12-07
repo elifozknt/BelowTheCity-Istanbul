@@ -8,9 +8,10 @@ CSE 4213 Game Programming — Final Project (3D Track)
 <b>Motor ve paketler</b>
 Unity 6.3 LTS • Universal Render Pipeline • Input System • Cinemachine • TextMeshPro
 
-<b>Üçüncü taraf assetler</b>
-PART 1: üçüncü taraf asset yok. Tüm geometri ve materyaller proje içinde üretilmiş placeholder'lardır.
-Final listesi: Docs/ASSET_CREDITS.md (her asset: kaynak, bağlantı, lisans).
+<b>Assetler</b>
+Tüm geometri, dokular, müzik ve ses efektleri bu proje içinde kodla üretildi (CC0).
+Müzik: "Galata Sunset", "Station Zero", "Machine City", "Wake the City" — prosedürel sentez.
+Font: LiberationSans (SIL OFL). Ayrıntı: Docs/ASSET_CREDITS.md
 
 <b>Teşekkürler</b>
-Poly Haven, ambientCG, Kenney, Quaternius (CC0 kaynakları — kullanıldıkça listeye eklenecek)
+Unity Technologies (açık kaynak paket ve referans kodları), CSE 4213 ekibi

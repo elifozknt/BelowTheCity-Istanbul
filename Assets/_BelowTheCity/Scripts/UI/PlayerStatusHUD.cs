@@ -34,7 +34,13 @@ namespace BelowTheCity.UI
         private void OnHealth(float current, float max)
         {
             if (healthFill != null) healthFill.fillAmount = current / max;
-            if (lastHealth >= 0f && current < lastHealth) flash = 1f;
+            if (lastHealth >= 0f && current < lastHealth - 0.5f)
+            {
+                flash = 1f;
+                float severity = Mathf.Clamp01((lastHealth - current) / max * 3f);
+                BelowTheCity.Audio.Sfx.Play2D(BelowTheCity.Audio.SoundId.Damage, 0.5f + severity * 0.5f);
+                if (health != null) BelowTheCity.CameraSystem.CameraShake.Shake(health.transform.position, 0.2f + severity * 0.5f);
+            }
             lastHealth = current;
         }
 

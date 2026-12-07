@@ -1,0 +1,20 @@
+namespace BelowTheCity.Audio
+{
+    /// <summary>Every sound effect the game asks for by name. Clips live in the AudioLibrary asset.</summary>
+    public enum SoundId
+    {
+        None,
+        Footstep, Land, Jump,
+        UIClick, UIHover, Notify, PhoneMessage,
+        Pickup, Throw, Impact,
+        DoorSlide, Lever, ScanPulse,
+        SentinelSuspicious, SentinelAlert, Capture,
+        MenderBeep, NodeRepaired, CellInsert, BarrierDown, CoreAwake,
+        Firework, Checkpoint, MissionComplete, GameOver, Victory,
+        Horn, Damage
+    }
+
+    public enum MusicId { None, Istanbul, Metro, DistrictZero, Finale }
+
+    public enum AmbienceId { None, City, Sea, Metro, DistrictZero }
+}

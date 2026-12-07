@@ -150,6 +150,7 @@ namespace BelowTheCity.EditorTools
             t.margin = new Vector4(28f, 0f, 0f, 0f);
 
             go.AddComponent<LayoutElement>().preferredHeight = height;
+            go.AddComponent<BelowTheCity.Audio.UISoundEmitter>();
             return btn;
         }
 
@@ -179,6 +180,7 @@ namespace BelowTheCity.EditorTools
             colors.selectedColor = Accent2;
             colors.highlightedColor = Accent2;
             go.GetComponent<Slider>().colors = colors;
+            go.AddComponent<BelowTheCity.Audio.UISoundEmitter>();
             return go.GetComponent<Slider>();
         }
 
@@ -208,6 +210,7 @@ namespace BelowTheCity.EditorTools
             colors.selectedColor = Accent2;
             colors.highlightedColor = Accent2;
             go.GetComponent<Toggle>().colors = colors;
+            go.AddComponent<BelowTheCity.Audio.UISoundEmitter>();
             return go.GetComponent<Toggle>();
         }
 
@@ -216,18 +219,42 @@ namespace BelowTheCity.EditorTools
         public static SettingsMenuController SettingsPanel(Transform canvas)
         {
             var panel = Panel("SettingsPanel", canvas, PanelBg, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(-480f, -420f), new Vector2(480f, 420f));
-            Column(panel.gameObject, 14f, 40, TextAnchor.UpperLeft);
-            Text("Title", panel.transform, "AYARLAR", 46f, Accent, TextAlignmentOptions.Left, FontStyles.Bold, 70f);
+                new Vector2(-860f, -400f), new Vector2(860f, 400f));
+            Column(panel.gameObject, 10f, 36, TextAnchor.UpperLeft);
+            Text("Title", panel.transform, "AYARLAR", 46f, Accent, TextAlignmentOptions.Left, FontStyles.Bold, 64f);
 
-            var master = SliderRow(panel.transform, "Ana Ses");
-            var music = SliderRow(panel.transform, "Müzik");
-            var sfx = SliderRow(panel.transform, "Efektler");
-            var env = SliderRow(panel.transform, "Ortam");
-            var sens = SliderRow(panel.transform, "Fare Hassasiyeti");
-            var invert = ToggleRow(panel.transform, "Y Eksenini Ters Çevir");
-            var autoCam = ToggleRow(panel.transform, "Kamera Otomatik Takip");
-            var full = ToggleRow(panel.transform, "Tam Ekran");
+            // two columns: sound + controls on the left, camera + graphics on the right
+            var cols = Rect("Columns", panel.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            var h = cols.gameObject.AddComponent<HorizontalLayoutGroup>();
+            h.spacing = 48f;
+            h.childControlWidth = true;
+            h.childControlHeight = true;
+            h.childForceExpandWidth = true;
+            h.childForceExpandHeight = false;
+            cols.gameObject.AddComponent<LayoutElement>().preferredHeight = 560f;
+            var left = Rect("Left", cols, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            Column(left.gameObject, 10f, 0, TextAnchor.UpperLeft);
+            var right = Rect("Right", cols, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            Column(right.gameObject, 10f, 0, TextAnchor.UpperLeft);
+
+            Text("SoundHeader", left, "SES", 26f, Accent2, TextAlignmentOptions.Left, FontStyles.Bold, 40f);
+            var master = SliderRow(left, "Ana Ses");
+            var music = SliderRow(left, "Müzik");
+            var sfx = SliderRow(left, "Efektler");
+            var env = SliderRow(left, "Ortam");
+            Text("ControlHeader", left, "KONTROL", 26f, Accent2, TextAlignmentOptions.Left, FontStyles.Bold, 40f);
+            var sens = SliderRow(left, "Fare Hassasiyeti");
+            var invert = ToggleRow(left, "Y Eksenini Ters Çevir");
+
+            Text("CameraHeader", right, "KAMERA", 26f, Accent2, TextAlignmentOptions.Left, FontStyles.Bold, 40f);
+            var autoCam = ToggleRow(right, "Kamera Otomatik Takip");
+            var shake = ToggleRow(right, "Kamera Sarsıntısı");
+            Text("GraphicsHeader", right, "GÖRÜNTÜ", 26f, Accent2, TextAlignmentOptions.Left, FontStyles.Bold, 40f);
+            var quality = SliderRow(right, "Grafik Kalitesi");
+            var qualityLabel = Text("QualityValue", right, "Grafik: Yüksek", 22f, new Color(1f, 1f, 1f, 0.7f), TextAlignmentOptions.Left, FontStyles.Normal, 30f);
+            var fps = ToggleRow(right, "FPS Göstergesi (F2)");
+            var full = ToggleRow(right, "Tam Ekran");
+
             var back = Button("Back", panel.transform, "GERİ");
 
             var c = panel.gameObject.AddComponent<SettingsMenuController>();
@@ -239,6 +266,10 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetRef(c, "invertYToggle", invert);
             EditorUtil.SetRef(c, "autoCameraToggle", autoCam);
             EditorUtil.SetRef(c, "fullscreenToggle", full);
+            EditorUtil.SetRef(c, "cameraShakeToggle", shake);
+            EditorUtil.SetRef(c, "qualitySlider", quality);
+            EditorUtil.SetRef(c, "qualityLabel", qualityLabel);
+            EditorUtil.SetRef(c, "fpsToggle", fps);
             EditorUtil.SetRef(c, "backButton", back);
             panel.gameObject.SetActive(false);
             return c;

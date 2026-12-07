@@ -36,7 +36,7 @@ namespace BelowTheCity.Interaction
             WorldStateManager.Instance?.SetFlag(flag);
             MissionEvents.Report(ObjectiveType.Interact, missionTargetId);
             if (handle != null) handle.localRotation = rest * Quaternion.Euler(pulledEuler);
-            if (sfx != null) sfx.Play();
+            if (sfx != null && sfx.clip != null) sfx.Play(); else BelowTheCity.Audio.Sfx.Play(BelowTheCity.Audio.SoundId.Lever, transform.position);
         }
     }
 }

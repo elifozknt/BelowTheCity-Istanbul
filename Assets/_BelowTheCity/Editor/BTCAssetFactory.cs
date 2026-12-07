@@ -47,6 +47,9 @@ namespace BelowTheCity.EditorTools
         public BelowTheCity.AI.MenderProfile MenderProfile;
         public VolumeProfile DistrictVolume;
         public GameObject Mender, EnergyCellPrefab;
+
+        // PART 4
+        public BelowTheCity.Audio.AudioLibrary AudioLib;
         public readonly Dictionary<string, Material> Mat = new Dictionary<string, Material>();
 
         public Material M(string name) => Mat.TryGetValue(name, out var m) ? m : null;
@@ -57,6 +60,7 @@ namespace BelowTheCity.EditorTools
         public static BTCAssets CreateAll()
         {
             foreach (var f in BTCPaths.AllFolders) EditorUtil.EnsureFolder(f);
+            BoxMeshLibrary.Reset();
             foreach (var l in new[] { "Player", "Vehicle", "Interactable", "NPC", "Water", "Ground", "MinimapIcon", "MapHidden" }) EditorUtil.EnsureLayer(l);
             EditorUtil.EnsureTag("Vehicle");
 
@@ -76,6 +80,7 @@ namespace BelowTheCity.EditorTools
             CreateLightingSettings();
             CreatePart2Data(a);      // profiles, missions, icons, minimap texture (BTCAssetFactory.Part2.cs)
             CreatePart3Data(a);      // Mender, District Zero materials, missions 4-5 (BTCAssetFactory.Part3.cs)
+            CreatePart4Data(a);      // surface textures, audio library, render quality (BTCAssetFactory.Part4.cs)
 
             a.Bootstrap = CreateBootstrapPrefab(a);
             a.Player = CreatePlayerPrefab(a);
@@ -384,6 +389,9 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetRef(missions, "database", a.Missions);
             var ending = root.AddComponent<CampaignEnding>();
             EditorUtil.SetRef(ending, "victoryChannel", a.VictoryChannel);
+            root.AddComponent<GameAudioDirector>();                                   // PART 4: event -> sound
+            root.AddComponent<BelowTheCity.Performance.GraphicsQuality>();            // PART 4: quality presets
+            root.AddComponent<BelowTheCity.Performance.PerformanceOverlay>();         // PART 4: F2 stats, F10 benchmark
 
             EditorUtil.SetRef(gm, "inputActions", a.Input);
             EditorUtil.SetRef(gm, "playerDiedChannel", a.PlayerDiedChannel);
@@ -562,6 +570,8 @@ namespace BelowTheCity.EditorTools
 
             var audioSource = root.AddComponent<AudioSource>();
             audioSource.playOnAwake = false;
+            if (a.AudioLib != null) audioSource.clip = a.AudioLib.engineLoop;
+            audioSource.minDistance = 3f;
             var engine = root.AddComponent<VehicleEngineAudio>();
             EditorUtil.SetRef(engine, "controller", controller);
 
@@ -569,6 +579,15 @@ namespace BelowTheCity.EditorTools
             var hornSource = hornGo.AddComponent<AudioSource>();
             hornSource.playOnAwake = false;
             hornSource.spatialBlend = 1f;
+            hornSource.minDistance = 4f;
+            hornSource.maxDistance = 70f;
+            hornSource.rolloffMode = AudioRolloffMode.Linear;
+            if (a.AudioLib != null)
+            {
+                var horn = a.AudioLib.Find(SoundId.Horn);
+                if (horn != null && horn.clips.Length > 0) hornSource.clip = horn.clips[0];
+            }
+            root.AddComponent<VehicleImpactFeedback>();          // PART 4: crash sound + shake
             var noise = root.AddComponent<VehicleNoise>();
             EditorUtil.SetRef(noise, "hornSource", hornSource);
 

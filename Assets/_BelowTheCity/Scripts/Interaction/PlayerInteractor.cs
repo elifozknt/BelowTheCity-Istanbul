@@ -129,6 +129,7 @@ namespace BelowTheCity.Interaction
             var t = Held;
             Held = null;
             t.Release(dir * throwSpeed + Vector3.up * throwUpward, thrown: true);
+            BelowTheCity.Audio.Sfx.Play(BelowTheCity.Audio.SoundId.Throw, transform.position);
         }
 
         private void Drop()
@@ -144,6 +145,7 @@ namespace BelowTheCity.Interaction
             if (Held != null || item == null || holdPoint == null) return false;
             Held = item;
             item.AttachTo(holdPoint);
+            BelowTheCity.Audio.Sfx.Play(BelowTheCity.Audio.SoundId.Pickup, holdPoint.position);
             return true;
         }
     }

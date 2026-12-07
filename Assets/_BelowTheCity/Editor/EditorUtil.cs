@@ -185,6 +185,7 @@ namespace BelowTheCity.EditorTools
             go.transform.localPosition = localPos;
             go.transform.localRotation = rotation ?? Quaternion.identity;
             go.transform.localScale = scale;
+            if (type == PrimitiveType.Cube) go.GetComponent<MeshFilter>().sharedMesh = BoxMeshLibrary.Get(scale); // world-size UVs
             if (mat != null) go.GetComponent<Renderer>().sharedMaterial = mat;
             if (!collider) Object.DestroyImmediate(go.GetComponent<Collider>());
             return go;

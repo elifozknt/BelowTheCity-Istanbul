@@ -16,6 +16,8 @@ namespace BelowTheCity.World
         [SerializeField, Min(0f)] private float waitAtEnds = 2.5f;
         [Tooltip("Only runs while this condition holds (empty = always).")]
         [SerializeField] private WorldCondition runCondition;
+        [Tooltip("Optional looping motor hum, playing only while the platform moves.")]
+        [SerializeField] private AudioSource motorAudio;
 
         private Vector3 start;
         private float t;          // 0 = start, 1 = end
@@ -35,6 +37,11 @@ namespace BelowTheCity.World
 
         private void Update()
         {
+            bool moving = CanRun && waitTimer <= 0f;
+            if (motorAudio != null && motorAudio.clip != null && moving != motorAudio.isPlaying)
+            {
+                if (moving) motorAudio.Play(); else motorAudio.Stop();
+            }
             if (!CanRun) return;
             if (waitTimer > 0f) { waitTimer -= Time.deltaTime; return; }
 

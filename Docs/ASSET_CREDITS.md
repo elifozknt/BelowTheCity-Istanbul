@@ -2,8 +2,21 @@
 
 **Bütçe: 0 TL.** Yalnızca ticari kullanıma uygun ücretsiz assetler kullanılır. Lisansı belirsiz asset **kullanılmaz**.
 
-## A. Şu an projede olan üçüncü taraf assetler
-**Yok.** PART 1'deki tüm geometri, materyal, skybox, mesh ve UI proje içinde kodla üretildi. Ayrıntı için `Editor/BTCAssetFactory.cs` ve `SceneCommon.cs`'e bakabilirsin. Fontlar TextMeshPro ile gelen LiberationSans SDF'dir (Unity paketi, SIL OFL).
+## A. Projedeki assetler (final, PART 4)
+**Üçüncü taraf asset yok.** Oyundaki her asset bu proje içinde üretildi. Proje bunları **CC0** olarak yayınlar.
+
+| Asset | Nasıl üretildi | Projede yolu | Lisans |
+|---|---|---|---|
+| Tüm geometri (şehir, metro, District Zero, araçlar, NPC gövdeleri) | Editör kodu (`Editor/*Builder*.cs`, `BTCAssetFactory*.cs`). Küpler dünya ölçülü UV ile (`BoxMeshLibrary`) | sahneler, `Models/Generated` | CC0 (proje) |
+| 11 doku seti: albedo, normal, emission | `tools/gen_textures.py`: numpy ile prosedürel gürültü, Voronoi ve tuğla desenleri | `Art/Textures/T_*.png` | CC0 (proje) |
+| 4 müzik döngüsü | `tools/gen_audio.py`: Karplus-Strong telli, sentez pad, davul. Hicaz makamı esinli melodi | `Audio/Music/*.ogg` | CC0 (proje) |
+| 4 ambiyans döngüsü | `tools/gen_audio.py`: filtrelenmiş gürültü + sentez olaylar | `Audio/Ambience/*.ogg` | CC0 (proje) |
+| 35 ses efekti | `tools/gen_audio.py` | `Audio/SFX/*.wav` | CC0 (proje) |
+| Skybox, post-process profilleri, materyaller | Editör kodu | `Materials/Generated`, `Settings/Rendering` | CC0 (proje) |
+| Font: LiberationSans SDF | TextMeshPro ile gelir | Unity paketi | SIL OFL 1.1 |
+| Unity paketleri (URP, Input System, Cinemachine, AI Navigation, TMP) | Unity Package Manager | `Packages/` | Unity Companion License |
+
+İsteğe bağlı iyileştirmede (ör. Mixamo animasyonları veya CC0 modeller) yeni bir asset eklersen, aşağıdaki **D** tablosuna gerçek bağlantısıyla yaz.
 
 ## B. Kaynak lisans doğrulaması (7 Aralık 2026)
 | Kaynak | Lisans | Ticari | Atıf | Doğrulama | Not |

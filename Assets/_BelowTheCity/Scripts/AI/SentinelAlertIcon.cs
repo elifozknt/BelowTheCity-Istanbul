@@ -15,6 +15,7 @@ namespace BelowTheCity.AI
         [SerializeField] private Color hostileColor = new Color(1f, 0.15f, 0.1f);
 
         private Camera cachedCamera;
+        private int lastLevel; // 0 calm, 1 suspicious, 2 hostile
 
         private void LateUpdate()
         {
@@ -22,6 +23,10 @@ namespace BelowTheCity.AI
 
             bool hostile = brain.IsHostile;
             bool show = brain.IsPowered && (hostile || brain.IsAlert || brain.SuspicionLevel > 0.05f);
+            int level = !show ? 0 : hostile ? 2 : (brain.IsAlert || brain.SuspicionLevel > 0.35f) ? 1 : 0;
+            if (level > lastLevel)
+                BelowTheCity.Audio.Sfx.Play(level == 2 ? BelowTheCity.Audio.SoundId.SentinelAlert : BelowTheCity.Audio.SoundId.SentinelSuspicious, brain.transform.position);
+            lastLevel = level;
             if (icon.enabled != show) icon.enabled = show;
             if (!show) return;
 

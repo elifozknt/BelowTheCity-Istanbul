@@ -3,11 +3,13 @@ using BelowTheCity.Audio;
 using BelowTheCity.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using TMPro;
 using UnityEngine.UI;
 
 namespace BelowTheCity.UI
 {
-    /// <summary>Volume (Master/Music/SFX/Environment), mouse sensitivity, invert Y, fullscreen.</summary>
+    /// <summary>Volume (Master/Music/SFX/Environment), mouse sensitivity, invert Y, auto camera, camera shake,
+    /// graphics quality, FPS counter, fullscreen.</summary>
     public sealed class SettingsMenuController : MonoBehaviour
     {
         [SerializeField] private Slider masterSlider;
@@ -18,6 +20,10 @@ namespace BelowTheCity.UI
         [SerializeField] private Toggle invertYToggle;
         [SerializeField] private Toggle autoCameraToggle;
         [SerializeField] private Toggle fullscreenToggle;
+        [SerializeField] private Slider qualitySlider;
+        [SerializeField] private TMP_Text qualityLabel;
+        [SerializeField] private Toggle cameraShakeToggle;
+        [SerializeField] private Toggle fpsToggle;
         [SerializeField] private Button backButton;
 
         public event Action Closed;
@@ -38,6 +44,15 @@ namespace BelowTheCity.UI
             if (invertYToggle != null) invertYToggle.onValueChanged.AddListener(v => GameSettings.InvertY = v);
             if (autoCameraToggle != null) autoCameraToggle.onValueChanged.AddListener(v => GameSettings.AutoCamera = v);
             if (fullscreenToggle != null) fullscreenToggle.onValueChanged.AddListener(v => GameSettings.Fullscreen = v);
+            if (cameraShakeToggle != null) cameraShakeToggle.onValueChanged.AddListener(v => GameSettings.CameraShake = v);
+            if (fpsToggle != null) fpsToggle.onValueChanged.AddListener(v => GameSettings.ShowFps = v);
+            if (qualitySlider != null)
+            {
+                qualitySlider.minValue = 0f;
+                qualitySlider.maxValue = 2f;
+                qualitySlider.wholeNumbers = true;
+                qualitySlider.onValueChanged.AddListener(v => { GameSettings.Quality = Mathf.RoundToInt(v); UpdateQualityLabel(); });
+            }
             if (backButton != null) backButton.onClick.AddListener(Close);
         }
 
@@ -70,6 +85,15 @@ namespace BelowTheCity.UI
             if (invertYToggle != null) invertYToggle.SetIsOnWithoutNotify(GameSettings.InvertY);
             if (autoCameraToggle != null) autoCameraToggle.SetIsOnWithoutNotify(GameSettings.AutoCamera);
             if (fullscreenToggle != null) fullscreenToggle.SetIsOnWithoutNotify(GameSettings.Fullscreen);
+            if (cameraShakeToggle != null) cameraShakeToggle.SetIsOnWithoutNotify(GameSettings.CameraShake);
+            if (fpsToggle != null) fpsToggle.SetIsOnWithoutNotify(GameSettings.ShowFps);
+            Set(qualitySlider, GameSettings.Quality);
+            UpdateQualityLabel();
+        }
+
+        private void UpdateQualityLabel()
+        {
+            if (qualityLabel != null) qualityLabel.text = "Grafik: " + BelowTheCity.Performance.QualityPreset.For(GameSettings.Quality).Name;
         }
 
         private static void Bind(Slider slider, VolumeChannel channel)

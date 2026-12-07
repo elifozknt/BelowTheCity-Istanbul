@@ -103,6 +103,8 @@ namespace BelowTheCity.EditorTools
             var dev = EditorUtil.Empty("DevQuickSave (F5/F9)", systems).AddComponent<DevQuickSave>();
             EditorUtil.SetRef(dev, "player", player.transform);
 
+            ScenePolish.Apply(a);   // PART 4: audio, impulse listeners, loops, water, light budget
+
             EditorSceneManager.SaveScene(scene, BTCPaths.IstanbulScene);
             Debug.Log("[BTC Setup] BTC_Istanbul built. Next: bake lighting (Window > Rendering > Lighting > Generate Lighting).");
         }

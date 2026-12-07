@@ -42,7 +42,7 @@ namespace BelowTheCity.Interaction
         {
             if (PlayerLocator.IsDriving || CooldownRemaining > 0f) return;
             lastScan = Time.time;
-            if (sfx != null) sfx.Play();
+            if (sfx != null && sfx.clip != null) sfx.Play();   // otherwise GameAudioDirector plays the scan pulse from the noise event
             if (pulse != null) StartCoroutine(Pulse());
             NoiseSystem.Emit(transform.position, noiseRadius, NoiseType.Scanner, gameObject);
 

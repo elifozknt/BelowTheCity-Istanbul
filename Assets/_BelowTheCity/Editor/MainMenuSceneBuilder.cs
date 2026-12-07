@@ -76,6 +76,7 @@ namespace BelowTheCity.EditorTools
 
             UIFactory.EnsureEventSystem();
             EditorUtil.MarkStaticRecursive(env.gameObject);
+            ScenePolish.Apply(a);   // PART 4: audio, impulse listeners, loops, water, light budget
             EditorSceneManager.SaveScene(scene, BTCPaths.MainMenuScene);
             Debug.Log("[BTC Setup] BTC_MainMenu built.");
         }

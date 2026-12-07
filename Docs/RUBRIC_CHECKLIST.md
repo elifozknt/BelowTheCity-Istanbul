@@ -3,9 +3,9 @@
 Kaynak: *CSE 4213 Game Programming — Final Project Rubric* (PDF, 30 Kasım 2026). Çelişki olursa PDF geçerlidir.
 Puanlama: Excellent %100 · Good %75 · Basic %40 · Missing %0. Demoda açıklanamayan özellik **Missing** sayılır. Videoda ya da demoda gösterilmeyen özellik puanlanmaz.
 
-**Durum anahtarı:** ✅ Unity'de doğrulandı · 🟡 Kod hazır, Unity'de doğrulanmadı · 🧑‍🎓 Öğrenci TODO · ⏳ Sonraki part · ❌ Yok
+**Durum anahtarı:** ✅ Unity'de doğrulandı · 🟢 Kod derlendi + testli, Unity'de oynanarak doğrulanmadı · 🟡 Kod hazır, Unity'de doğrulanmadı · 🧑‍🎓 Öğrenci TODO · ⏳ Sonraki part · ❌ Yok
 
-> Bu tablodaki hiçbir satır henüz ✅ değil: PART 1–3 Unity Editor olmadan hazırlandı. PART 1'in kurulumu Unity'de çalıştı (ekran görüntüleri), oynanış testi henüz yapılmadı. Her satır ancak Unity'de test edilince ✅ olur; "Doğrulama" sütunu bu testin nasıl yapılacağını söyler.
+> PART 4 itibarıyla tüm kod gerçek C# derleyicisiyle derlendi; 43 test geçti ve kullanılan 1.024 Unity API sembolü Unity kaynağıyla doğrulandı (`TEST_REPORT.md`). Yine de hiçbir satır ✅ değil, çünkü Unity'de oynanarak test edilmedi. PART 1–4 Unity Editor olmadan hazırlandı. PART 1'in kurulumu Unity'de çalıştı (ekran görüntüleri), oynanış testi henüz yapılmadı. Her satır ancak Unity'de test edilince ✅ olur; "Doğrulama" sütunu bu testin nasıl yapılacağını söyler.
 
 | # | Kriter (Excellent şartı) | Puan | Dosya / sahne | Durum | Doğrulama |
 |---|---|---|---|---|---|
@@ -37,28 +37,28 @@ Puanlama: Excellent %100 · Good %75 · Basic %40 · Missing %0. Demoda açıkla
 | 6c | Okunur menüler (klavye + gamepad) | | TMP menüler, `SetSelectedGameObject` | 🟡 | Gamepad ile tüm menüler |
 | **7** | **Animation & visual feedback** | **8** | | | |
 | 7a | Rigged karakter, blend tree (idle/walk/run) + action | | `AC_Player` + Mixamo atama aracı · Jump state | 🟡 (klipler öğrencide) | STUDENT_GUIDE §4 |
-| 7b | VFX + hit feedback | | `NeonFlicker`, arıza kıvılcımları, onarım kıvılcımı, çekirdek patlaması, havai fişek (`VFXFactory`), `CityLightWave` · PART 4: kamera sarsıntısı, hasar flaşı | 🟡 | — |
-| 7c | Ölçülü post-processing | | `VP_IstanbulSunset`, `VP_DistrictZero` | 🟡 | — |
+| 7b | VFX + hit feedback | | Partiküller: arıza/onarım kıvılcımı, çekirdek patlaması, havai fişek (`VFXFactory`). Ayrıca `CityLightWave`, `NeonFlicker`. **Hit feedback:** Cinemachine Impulse sarsıntısı (çekirdek, hat, yakalanma, sert iniş, araç çarpması), kırmızı hasar flaşı + hasar sesi, Sentinel ?/! sesleri | 🟡 | Video 0:25, 2:20 |
+| 7c | Ölçülü post-processing | | `VP_IstanbulSunset`, `VP_Metro`, `VP_DistrictZero` (bloom, ACES, renk ayarı, vinyet); Düşük kalitede kapalı. Ayrıca prosedürel PBR dokular + normal map'ler | 🟡 | — |
 | **8** | **Audio** | **5** | | | |
-| 8a | Müzik + spatial 3D ses (NPC ve ortam) | | `AudioManager` (müzik geçişi), `VehicleEngineAudio` (3D) · klipler PART 4 | 🟡 (klip yok) | — |
-| 8b | Menüde ses ayarı | | `SettingsMenuController` (4 kanal) + BTC_Mixer (manuel) | 🟡 | Kaydırıcı → mixer dB |
+| 8a | Müzik + spatial 3D ses (NPC ve ortam) | | 4 müzik + 4 ambiyans döngüsü (sahneye ve Dual World durumuna göre, `SceneAudio`), 35 efekt. 3D: motor, korna, adımlar, Sentinel alarmları, kıvılcım ve asansör döngüleri, havai fişek (`Sfx` havuzu) | 🟢 | Video boyunca |
+| 8b | Menüde ses ayarı | | `SettingsMenuController` 4 kanal; BTC_Mixer olmadan da her kanal çalışıyor (`AudioManager.ChannelGain`) | 🟢 | Kaydırıcıyı oynat → ses değişir |
 | **9** | **Code architecture** | **7** | | | |
-| 9a | Küçük, tek amaçlı component'ler, god class yok | | 104 runtime dosyası; en büyüğü `VehicleController` (278 satır), Mender/Sentinel mantığı durum sınıflarına bölünmüş | 🟡 | — |
+| 9a | Küçük, tek amaçlı component'ler, god class yok | | 117 runtime dosyası; en büyüğü `VehicleController` (278 satır), Mender/Sentinel mantığı durum sınıflarına bölünmüş | 🟡 | — |
 | 9b | ScriptableObject veri | | `SO_PlayerMotor`, `SO_Vehicle_*`, AI profilleri (`SO_Civilian`, `SO_Sentinel`, `SO_Mender`), 5 görev SO'su, event kanalları | 🟡 | — |
 | 9c | Event / interface | | `IDrivable`, `IInteractable`, `IDamageable`, event kanalları, C# event'leri | 🟡 | — |
-| 9d | Anlamlı commit'lerle temiz Git geçmişi | | Başlangıç commit'leri hazır; öğrenci commit'leri gerekli | 🟡 | `git log --oneline` |
+| 9d | Anlamlı commit'lerle temiz Git geçmişi | | Her part için anlamlı commit'ler (ZIP içindeki `.git`). Kendi değişikliklerini de commit'le | 🟡 | `git log --oneline` |
 | **10** | **Build & performance** | **5** | | | |
-| 10a | Standalone build, crash/Console hatası yok | | Build Settings hazır | ❌ build alınmadı | PART 4 |
-| 10b | Profiler ile kontrol edilmiş stabil FPS | | Static batching, instanced materyaller, ışık bütçesi | ⏳ | PART 4 profiler raporu |
+| 10a | Standalone build, crash/Console hatası yok | | `BuildTools`: Validate Project + Windows/macOS/Linux build + komut satırı + `build_report.txt` | ❌ **build bu ortamda alınamadı** (Unity yok) — kullanıcı tek tıkla alır | `Docs/BUILD.md` A |
+| 10b | Profiler ile kontrol edilmiş stabil FPS | | Static batching, SRP Batcher, instancing, gölge bütçesi, culling mesafeleri, kalite ön ayarları, kare başına bellek ayırmayan kod (otomatik lint), F2 göstergesi + F10 CSV benchmark | ⏳ ölçüm kullanıcıda | `Docs/BUILD.md` C |
 
 ## Teslim maddeleri (PDF "Submission and rules")
 | Madde | Durum |
 |---|---|
-| Unity 6.3 LTS projesi + Unity `.gitignore` + commit geçmişi | 🟡 `.gitignore` hazır, repo başlatıldı |
-| Windows/macOS standalone build (yoksa Build kriteri 0) | ❌ PART 4 |
-| 2–3 dk oynanış videosu (puanlanacak her özellik videoda görünmeli) | ⏳ PART 4 çekim planı |
-| README: kontroller, track, rubrik eşlemesi, asset kredileri | 🟡 `README.md` |
-| Canlı demo + kod soruları | 🧑‍🎓 STUDENT_GUIDE demo soruları |
+| Unity 6.3 LTS projesi + Unity `.gitignore` + commit geçmişi | 🟡 `.gitignore` + commit geçmişi hazır; projeyi kendi GitHub repo'na gönder |
+| Windows/macOS standalone build (yoksa Build kriteri 0) | ⏳ menü hazır, **kullanıcı build alacak** (`Docs/BUILD.md`) |
+| 2–3 dk oynanış videosu (puanlanacak her özellik videoda görünmeli) | ⏳ çekim planı hazır: `Docs/VIDEO_PLAN.md` |
+| README: kontroller, track, rubrik eşlemesi, asset kredileri | ✅ `README.md` |
+| Canlı demo + kod soruları | 🧑‍🎓 `Docs/DEMO_QA.md` (17 soru + dosya yolları) |
 | Asset Store'dan hazır oyun şablonu/kit yok | ✅ hiçbiri kullanılmadı |
 
 ## PART 3 şartname doğrulaması (7 Aralık 2026)
@@ -73,3 +73,22 @@ Puanlama: Excellent %100 · Good %75 · Basic %40 · Missing %0. Demoda açıkla
 | Özgün mekanik | Dual World: yer altındaki onarım yüzeyi değiştirir, kayıtla saklanır | 6 birim testi |
 | Hazır şablon yok | Tümü projeye özel kod | ✅ |
 | Eksikler (PART 4) | Ses klipleri, rigged modeller, standalone build, Profiler, video | Build kriteri build olmadan 0 puan alır |
+
+## PART 4 final denetim (7 Aralık 2026)
+| Kriter | Tahmini seviye (Unity testleri geçerse) | Excellent için eksik |
+|---|---|---|
+| 1 NPC & AI (25) | Excellent | 1d: rigged NPC modeli (şu an gövde sallanması + Speed parametresi) |
+| 2 Player & camera (15) | Excellent | — |
+| 3 Core loop (10) | Excellent | — |
+| 4 Level (10) | Good–Excellent | Placeholder geometri. Dokular eklendi; ProBuilder/model detayı yok |
+| 5 Physics (8) | Excellent | — |
+| 6 UI (7) | Excellent | — |
+| 7 Animation & VFX (8) | Good | 7a: Mixamo klipleri (`STUDENT_GUIDE_PART1.md` §4, ~20 dk) |
+| 8 Audio (5) | Excellent | — |
+| 9 Code (7) | Excellent | Kendi commit'lerin |
+| 10 Build (5) | **Build alınırsa** Good–Excellent, alınmazsa 0 | Build + Profiler kanıtı (`BUILD.md`) |
+
+**En yüksek puan getirecek 3 iş:**
+1. Build al ve Profiler ekran görüntüsünü kaydet.
+2. Mixamo'dan Idle/Walk/Run/Jump kliplerini al ve `Animation → Assign Locomotion Clips` ile bağla.
+3. Videoyu `VIDEO_PLAN.md` planına göre çek.

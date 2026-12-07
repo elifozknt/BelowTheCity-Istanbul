@@ -43,6 +43,7 @@ namespace BelowTheCity.Energy
         private void Insert(EnergyCell cell)
         {
             cell.LockInto(snapPoint != null ? snapPoint : transform);
+            BelowTheCity.Audio.Sfx.Play(BelowTheCity.Audio.SoundId.CellInsert, transform.position);
             node.Repair();
         }
     }

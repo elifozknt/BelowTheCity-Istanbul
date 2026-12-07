@@ -26,7 +26,7 @@ namespace BelowTheCity.Interaction
             used = true;
             var point = respawnPoint != null ? respawnPoint : transform;
             var data = save.CreateSnapshot(gameObject.scene.name, checkpointId, point.position, point.eulerAngles.y);
-            if (save.Save(data)) GameNotifications.Toast("Kontrol noktası kaydedildi");
+            if (save.Save(data)) { GameNotifications.Toast("Kontrol noktası kaydedildi"); BelowTheCity.Audio.Sfx.Play(BelowTheCity.Audio.SoundId.Checkpoint, point.position); }
         }
 
         private void OnDrawGizmos()

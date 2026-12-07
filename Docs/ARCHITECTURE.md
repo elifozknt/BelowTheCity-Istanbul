@@ -135,3 +135,22 @@ Sentinel'e `Offline` durumu eklendi: güç yokken görüş/duyma/alarm kapalı, 
 
 ## PART 3 — Final
 `EnergyCore` → `CoreActivated` bayrağı → halka hızlanması + patlama → `CityLightWave` (uzaklığa göre gecikmeli). Görev 5'in son hedefi `EnterScene Istanbul` → `MissionManager.AllMissionsCompleted` → `CampaignEnding` (6 sn mesaj) → victory kanalı → `GameManager` → Victory ekranı.
+
+## PART 4 — Ses, geri bildirim, kalite, build
+```
+Oyun olayları ──► GameAudioDirector (Bootstrap) ──► Sfx.Play(id, pos) ──► AudioManager ses havuzu (16, 3D)
+  NoiseSystem (adım, iniş, çarpma, tarayıcı)          │                  ▲
+  GameNotifications, MissionManager, GameManager      └─ CameraShake ────┘ (Cinemachine Impulse)
+  WorldStateManager (hat onarımı, çekirdek, Mender)
+SceneAudio (sahne) ── WorldCondition kuralları ──► AudioManager.PlayMusic / PlayAmbience (crossfade)
+AudioLibrary (Resources SO) ◄── tools/gen_audio.py çıktıları (setup bağlar)
+```
+- **Ses kanalları:** BTC_Mixer varsa dB ile çalışır. Yoksa `ChannelGain` doğrudan kaynak sesine uygulanır, böylece 4 kaydırıcı her durumda çalışır.
+- **Kalite:** `GraphicsQuality` → `QualityPreset.For(level)` (saf veri, testli) → URP asset (yalnızca build'de) + kamera post-process + LOD bias.
+- **Ölçüm:** `PerformanceOverlay` (F2/F10) → `FrameStats` (saf, testli) → CSV.
+- **Görsel:**
+  - `BoxMeshLibrary`: UV'leri metre cinsinden olan birim küpler; kurulum sırasında oluşan alt asset'lerdir.
+  - `BTCAssetFactory.Part4`: dokuları malzemelere bağlar; `SurfaceScroll` suyu MaterialPropertyBlock ile kaydırır.
+- **ScenePolish:** her sahne kaydedilmeden önce çalışır. Ses kuralları, impulse dinleyicileri, döngü sesleri, su, ışık gölge bütçesi ve culling mesafelerini ekler.
+- **BuildTools:** `Validate` (proje + 4 sahne), menü ve komut satırından build, `build_report.txt`.
+- **tools/compilecheck:** Unity'siz derleme, test, API doğrulaması ve lint.

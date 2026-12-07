@@ -47,7 +47,7 @@ namespace BelowTheCity.Interaction
                 return;
             }
             open = !open;
-            if (sfx != null) sfx.Play();
+            if (sfx != null && sfx.clip != null) sfx.Play(); else BelowTheCity.Audio.Sfx.Play(BelowTheCity.Audio.SoundId.DoorSlide, transform.position);
             if (!open) return;
 
             MissionEvents.Report(ObjectiveType.Interact, missionTargetId);

@@ -134,6 +134,8 @@ namespace BelowTheCity.AI
         {
             done = false;
             Brain.Motor.Stop();
+            BelowTheCity.Audio.Sfx.Play(BelowTheCity.Audio.SoundId.Capture, Brain.transform.position);
+            BelowTheCity.CameraSystem.CameraShake.Shake(Brain.transform.position, 0.6f);
         }
 
         public override void Tick(float dt)

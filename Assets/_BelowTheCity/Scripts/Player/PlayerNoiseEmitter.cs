@@ -24,12 +24,12 @@ namespace BelowTheCity.Player
 
         private void OnEnable()
         {
-            if (controller != null) controller.Landed += OnLanded;
+            if (controller != null) { controller.Landed += OnLanded; controller.Jumped += OnJumped; }
         }
 
         private void OnDisable()
         {
-            if (controller != null) controller.Landed -= OnLanded;
+            if (controller != null) { controller.Landed -= OnLanded; controller.Jumped -= OnJumped; }
         }
 
         private void Update()
@@ -45,6 +45,8 @@ namespace BelowTheCity.Player
             float radius = (controller.IsSprinting ? sprintRadius : walkRadius) * SurfaceLoudness();
             Emit(radius, NoiseType.Footstep);
         }
+
+        private void OnJumped() => BelowTheCity.Audio.Sfx.Play(BelowTheCity.Audio.SoundId.Jump, transform.position);
 
         private void OnLanded() => Emit(landingRadius * SurfaceLoudness(), NoiseType.Landing);
 

@@ -63,7 +63,7 @@ namespace BelowTheCity.Interaction
             if (!armed || collision.relativeVelocity.magnitude < minImpactSpeed) return;
             armed = false;
             NoiseSystem.Emit(transform.position, impactNoiseRadius, NoiseType.Distraction, gameObject);
-            if (impactClip != null) AudioSource.PlayClipAtPoint(impactClip, transform.position, 0.8f);
+            if (impactClip != null) AudioSource.PlayClipAtPoint(impactClip, transform.position, 0.8f); // else: GameAudioDirector plays Impact for the noise
         }
     }
 }

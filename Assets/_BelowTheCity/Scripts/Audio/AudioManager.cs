@@ -35,23 +35,33 @@ namespace BelowTheCity.Audio
     }
 
     /// <summary>
-    /// Volume settings (persisted), music crossfade and 2D UI one-shots.
-    /// 3D sounds (engine, NPCs) use their own spatial AudioSources routed to the mixer groups.
+    /// Volume settings (persisted), music + ambience crossfades, pooled 2D/3D sound effects.
+    /// Works with or without BTC_Mixer: without a mixer, each channel's volume is applied directly
+    /// to the sources it owns (Master via AudioListener.volume).
     /// </summary>
     public sealed class AudioManager : PersistentSingleton<AudioManager>
     {
         [SerializeField] private AudioMixer mixer;
         [SerializeField] private AudioMixerGroup musicGroup;
         [SerializeField] private AudioMixerGroup sfxGroup;
+        [SerializeField] private AudioMixerGroup environmentGroup;
         [SerializeField, Range(0f, 1f)] private float defaultVolume = 0.8f;
         [SerializeField, Min(0f)] private float musicCrossfade = 1.5f;
+        [SerializeField, Range(1, 32)] private int sfxVoices = 16;
+        [SerializeField, Range(0f, 1f)] private float musicLevel = 0.55f;
+        [SerializeField, Range(0f, 1f)] private float ambienceLevel = 0.5f;
 
         private AudioSource[] musicSources;
+        private AudioSource[] ambienceSources;
         private AudioSource uiSource;
-        private int activeMusic;
-        private Coroutine crossfade;
+        private AudioSource[] voices;
+        private int activeMusic, activeAmbience, nextVoice;
+        private Coroutine musicFade, ambienceFade;
+        private float musicFadeLevel = 1f, ambienceFadeLevel = 1f;
 
         public event Action<VolumeChannel, float> VolumeChanged;
+
+        public AudioClip CurrentMusic => musicSources != null ? musicSources[activeMusic].clip : null;
 
         protected override void Awake()
         {
@@ -59,7 +69,14 @@ namespace BelowTheCity.Audio
             if (!IsPrimaryInstance) return;
 
             musicSources = new[] { CreateSource("Music A", musicGroup, true), CreateSource("Music B", musicGroup, true) };
+            ambienceSources = new[] { CreateSource("Ambience A", environmentGroup, true), CreateSource("Ambience B", environmentGroup, true) };
             uiSource = CreateSource("UI SFX", sfxGroup, false);
+            voices = new AudioSource[sfxVoices];
+            for (int i = 0; i < voices.Length; i++)
+            {
+                voices[i] = CreateSource("SFX Voice " + i, sfxGroup, false);
+                voices[i].ignoreListenerPause = false;
+            }
         }
 
         // AudioMixer.SetFloat is ignored in Awake; apply saved volumes in Start.
@@ -80,16 +97,70 @@ namespace BelowTheCity.Audio
             VolumeChanged?.Invoke(channel, linear01);
         }
 
+        /// <summary>Linear gain a source of this channel should use (1 when the mixer does the job).</summary>
+        public float ChannelGain(VolumeChannel channel) =>
+            mixer != null || channel == VolumeChannel.Master ? 1f : GetVolume(channel);
+
+        // ---------------------------------------------------------------- music & ambience
+
         public void PlayMusic(AudioClip clip)
         {
-            if (clip == null || musicSources[activeMusic].clip == clip) return;
-            if (crossfade != null) StopCoroutine(crossfade);
-            crossfade = StartCoroutine(Crossfade(clip));
+            if (clip == null || musicSources == null || musicSources[activeMusic].clip == clip && musicSources[activeMusic].isPlaying) return;
+            if (musicFade != null) StopCoroutine(musicFade);
+            musicFade = StartCoroutine(Crossfade(musicSources, true, clip));
+        }
+
+        public void StopMusic()
+        {
+            if (musicSources == null) return;
+            if (musicFade != null) StopCoroutine(musicFade);
+            musicFade = StartCoroutine(Crossfade(musicSources, true, null));
+        }
+
+        public void PlayAmbience(AudioClip clip)
+        {
+            if (ambienceSources == null || ambienceSources[activeAmbience].clip == clip && (clip == null || ambienceSources[activeAmbience].isPlaying)) return;
+            if (ambienceFade != null) StopCoroutine(ambienceFade);
+            ambienceFade = StartCoroutine(Crossfade(ambienceSources, false, clip));
         }
 
         public void PlayUISound(AudioClip clip, float volume = 1f)
         {
-            if (clip != null) uiSource.PlayOneShot(clip, volume);
+            if (clip != null && uiSource != null) uiSource.PlayOneShot(clip, volume * ChannelGain(VolumeChannel.SFX));
+        }
+
+        // ---------------------------------------------------------------- sound effects
+
+        /// <summary>Plays a one-shot from the voice pool. spatial 0 = 2D, 1 = fully 3D at <paramref name="position"/>.</summary>
+        public AudioSource PlaySfx(AudioClip clip, Vector3 position, float volume, float pitch, float spatial, float maxDistance)
+        {
+            if (clip == null || voices == null) return null;
+            var v = NextVoice();
+            v.transform.position = position;
+            v.clip = clip;
+            v.volume = Mathf.Clamp01(volume) * ChannelGain(VolumeChannel.SFX);
+            v.pitch = pitch;
+            v.spatialBlend = spatial;
+            v.minDistance = 1.5f;
+            v.maxDistance = Mathf.Max(2f, maxDistance);
+            v.rolloffMode = AudioRolloffMode.Linear;
+            v.dopplerLevel = 0f;
+            v.Play();
+            return v;
+        }
+
+        private AudioSource NextVoice()
+        {
+            // prefer a free voice; otherwise steal the oldest (round robin)
+            for (int i = 0; i < voices.Length; i++)
+            {
+                var v = voices[(nextVoice + i) % voices.Length];
+                if (!v.isPlaying) { nextVoice = (nextVoice + i + 1) % voices.Length; return v; }
+            }
+            var stolen = voices[nextVoice];
+            nextVoice = (nextVoice + 1) % voices.Length;
+            stolen.Stop();
+            return stolen;
         }
 
         private void Apply(VolumeChannel channel, float linear01)
@@ -98,34 +169,49 @@ namespace BelowTheCity.Audio
             {
                 if (!mixer.SetFloat(AudioMath.MixerParameter(channel), AudioMath.LinearToDecibels(linear01)))
                     Debug.LogWarning($"[BTC] Mixer parameter '{AudioMath.MixerParameter(channel)}' is not exposed.");
+                return;
             }
-            else if (channel == VolumeChannel.Master)
+            if (channel == VolumeChannel.Master) AudioListener.volume = linear01;
+            RefreshLoopVolumes();
+        }
+
+        private void RefreshLoopVolumes()
+        {
+            if (musicSources != null)
             {
-                AudioListener.volume = linear01; // fallback until BTC_Mixer exists
+                musicSources[activeMusic].volume = musicLevel * musicFadeLevel * ChannelGain(VolumeChannel.Music);
+                musicSources[1 - activeMusic].volume = musicLevel * (1f - musicFadeLevel) * ChannelGain(VolumeChannel.Music);
+            }
+            if (ambienceSources != null)
+            {
+                ambienceSources[activeAmbience].volume = ambienceLevel * ambienceFadeLevel * ChannelGain(VolumeChannel.Environment);
+                ambienceSources[1 - activeAmbience].volume = ambienceLevel * (1f - ambienceFadeLevel) * ChannelGain(VolumeChannel.Environment);
             }
         }
 
-        private IEnumerator Crossfade(AudioClip next)
+        private IEnumerator Crossfade(AudioSource[] pair, bool isMusic, AudioClip next)
         {
-            var from = musicSources[activeMusic];
-            activeMusic = 1 - activeMusic;
-            var to = musicSources[activeMusic];
-            to.clip = next;
-            to.volume = 0f;
-            to.Play();
+            int from = isMusic ? activeMusic : activeAmbience;
+            int to = 1 - from;
+            if (isMusic) activeMusic = to; else activeAmbience = to;
+
+            pair[to].clip = next;
+            if (next != null) pair[to].Play(); else pair[to].Stop();
 
             float t = 0f;
             while (t < musicCrossfade)
             {
                 t += Time.unscaledDeltaTime;
-                float k = musicCrossfade > 0f ? t / musicCrossfade : 1f;
-                to.volume = k;
-                from.volume = 1f - k;
+                float k = musicCrossfade > 0f ? Mathf.Clamp01(t / musicCrossfade) : 1f;
+                if (isMusic) musicFadeLevel = k; else ambienceFadeLevel = k;
+                RefreshLoopVolumes();
                 yield return null;
             }
-            to.volume = 1f;
-            from.Stop();
-            crossfade = null;
+            if (isMusic) musicFadeLevel = 1f; else ambienceFadeLevel = 1f;
+            RefreshLoopVolumes();
+            pair[from].Stop();
+            pair[from].clip = null;
+            if (isMusic) musicFade = null; else ambienceFade = null;
         }
 
         private AudioSource CreateSource(string sourceName, AudioMixerGroup group, bool loop)
@@ -136,7 +222,7 @@ namespace BelowTheCity.Audio
             src.playOnAwake = false;
             src.loop = loop;
             src.spatialBlend = 0f;
-            src.outputAudioMixerGroup = group;
+            src.outputAudioMixerGroup = group != null ? group : sfxGroup;
             src.ignoreListenerPause = true;
             return src;
         }
