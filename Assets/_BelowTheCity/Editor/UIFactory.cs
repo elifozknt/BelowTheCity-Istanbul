@@ -216,7 +216,7 @@ namespace BelowTheCity.EditorTools
         public static SettingsMenuController SettingsPanel(Transform canvas)
         {
             var panel = Panel("SettingsPanel", canvas, PanelBg, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(-480f, -380f), new Vector2(480f, 380f));
+                new Vector2(-480f, -420f), new Vector2(480f, 420f));
             Column(panel.gameObject, 14f, 40, TextAnchor.UpperLeft);
             Text("Title", panel.transform, "AYARLAR", 46f, Accent, TextAlignmentOptions.Left, FontStyles.Bold, 70f);
 
@@ -226,6 +226,7 @@ namespace BelowTheCity.EditorTools
             var env = SliderRow(panel.transform, "Ortam");
             var sens = SliderRow(panel.transform, "Fare Hassasiyeti");
             var invert = ToggleRow(panel.transform, "Y Eksenini Ters Çevir");
+            var autoCam = ToggleRow(panel.transform, "Kamera Otomatik Takip");
             var full = ToggleRow(panel.transform, "Tam Ekran");
             var back = Button("Back", panel.transform, "GERİ");
 
@@ -236,6 +237,7 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetRef(c, "environmentSlider", env);
             EditorUtil.SetRef(c, "sensitivitySlider", sens);
             EditorUtil.SetRef(c, "invertYToggle", invert);
+            EditorUtil.SetRef(c, "autoCameraToggle", autoCam);
             EditorUtil.SetRef(c, "fullscreenToggle", full);
             EditorUtil.SetRef(c, "backButton", back);
             panel.gameObject.SetActive(false);

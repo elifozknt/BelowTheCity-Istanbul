@@ -1,0 +1,209 @@
+using System.Collections.Generic;
+using BelowTheCity.AI;
+using BelowTheCity.Core;
+using BelowTheCity.Interaction;
+using BelowTheCity.Missions;
+using UnityEditor;
+using UnityEngine;
+
+namespace BelowTheCity.EditorTools
+{
+    /// <summary>
+    /// PART 2 content for BTC_Istanbul: NavMesh, civilians + wander network, mission targets
+    /// (van, pier, receiver, Galata signals, metro entrance), checkpoints, throwables.
+    /// </summary>
+    internal static class IstanbulPopulator
+    {
+        public static void Populate(BTCAssets a, Transform env, Transform gameplay, GameObject van)
+        {
+            NavMeshBaker.Bake(env.gameObject, BTCPaths.Scenes + "/BTC_Istanbul_NavMesh.asset");
+
+            var rng = new System.Random(1923);
+            var points = WanderPoints(gameplay);
+            Civilians(a, gameplay, points, rng);
+            MissionContent(a, env, gameplay, van);
+            Checkpoints(gameplay);
+            Throwables(a, gameplay);
+        }
+
+        // ---------------------------------------------------------------- civilians
+
+        private static List<Vector3> WanderPoints(Transform gameplay)
+        {
+            var list = new List<Vector3>();
+            for (float x = -90f; x <= 90f; x += 15f)
+            {
+                if (Mathf.Abs(x + 20f) < 6f) continue;
+                list.Add(new Vector3(x, 0.15f, 31f));
+                list.Add(new Vector3(x + 7f, 0.15f, 38f));
+            }
+            list.AddRange(new[]
+            {
+                new Vector3(-35f, 2.5f, -15f), new Vector3(-15f, 2.5f, -15f), new Vector3(-35f, 2.5f, 1f),
+                new Vector3(-15f, 2.5f, 1f), new Vector3(-26f, 2.5f, 4f),
+                new Vector3(25f, 0.15f, -55f), new Vector3(55f, 0.15f, -58f), new Vector3(25f, 0.15f, -80f),
+                new Vector3(55f, 0.15f, -82f), new Vector3(40f, 0.15f, -66f), new Vector3(40f, 0.15f, -88f),
+                new Vector3(32f, 0.15f, -70f), new Vector3(48f, 0.15f, -84f)
+            });
+            foreach (float z in new[] { -30f, -15f, 0f, 10f })
+            {
+                list.Add(new Vector3(-67.3f, 0.15f, z));
+                list.Add(new Vector3(17.3f, 0.15f, z));
+                list.Add(new Vector3(62.7f, 0.15f, z));
+            }
+            foreach (float x in new[] { -100f, -85f, 25f, 45f, 85f, 98f })
+                list.Add(new Vector3(x, 0.15f, 12.9f));
+
+            var root = EditorUtil.Empty("WanderPoints", gameplay).transform;
+            for (int i = 0; i < list.Count; i++)
+                EditorUtil.Empty("WP_" + i, root, list[i]).AddComponent<WanderPoint>();
+            return list;
+        }
+
+        private static void Civilians(BTCAssets a, Transform gameplay, List<Vector3> points, System.Random rng)
+        {
+            var root = EditorUtil.Empty("Civilians", gameplay).transform;
+            string[] names = { "Ayşe", "Mehmet", "Zeynep", "Can", "Elif", "Burak", "Selin", "Emre", "Derya", "Kerem", "Nur", "Ali", "Ece", "Mert", "Sena", "Okan" };
+            for (int i = 0; i < 16; i++)
+            {
+                var p = points[rng.Next(points.Count)];
+                var npc = Spawn(a.Civilian, root, p + new Vector3((float)rng.NextDouble() - 0.5f, 0f, (float)rng.NextDouble() - 0.5f),
+                    Quaternion.Euler(0f, rng.Next(360), 0f));
+                npc.name = "Civilian_" + names[i];
+                var brain = npc.GetComponent<CivilianBrain>();
+                EditorUtil.SetString(brain, "displayName", names[i]);
+                var body = npc.transform.Find("Visual/Body");
+                if (body != null) body.GetComponent<Renderer>().sharedMaterial = a.M("Civ_" + (1 + rng.Next(6)));
+                npc.GetComponent<UnityEngine.AI.NavMeshAgent>().avoidancePriority = 40 + rng.Next(30);
+            }
+
+            // Mission NPC: Kemal Usta waits at the pier
+            var kemal = Spawn(a.Civilian, root, new Vector3(-27f, 0.15f, 39.2f), Quaternion.Euler(0f, 90f, 0f));
+            kemal.name = "Civilian_KemalUsta (receiver)";
+            var kb = kemal.GetComponent<CivilianBrain>();
+            EditorUtil.SetRef(kb, "profile", a.ShopkeeperProfile);
+            EditorUtil.SetString(kb, "displayName", "Kemal Usta");
+            EditorUtil.SetString(kb, "missionTargetId", "receiver");
+            EditorUtil.SetStrings(kb, "customLines", new[]
+            {
+                "Paket mi? Bana mı? Hmm… Bu kutu titriyor evlat.",
+                "Gençliğimde bu iskeleden her sabah vapura binerdim.",
+                "Taksim metrosu? Yıllardır bir peronu kapalı, kimse nedenini bilmez."
+            });
+            var kBody = kemal.transform.Find("Visual/Body");
+            if (kBody != null) kBody.GetComponent<Renderer>().sharedMaterial = a.M("Civ_6");
+            Target(kemal, "receiver", new Vector3(0f, 2.2f, 0f));
+        }
+
+        // ---------------------------------------------------------------- missions
+
+        private static void MissionContent(BTCAssets a, Transform env, Transform gameplay, GameObject van)
+        {
+            var root = EditorUtil.Empty("MissionContent", gameplay).transform;
+
+            // M1: van + pier
+            Target(van, "delivery_van", new Vector3(0f, 2.5f, 0f));
+            Zone(root, "pier_dropoff", new Vector3(-20f, 1.2f, 33f), new Vector3(16f, 3f, 12f));
+
+            // M2: Galata signals + core
+            Signal(a, root, "signal_1", new Vector3(-40f, 0.2f, 13.4f));
+            Signal(a, root, "signal_2", new Vector3(-14f, 2.5f, -2f));
+            Signal(a, root, "signal_3", new Vector3(-36f, 2.5f, -20f));
+            Zone(root, "galata_core", new Vector3(-25f, 3.8f, -2.8f), new Vector3(7f, 3f, 3f));
+
+            // M3: metro entrance (built by the PART 1 Taksim block)
+            var entrance = GameObject.Find("MetroEntrance_Trigger");
+            if (entrance != null)
+            {
+                var travel = entrance.AddComponent<SceneTransitionTrigger>();
+                EditorUtil.SetString(travel, "targetScene", SceneIds.Metro);
+                EditorUtil.SetString(travel, "targetSpawnId", "metro_from_taksim");
+                EditorUtil.SetString(travel, "requiredFlag", WorldFlags.SignalTraced);
+                EditorUtil.SetString(travel, "lockedMessage", "Metro girişi kapalı. (Önce sinyalin izini sür.)");
+                Target(entrance, "metro_entrance", Vector3.up);
+            }
+            else Debug.LogWarning("[BTC Setup] MetroEntrance_Trigger not found.");
+
+            var exit = EditorUtil.Empty("Spawn_MetroExit", gameplay, new Vector3(57f, 0.3f, -62f));
+            exit.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            EditorUtil.SetString(exit.AddComponent<SpawnPoint>(), "spawnId", "metro_exit_taksim");
+        }
+
+        internal static void Target(GameObject go, string id, Vector3 offset)
+        {
+            var t = EditorUtil.GetOrAdd<MissionTarget>(go);
+            EditorUtil.SetString(t, "targetId", id);
+            EditorUtil.SetVector3(t, "markerOffset", offset);
+        }
+
+        internal static GameObject Zone(Transform parent, string id, Vector3 center, Vector3 size)
+        {
+            var go = EditorUtil.Invisible("Zone_" + id, parent, center, size);
+            go.GetComponent<BoxCollider>().isTrigger = true;
+            go.layer = 2; // Ignore Raycast
+            EditorUtil.SetString(go.AddComponent<MissionTriggerZone>(), "zoneId", id);
+            Target(go, id, Vector3.zero);
+            return go;
+        }
+
+        private static void Signal(BTCAssets a, Transform parent, string id, Vector3 pos)
+        {
+            var root = EditorUtil.Empty("Signal_" + id, parent, pos);
+            // Always-visible antenna (subtle) + hidden glow revealed by the scanner pulse
+            EditorUtil.Cylinder("Antenna", root.transform, Vector3.zero, 0.04f, 1.4f, a.M("Metal_Dark"), false);
+            EditorUtil.Box("Box", root.transform, new Vector3(0f, 0.2f, 0f), new Vector3(0.35f, 0.4f, 0.25f), a.M("Metal_Dark"));
+            var glow = EditorUtil.Empty("RevealGlow", root.transform);
+            EditorUtil.Prim(PrimitiveType.Sphere, "Orb", glow.transform, new Vector3(0f, 1.6f, 0f), Vector3.one * 0.6f, a.M("Signal_Glow"), false);
+            EditorUtil.Cylinder("Beam", glow.transform, Vector3.zero, 0.05f, 12f, a.M("Signal_Glow"), false);
+            var l = EditorUtil.Empty("Light", glow.transform, new Vector3(0f, 1.6f, 0f)).AddComponent<Light>();
+            l.type = LightType.Point;
+            l.color = new Color(0.3f, 0.85f, 1f);
+            l.range = 8f;
+            l.intensity = 4f;
+            l.shadows = LightShadows.None;
+            var st = root.AddComponent<ScanTarget>();
+            EditorUtil.SetString(st, "targetId", id);
+            EditorUtil.SetRef(st, "revealVisual", glow);
+            Target(root, id, new Vector3(0f, 1.5f, 0f));
+        }
+
+        // ---------------------------------------------------------------- checkpoints / props
+
+        internal static void AddCheckpoint(Transform parent, string id, Vector3 center, Vector3 size, float yaw)
+        {
+            var go = EditorUtil.Invisible("Checkpoint_" + id, parent, center, size);
+            go.GetComponent<BoxCollider>().isTrigger = true;
+            go.layer = 2;
+            var respawn = EditorUtil.Empty("Respawn", go.transform);
+            respawn.transform.position = new Vector3(center.x, center.y - size.y * 0.5f + 0.2f, center.z);
+            respawn.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            var cp = go.AddComponent<Checkpoint>();
+            EditorUtil.SetString(cp, "checkpointId", id);
+            EditorUtil.SetRef(cp, "respawnPoint", respawn.transform);
+        }
+
+        private static void Checkpoints(Transform gameplay)
+        {
+            var root = EditorUtil.Empty("Checkpoints", gameplay).transform;
+            AddCheckpoint(root, "garage", new Vector3(-86f, 1.65f, -57f), new Vector3(24f, 3f, 3f), 0f);
+            AddCheckpoint(root, "pier", new Vector3(-20f, 1.65f, 28.5f), new Vector3(14f, 3f, 3f), 0f);
+            AddCheckpoint(root, "galata", new Vector3(-25f, 4f, -20f), new Vector3(12f, 3f, 3f), 0f);
+            AddCheckpoint(root, "taksim_metro", new Vector3(57f, 1.65f, -64f), new Vector3(8f, 3f, 3f), 180f);
+        }
+
+        private static void Throwables(BTCAssets a, Transform gameplay)
+        {
+            var root = EditorUtil.Empty("Throwables", gameplay).transform;
+            foreach (var p in new[] { new Vector3(-98.3f, 1.35f, -88.6f), new Vector3(-98.3f, 1.35f, -88f), new Vector3(-98.5f, 1.35f, -87.4f) })
+                Spawn(a.ThrowableCan, root, p, Quaternion.identity);
+        }
+
+        internal static GameObject Spawn(GameObject prefab, Transform parent, Vector3 pos, Quaternion rot)
+        {
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            go.transform.SetParent(parent, false);
+            go.transform.SetPositionAndRotation(pos, rot);
+            return go;
+        }
+    }
+}

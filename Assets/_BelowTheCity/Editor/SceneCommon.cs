@@ -79,6 +79,7 @@ namespace BelowTheCity.EditorTools
             cam.farClipPlane = 1500f;
             cam.fieldOfView = 55f;
             go.AddComponent<AudioListener>();
+            cam.cullingMask = ~(1 << EditorUtil.Layer("MinimapIcon")); // map icons only on the minimap
 
             var urp = cam.GetUniversalAdditionalCameraData();
             urp.renderPostProcessing = true;
@@ -93,7 +94,7 @@ namespace BelowTheCity.EditorTools
         }
 
         /// <summary>On-foot ThirdPersonFollow camera (with obstacle avoidance) + vehicle follow camera (with Deoccluder).</summary>
-        public static CameraModeSwitcher GameplayCameras(Transform parent, Transform playerCameraTarget)
+        public static CameraModeSwitcher GameplayCameras(Transform parent, Transform playerCameraTarget, GameObject player)
         {
             int ignore = (1 << EditorUtil.Layer("Player")) | (1 << EditorUtil.Layer("Water")) | (1 << 2 /*Ignore Raycast*/);
             int collide = ~ignore;
@@ -119,6 +120,10 @@ namespace BelowTheCity.EditorTools
             if (!obstacles)
                 Debug.LogWarning("[BTC Setup] Could not enable ThirdPersonFollow obstacle avoidance automatically. " +
                                  "Select CM_OnFoot > Third Person Follow > Avoid Obstacles: Enabled, Collision Filter: everything except Player/Water, Ignore Tag: Player.");
+
+            var zoom = footGo.AddComponent<CameraZoom>();
+            EditorUtil.SetRef(zoom, "input", player.GetComponent<BelowTheCity.Input.PlayerInputReader>());
+            EditorUtil.SetRef(zoom, "follow", tpf);
 
             // ---- Vehicle
             var vehGo = EditorUtil.Empty("CM_Vehicle", parent);
@@ -151,7 +156,8 @@ namespace BelowTheCity.EditorTools
             for (float y = 3.2f; y < size.y - 1.2f; y += 3.2f)
             {
                 if (rng.NextDouble() > density) continue;
-                var mat = rng.NextDouble() < 0.7 ? a.M("Window_Warm") : a.M("Window_Cool");
+                double pick = rng.NextDouble();
+                var mat = pick < 0.6 ? a.M("Window_Warm") : pick < 0.85 ? a.M("Window_Cool") : a.M("Window_Pink");
                 EditorUtil.Box("Windows", parent, baseCenter + Vector3.up * y,
                     new Vector3(size.x + 0.06f, 0.55f, size.z + 0.06f), mat, false);
             }
@@ -258,9 +264,19 @@ namespace BelowTheCity.EditorTools
             l.type = LightType.Spot;
             l.spotAngle = 50f;
             l.range = 40f;
-            l.intensity = 6f;
-            l.color = new Color(1f, 0.7f, 0.45f);
+            l.intensity = 9f;
+            l.color = new Color(1f, 0.35f, 0.75f); // magenta wash (reference: Galata at dusk)
             l.lightmapBakeType = LightmapBakeType.Mixed;
+
+            var up2 = EditorUtil.Empty("Uplight_Gold", root.transform, new Vector3(0f, 0.5f, 7f));
+            up2.transform.rotation = Quaternion.Euler(-70f, 180f, 0f);
+            var l2 = up2.AddComponent<Light>();
+            l2.type = LightType.Spot;
+            l2.spotAngle = 50f;
+            l2.range = 40f;
+            l2.intensity = 6f;
+            l2.color = new Color(1f, 0.72f, 0.4f);
+            l2.lightmapBakeType = LightmapBakeType.Mixed;
 
             var top = EditorUtil.Empty("BeaconLight", root.transform, new Vector3(0f, 24.4f, 0f)).AddComponent<Light>();
             top.type = LightType.Point;
@@ -318,9 +334,9 @@ namespace BelowTheCity.EditorTools
             foreach (float tz in new[] { zA, zB })
             {
                 foreach (float lx in new[] { -12f, 12f })
-                    EditorUtil.Box("TowerLeg", bridge, new Vector3(lx, towerH * 0.5f - 2f, tz), new Vector3(3f, towerH, 3f), a.M("Backdrop_Silhouette"), false);
-                EditorUtil.Box("TowerBeam", bridge, new Vector3(0f, towerH - 6f, tz), new Vector3(27f, 3f, 3f), a.M("Backdrop_Silhouette"), false);
-                EditorUtil.Box("TowerBeamLow", bridge, new Vector3(0f, deckY - 3f, tz), new Vector3(27f, 2f, 3f), a.M("Backdrop_Silhouette"), false);
+                    EditorUtil.Box("TowerLeg", bridge, new Vector3(lx, towerH * 0.5f - 2f, tz), new Vector3(3f, towerH, 3f), a.M("Bridge_Red"), false);
+                EditorUtil.Box("TowerBeam", bridge, new Vector3(0f, towerH - 6f, tz), new Vector3(27f, 3f, 3f), a.M("Bridge_Red"), false);
+                EditorUtil.Box("TowerBeamLow", bridge, new Vector3(0f, deckY - 3f, tz), new Vector3(27f, 2f, 3f), a.M("Bridge_Red"), false);
             }
             EditorUtil.Box("Deck", bridge, new Vector3(0f, deckY, (zStart + zEnd) * 0.5f), new Vector3(22f, 2f, zEnd - zStart), a.M("Backdrop_Silhouette"), false);
             foreach (float lx in new[] { -11.5f, 11.5f })

@@ -33,17 +33,26 @@ namespace BelowTheCity.EditorTools
         public AnimatorController PlayerAnimator;
         public GameObject Bootstrap, Player, Van, Taxi;
         public TextAsset Credits;
+
+        // PART 2
+        public BelowTheCity.AI.CivilianProfile CivilianProfile, ShopkeeperProfile;
+        public BelowTheCity.AI.SentinelProfile SentinelProfile;
+        public BelowTheCity.Missions.MissionDatabase Missions;
+        public RenderTexture MinimapTexture;
+        public Mesh Arrow;
+        public VolumeProfile MetroVolume;
+        public GameObject Civilian, Sentinel, ThrowableCan;
         public readonly Dictionary<string, Material> Mat = new Dictionary<string, Material>();
 
         public Material M(string name) => Mat.TryGetValue(name, out var m) ? m : null;
     }
 
-    internal static class BTCAssetFactory
+    internal static partial class BTCAssetFactory
     {
         public static BTCAssets CreateAll()
         {
             foreach (var f in BTCPaths.AllFolders) EditorUtil.EnsureFolder(f);
-            foreach (var l in new[] { "Player", "Vehicle", "Interactable", "NPC", "Water", "Ground" }) EditorUtil.EnsureLayer(l);
+            foreach (var l in new[] { "Player", "Vehicle", "Interactable", "NPC", "Water", "Ground", "MinimapIcon", "MapHidden" }) EditorUtil.EnsureLayer(l);
             EditorUtil.EnsureTag("Vehicle");
 
             var a = new BTCAssets
@@ -60,11 +69,13 @@ namespace BelowTheCity.EditorTools
             a.Cone = CreateConeMesh();
             a.PlayerAnimator = CreatePlayerAnimator();
             CreateLightingSettings();
+            CreatePart2Data(a);      // profiles, missions, icons, minimap texture (BTCAssetFactory.Part2.cs)
 
             a.Bootstrap = CreateBootstrapPrefab(a);
             a.Player = CreatePlayerPrefab(a);
-            a.Van = CreateCarPrefab(a, "Vehicle_DeliveryVan", a.VanSettings, a.M("Vehicle_White"), a.M("Vehicle_Orange"), true);
-            a.Taxi = CreateCarPrefab(a, "Vehicle_Taxi", a.TaxiSettings, a.M("Vehicle_Taxi"), a.M("Metal_Dark"), false);
+            a.Van = CreateCarPrefab(a, "Vehicle_DeliveryVan", a.VanSettings, a.M("Vehicle_White"), a.M("Vehicle_Orange"), true, "delivery_van");
+            a.Taxi = CreateCarPrefab(a, "Vehicle_Taxi", a.TaxiSettings, a.M("Vehicle_Taxi"), a.M("Metal_Dark"), false, "taxi");
+            CreatePart2Prefabs(a);
 
             AssetDatabase.SaveAssets();
             return a;
@@ -107,7 +118,7 @@ namespace BelowTheCity.EditorTools
             L("Sidewalk", 0.36f, 0.34f, 0.35f, 0.35f);
             L("Cobblestone", 0.33f, 0.28f, 0.27f, 0.45f);
             L("Quay_Stone", 0.46f, 0.41f, 0.37f, 0.3f);
-            L("Water", 0.09f, 0.07f, 0.20f, 0.97f, 0.15f);
+            L("Water", 0.05f, 0.07f, 0.26f, 0.97f, 0.2f);
             L("Facade_Stone", 0.62f, 0.52f, 0.42f, 0.25f);
             L("Facade_Pink", 0.72f, 0.50f, 0.52f, 0.25f);
             L("Facade_Cream", 0.78f, 0.70f, 0.58f, 0.25f);
@@ -147,6 +158,8 @@ namespace BelowTheCity.EditorTools
             E("Headlight", 0.3f, 0.3f, 0.3f, 6f, 6f, 5f);
             E("Taillight", 0.3f, 0.0f, 0.0f, 5f, 0.2f, 0.2f);
             E("Bridge_Lights", 0.1f, 0.0f, 0.2f, 2.5f, 0.6f, 5f);
+            E("Bridge_Red", 0.4f, 0.02f, 0.05f, 3.5f, 0.25f, 0.45f);
+            E("Window_Pink", 0.08f, 0.02f, 0.06f, 3.5f, 0.6f, 2.6f);
         }
 
         private static Material Lit(string name, Color baseColor, float smoothness, float metallic, Color? emission)
@@ -360,6 +373,8 @@ namespace BelowTheCity.EditorTools
             root.AddComponent<SaveManager>();
             root.AddComponent<SceneTransitionManager>();
             var audio = root.AddComponent<AudioManager>();
+            var missions = root.AddComponent<BelowTheCity.Missions.MissionManager>();
+            EditorUtil.SetRef(missions, "database", a.Missions);
 
             EditorUtil.SetRef(gm, "inputActions", a.Input);
             EditorUtil.SetRef(gm, "playerDiedChannel", a.PlayerDiedChannel);
@@ -433,12 +448,14 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetRef(enterExit, "modeSwitcher", switcher);
             EditorUtil.SetLayerMask(enterExit, "vehicleLayers", 1 << EditorUtil.Layer("Vehicle"));
 
+            AddPlayerPart2(a, root, pc, input);
             EditorUtil.SetLayerRecursive(root, EditorUtil.Layer("Player"));
+            AddMapIcon(a, root.transform, "Icon_Player", 7f, a.Arrow, true);   // after the layer pass
             return SavePrefab(root, BTCPaths.Prefabs + "/Player.prefab");
         }
 
         private static GameObject CreateCarPrefab(BTCAssets a, string name, VehicleSettings settings, Material body,
-            Material accent, bool van)
+            Material accent, bool van, string vehicleId)
         {
             var root = new GameObject(name) { tag = "Vehicle" };
             var rb = root.AddComponent<Rigidbody>();
@@ -527,6 +544,7 @@ namespace BelowTheCity.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
 
             var vehicle = root.AddComponent<Vehicle>();
+            EditorUtil.SetString(vehicle, "vehicleId", vehicleId);
             EditorUtil.SetRef(vehicle, "controller", controller);
             EditorUtil.SetRef(vehicle, "seatPoint", seat.transform);
             EditorUtil.SetRef(vehicle, "cameraTarget", camTarget.transform);
@@ -538,7 +556,15 @@ namespace BelowTheCity.EditorTools
             var engine = root.AddComponent<VehicleEngineAudio>();
             EditorUtil.SetRef(engine, "controller", controller);
 
+            var hornGo = EditorUtil.Empty("Horn", root.transform, new Vector3(0f, 1f, 2f));
+            var hornSource = hornGo.AddComponent<AudioSource>();
+            hornSource.playOnAwake = false;
+            hornSource.spatialBlend = 1f;
+            var noise = root.AddComponent<VehicleNoise>();
+            EditorUtil.SetRef(noise, "hornSource", hornSource);
+
             EditorUtil.SetLayerRecursive(root, EditorUtil.Layer("Vehicle"));
+            AddMapIcon(a, root.transform, "Icon_Vehicle", 6f, a.Arrow, true);
             return SavePrefab(root, $"{BTCPaths.Prefabs}/{name}.prefab");
         }
     }

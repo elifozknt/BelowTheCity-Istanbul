@@ -84,14 +84,17 @@ namespace BelowTheCity.EditorTools
             taxi.transform.SetParent(gameplay, false);
             taxi.transform.SetPositionAndRotation(taxiPose.pos, taxiPose.rot);
 
+            // ---- PART 2: NavMesh, civilians, missions, checkpoints
+            IstanbulPopulator.Populate(a, env, gameplay, van);
+
             // ---- Cameras
             var playerCamTarget = player.transform.Find("CameraTarget");
             SceneCommon.MainCamera(cameras, playerSpawn.position + new Vector3(0f, 2f, -4f), playerSpawn.rotation, true);
-            var switcher = SceneCommon.GameplayCameras(cameras, playerCamTarget);
+            var switcher = SceneCommon.GameplayCameras(cameras, playerCamTarget, player);
             EditorUtil.SetRef(player.GetComponent<DriverModeSwitcher>(), "cameras", switcher);
 
             // ---- UI
-            GameplayUIBuilder.Build(a);
+            GameplayUIBuilder.Build(a, player, new Vector3(0f, 0f, -30f), 115f);
 
             // ---- Systems
             var spawner = EditorUtil.Empty("PlayerSpawner", systems).AddComponent<PlayerSpawner>();

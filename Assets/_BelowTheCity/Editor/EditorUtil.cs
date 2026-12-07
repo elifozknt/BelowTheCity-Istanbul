@@ -56,6 +56,21 @@ namespace BelowTheCity.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        public static void SetStrings(Object target, string field, IList<string> values)
+        {
+            if (target == null || !Find(target, field, out var so, out var p)) return;
+            p.arraySize = values.Count;
+            for (int i = 0; i < values.Count; i++) p.GetArrayElementAtIndex(i).stringValue = values[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>GetComponent returns a "fake null" in the Editor, so never use ?? with it.</summary>
+        public static T GetOrAdd<T>(GameObject go) where T : Component
+        {
+            var c = go.GetComponent<T>();
+            return c != null ? c : go.AddComponent<T>();
+        }
+
         public static bool SetFloat(Object target, string field, float value, bool warn = true)
         {
             if (target == null || !Find(target, field, out var so, out var p, warn)) return false;

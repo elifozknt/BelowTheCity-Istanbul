@@ -9,7 +9,7 @@ namespace BelowTheCity.EditorTools
     /// <summary>In-game canvas: speedometer HUD, controls hint, pause, settings, game over / victory.</summary>
     internal static class GameplayUIBuilder
     {
-        public static void Build(BTCAssets a)
+        public static Canvas Build(BTCAssets a, GameObject player, Vector3 mapCenter, float mapSize)
         {
             var canvas = UIFactory.Canvas("--- UI --- GameplayCanvas", 10);
             var t = canvas.transform;
@@ -36,10 +36,15 @@ namespace BelowTheCity.EditorTools
 
             // ---- Controls hint (bottom left)
             var hint = UIFactory.Text("ControlsHint", t,
-                "<b>WASD</b> yürü  •  <b>Shift</b> koş  •  <b>Space</b> zıpla  •  <b>F</b> araca bin/in  •  <b>Esc</b> duraklat\n" +
-                "Araçta: <b>W/S</b> gaz-fren/geri  •  <b>A/D</b> direksiyon  •  <b>Space</b> el freni",
+                "<b>WASD</b> yürü • <b>Shift</b> koş • <b>Space</b> zıpla • <b>Fare/Touchpad/Oklar</b> kamera • <b>Tekerlek</b> yakınlaş • <b>E</b> etkileşim • <b>F</b> araç\n" +
+                "<b>Q</b> tara • <b>Sol tık</b> fırlat • <b>Tab</b> telefon • <b>M</b> harita • <b>Esc</b> duraklat • Araçta: <b>W/S</b> gaz/fren • <b>A/D</b> yön • <b>Space</b> el freni • <b>H</b> korna",
                 20f, new Color(1f, 1f, 1f, 0.75f), TextAlignmentOptions.BottomLeft);
-            Anchor(hint.rectTransform, new Vector2(0f, 0f), new Vector2(0.6f, 0f), new Vector2(40f, 30f), new Vector2(0f, 110f));
+            Anchor(hint.rectTransform, new Vector2(0f, 0f), new Vector2(0.75f, 0f), new Vector2(40f, 24f), new Vector2(0f, 84f));
+            hint.fontSize = 17f;
+            hint.raycastTarget = false;
+
+            // ---- PART 2 HUD (mission, minimap, GPS, phone, prompts...)
+            GameplayHUDBuilder.Build(a, canvas, player, mapCenter, mapSize);
 
             // ---- Pause menu
             var pauseRoot = UIFactory.FullScreen("PauseRoot", t);
@@ -83,6 +88,7 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetRef(end, "mainMenuButton", endMenu);
 
             UIFactory.EnsureEventSystem();
+            return canvas;
         }
 
         private static void Anchor(RectTransform rt, Vector2 min, Vector2 max, Vector2? offMin = null, Vector2? offMax = null)
