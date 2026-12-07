@@ -1,0 +1,16 @@
+<b>BELOW THE CITY: İSTANBUL</b>
+CSE 4213 Game Programming — Final Project (3D Track)
+
+<b>Geliştirme</b>
+[Öğrenci Adı Soyadı] — Gameplay, NPC/AI, level design
+[Öğrenci Adı Soyadı] — ...
+
+<b>Motor ve paketler</b>
+Unity 6.3 LTS • Universal Render Pipeline • Input System • Cinemachine • TextMeshPro
+
+<b>Üçüncü taraf assetler</b>
+PART 1: üçüncü taraf asset yok. Tüm geometri ve materyaller proje içinde üretilmiş placeholder'lardır.
+Final listesi: Docs/ASSET_CREDITS.md (her asset: kaynak, bağlantı, lisans).
+
+<b>Teşekkürler</b>
+Poly Haven, ambientCG, Kenney, Quaternius (CC0 kaynakları — kullanıldıkça listeye eklenecek)
