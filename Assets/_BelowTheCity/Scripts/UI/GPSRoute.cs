@@ -1,0 +1,75 @@
+using BelowTheCity.Core;
+using BelowTheCity.Missions;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace BelowTheCity.UI
+{
+    /// <summary>
+    /// GPS: NavMesh path from the player to the current objective, drawn as a line on the map layer.
+    /// Recalculated a few times per second (not every frame).
+    /// </summary>
+    [RequireComponent(typeof(LineRenderer))]
+    public sealed class GPSRoute : MonoBehaviour
+    {
+        [SerializeField, Min(0.1f)] private float refreshInterval = 0.5f;
+        [SerializeField] private float lineHeight = 115f;
+
+        private LineRenderer line;
+        private NavMeshPath path;
+        private float timer;
+
+        public float RemainingDistance { get; private set; }
+
+        private void Awake()
+        {
+            line = GetComponent<LineRenderer>();
+            path = new NavMeshPath();
+            line.positionCount = 0;
+        }
+
+        private void Update()
+        {
+            timer -= Time.deltaTime;
+            if (timer > 0f) return;
+            timer = refreshInterval;
+            Recalculate();
+        }
+
+        private void Recalculate()
+        {
+            var mm = MissionManager.Instance;
+            if (mm == null || !PlayerLocator.Exists || !mm.TryGetMarkerPosition(out var target)) { Hide(); return; }
+
+            Vector3 from = PlayerLocator.IsDriving ? PlayerLocator.VehicleTransform.position : PlayerLocator.Position;
+            if (!NavMesh.SamplePosition(from, out var a, 6f, NavMesh.AllAreas) ||
+                !NavMesh.SamplePosition(target, out var b, 6f, NavMesh.AllAreas) ||
+                !NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path) ||
+                path.corners.Length < 2)
+            {
+                // No path (other floor, other scene): draw a straight hint line.
+                SetLine(new[] { from, target });
+                return;
+            }
+            SetLine(path.corners);
+        }
+
+        private void SetLine(Vector3[] points)
+        {
+            line.positionCount = points.Length;
+            float total = 0f;
+            for (int i = 0; i < points.Length; i++)
+            {
+                line.SetPosition(i, new Vector3(points[i].x, lineHeight, points[i].z));
+                if (i > 0) total += Vector3.Distance(points[i - 1], points[i]);
+            }
+            RemainingDistance = total;
+        }
+
+        private void Hide()
+        {
+            line.positionCount = 0;
+            RemainingDistance = 0f;
+        }
+    }
+}
