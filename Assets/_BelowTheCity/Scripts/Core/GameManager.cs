@@ -64,9 +64,18 @@ namespace BelowTheCity.Core
             if (pauseAction != null) pauseAction.performed -= OnPausePerformed;
         }
 
-        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        // Note: no LoadSceneMode check - in the Editor the first scene of Play mode is not always
+        // reported as Single, which left the game stuck in Boot (no input, cursor visible).
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => ResolveStateFor(scene);
+
+        // Safety net: if the first sceneLoaded was missed, fix the state on the first frame.
+        private void Start()
         {
-            if (mode != LoadSceneMode.Single) return;
+            if (State == GameState.Boot) ResolveStateFor(SceneManager.GetActiveScene());
+        }
+
+        private void ResolveStateFor(Scene scene)
+        {
             if (scene.name == mainMenuScene) fsm.Force(GameState.MainMenu);
             else if (SceneIds.IsGameplay(scene.name)) fsm.Force(GameState.Playing);
         }

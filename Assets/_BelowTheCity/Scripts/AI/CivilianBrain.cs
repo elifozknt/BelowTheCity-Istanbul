@@ -75,7 +75,14 @@ namespace BelowTheCity.AI
             Return = new CivilianReturnState(this);
             Interact = new CivilianInteractState(this);
 
-            if (profile != null) Perception.Configure(profile.viewDistance, profile.viewAngle, profile.hearingMultiplier);
+            if (profile == null)
+            {
+                // Keep the NPC alive with default values instead of freezing it.
+                Debug.LogWarning($"[BTC] {name}: CivilianProfile missing - using defaults. Assign one in the Inspector.", this);
+                profile = ScriptableObject.CreateInstance<CivilianProfile>();
+                profile.stationary = !string.IsNullOrEmpty(missionTargetId); // mission NPCs wait in place
+            }
+            Perception.Configure(profile.viewDistance, profile.viewAngle, profile.hearingMultiplier);
         }
 
         private void OnEnable() => Perception.NoiseHeard += OnNoiseHeard;
@@ -83,7 +90,6 @@ namespace BelowTheCity.AI
 
         private void Start()
         {
-            if (profile == null) { Debug.LogError("[BTC] CivilianBrain needs a CivilianProfile.", this); enabled = false; return; }
             fsm.ChangeState(Idle);
         }
 
