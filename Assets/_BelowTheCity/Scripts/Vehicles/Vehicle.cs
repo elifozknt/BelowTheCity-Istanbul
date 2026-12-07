@@ -11,6 +11,8 @@ namespace BelowTheCity.Vehicles
     [RequireComponent(typeof(Rigidbody))]
     public sealed class Vehicle : MonoBehaviour, IDrivable
     {
+        [Tooltip("Mission system id, e.g. delivery_van.")]
+        [SerializeField] private string vehicleId = "vehicle";
         [SerializeField] private VehicleController controller;
         [SerializeField] private Transform seatPoint;
         [SerializeField] private Transform cameraTarget;
@@ -27,6 +29,8 @@ namespace BelowTheCity.Vehicles
         [SerializeField, Min(0.1f)] private float maxGroundDistance = 2.5f;
 
         public GameObject Driver { get; private set; }
+        public string VehicleId => vehicleId;
+        public VehicleController Controller => controller;
         public bool IsOccupied => Driver != null;
         public Transform SeatPoint => seatPoint;
         public Transform CameraTarget => cameraTarget != null ? cameraTarget : transform;

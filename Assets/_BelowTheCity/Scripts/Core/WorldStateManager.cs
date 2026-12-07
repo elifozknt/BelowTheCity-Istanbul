@@ -12,6 +12,8 @@ namespace BelowTheCity.Core
         public List<string> repairedEnergyNodes = new List<string>();
         public bool surfacePowerRestored;
         public string activeMissionId = "";
+        public int activeObjectiveIndex;
+        public List<string> completedMissions = new List<string>();
         public float playerHealth = 100f;
 
         public bool HasFlag(string id) => !string.IsNullOrEmpty(id) && flags.Contains(id);
@@ -33,6 +35,9 @@ namespace BelowTheCity.Core
             repairedEnergyNodes.Add(nodeId);
             return true;
         }
+
+        public bool IsMissionCompleted(string missionId) =>
+            !string.IsNullOrEmpty(missionId) && completedMissions.Contains(missionId);
 
         public WorldStateData Clone() => JsonUtility.FromJson<WorldStateData>(JsonUtility.ToJson(this));
     }
@@ -62,6 +67,8 @@ namespace BelowTheCity.Core
         /// <summary>(repaired, required)</summary>
         public event Action<int, int> EnergyChanged;
         public event Action<bool> SurfacePowerChanged;
+        /// <summary>Raised after New Game / Load replaced the whole state.</summary>
+        public event Action Restored;
 
         public bool HasFlag(string id) => Data.HasFlag(id);
 
@@ -89,6 +96,19 @@ namespace BelowTheCity.Core
             Data = data != null ? data.Clone() : new WorldStateData();
             EnergyChanged?.Invoke(EnergyNodesRepaired, energyNodesRequired);
             SurfacePowerChanged?.Invoke(Data.surfacePowerRestored);
+            Restored?.Invoke();
+        }
+
+        public void SetMissionProgress(string missionId, int objectiveIndex)
+        {
+            Data.activeMissionId = missionId ?? "";
+            Data.activeObjectiveIndex = objectiveIndex;
+        }
+
+        public void MarkMissionCompleted(string missionId)
+        {
+            if (!Data.IsMissionCompleted(missionId)) Data.completedMissions.Add(missionId);
+            SetMissionProgress("", 0);
         }
     }
 }

@@ -1,0 +1,57 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace BelowTheCity.Missions
+{
+    public enum ObjectiveType
+    {
+        ReachLocation,   // MissionTriggerZone
+        Interact,        // talk / use (CivilianBrain, SlidingDoor...)
+        EnterVehicle,    // VehicleEnterExit
+        Scan,            // SignalScanner + ScanTarget
+        EnterScene       // MissionManager on scene load
+    }
+
+    [Serializable]
+    public sealed class ObjectiveDefinition
+    {
+        [TextArea] public string description;
+        public ObjectiveType type;
+        [Tooltip("Id reported by the gameplay object (zone id, NPC id, vehicle id, scene name...).")]
+        public string targetId;
+        [Tooltip("Where the GPS / marker points. Empty = same as targetId.")]
+        public string markerTargetId;
+        [Tooltip("Must be inside a vehicle when reaching the location.")]
+        public bool requireVehicle;
+        [Tooltip("Optional phone message when this objective is done.")]
+        [TextArea] public string onCompleteMessage;
+
+        public string MarkerId => string.IsNullOrEmpty(markerTargetId) ? targetId : markerTargetId;
+    }
+
+    /// <summary>Pure matching rule (unit-tested).</summary>
+    public static class MissionLogic
+    {
+        public static bool Matches(ObjectiveDefinition objective, ObjectiveType type, string targetId, bool inVehicle) =>
+            objective != null &&
+            objective.type == type &&
+            string.Equals(objective.targetId, targetId, StringComparison.Ordinal) &&
+            (!objective.requireVehicle || inVehicle);
+    }
+
+    /// <summary>One mission = ordered objectives + messages. Data only (rubric: ScriptableObjects).</summary>
+    [CreateAssetMenu(menuName = "Below The City/Missions/Mission", fileName = "MS_New")]
+    public sealed class MissionDefinition : ScriptableObject
+    {
+        public string missionId = "mission";
+        public string title = "Görev";
+        [TextArea] public string summary;
+        public string giverName = "Bilinmeyen Numara";
+        [TextArea] public string startMessage;
+        [TextArea] public string completeMessage;
+        [Tooltip("WorldFlags id set when the mission completes (Dual World hooks).")]
+        public string completionFlag;
+        public List<ObjectiveDefinition> objectives = new List<ObjectiveDefinition>();
+    }
+}

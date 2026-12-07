@@ -1,3 +1,4 @@
+using BelowTheCity.AI;
 using BelowTheCity.Core;
 using BelowTheCity.Save;
 using UnityEngine;
@@ -6,7 +7,7 @@ using UnityEngine.InputSystem;
 namespace BelowTheCity.DevTools
 {
     /// <summary>
-    /// Developer-only F5 save / F9 load for testing PART 1 before checkpoints exist (PART 2).
+    /// Developer-only F5 save / F9 load / F3 AI labels for testing PART 1 before checkpoints exist (PART 2).
     /// Compiled out of release builds.
     /// </summary>
     public sealed class DevQuickSave : MonoBehaviour
@@ -27,6 +28,9 @@ namespace BelowTheCity.DevTools
             }
 
             if (kb.f9Key.wasPressedThisFrame) GameManager.Instance?.ContinueGame();
+
+            // F3: show / hide AI state labels above every NPC
+            if (kb.f3Key.wasPressedThisFrame) NPCDebugLabel.GlobalVisible = !NPCDebugLabel.GlobalVisible;
         }
 #endif
     }

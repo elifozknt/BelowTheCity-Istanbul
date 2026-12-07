@@ -1,5 +1,6 @@
 using System;
 using BelowTheCity.CameraSystem;
+using BelowTheCity.Core;
 using BelowTheCity.Input;
 using UnityEngine;
 
@@ -56,11 +57,13 @@ namespace BelowTheCity.Player
         private void OnEnable()
         {
             if (input != null) input.JumpPressed += OnJumpPressed;
+            PlayerLocator.Register(transform);   // NPC'ler, GPS, görevler oyuncuyu buradan bulur
         }
 
         private void OnDisable()
         {
             if (input != null) input.JumpPressed -= OnJumpPressed;
+            PlayerLocator.Unregister(transform);
         }
 
         // Space'e basıldığı ANI kaydediyoruz; zıplamayı hemen yapmıyoruz.

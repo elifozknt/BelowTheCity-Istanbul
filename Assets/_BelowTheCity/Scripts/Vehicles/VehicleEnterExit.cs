@@ -1,5 +1,7 @@
 using System;
+using BelowTheCity.Core;
 using BelowTheCity.Input;
+using BelowTheCity.Missions;
 using BelowTheCity.Interfaces;
 using UnityEngine;
 
@@ -97,7 +99,9 @@ namespace BelowTheCity.Vehicles
             if (!nearest.TryEnter(gameObject)) return;              // araç dolu olabilir
 
             CurrentVehicle = nearest;
+            PlayerLocator.Vehicle = CurrentVehicle;
             modeSwitcher.EnterDrivingMode(CurrentVehicle);           // kamera, input, gizleme
+            MissionEvents.Report(ObjectiveType.EnterVehicle, CurrentVehicle.VehicleId, true);
         }
 
         // ---------------------------------------------------------------------
@@ -114,6 +118,7 @@ namespace BelowTheCity.Vehicles
             CurrentVehicle.Exit();
             modeSwitcher.ExitDrivingMode(position, yaw);
             CurrentVehicle = null;
+            PlayerLocator.Vehicle = null;
         }
 
         private void OnDrawGizmosSelected()

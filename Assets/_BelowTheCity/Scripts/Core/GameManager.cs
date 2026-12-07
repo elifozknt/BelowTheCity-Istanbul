@@ -77,6 +77,7 @@ namespace BelowTheCity.Core
 
         public void StartNewGame()
         {
+            GameNotifications.ClearHistory();
             WorldStateManager.Instance?.ResetState();
             SaveManager.Instance?.ClearPendingLoad();
             LoadScene(firstGameplayScene);
@@ -105,6 +106,13 @@ namespace BelowTheCity.Core
         }
 
         public void QuitToMainMenu() => LoadScene(mainMenuScene);
+
+        /// <summary>Gameplay-to-gameplay travel (metro entrance etc.). World state is kept in memory.</summary>
+        public void TravelTo(string sceneName)
+        {
+            SaveManager.Instance?.ClearPendingLoad();
+            LoadScene(sceneName);
+        }
 
         public void TogglePause()
         {

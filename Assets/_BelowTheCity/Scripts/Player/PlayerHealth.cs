@@ -1,0 +1,88 @@
+using System;
+using BelowTheCity.Events;
+using BelowTheCity.Interfaces;
+using UnityEngine;
+
+namespace BelowTheCity.Player
+{
+    /// <summary>
+    /// Health with regeneration, fall damage and a kill height (falling into the Bosphorus).
+    /// Death raises EVT_PlayerDied -> GameManager switches to Game Over.
+    /// </summary>
+    public sealed class PlayerHealth : MonoBehaviour, IDamageable
+    {
+        [SerializeField, Min(1f)] private float maxHealth = 100f;
+        [SerializeField, Min(0f)] private float regenDelay = 5f;
+        [SerializeField, Min(0f)] private float regenPerSecond = 8f;
+        [SerializeField] private VoidEventChannelSO diedChannel;
+        [SerializeField] private PlayerController controller;
+
+        [Header("Falls")]
+        [SerializeField] private float killHeight = -4f;
+        [Tooltip("Landing faster than this (m/s) hurts.")]
+        [SerializeField, Min(0f)] private float fallDamageSpeed = 13f;
+        [SerializeField, Min(0f)] private float damagePerExtraSpeed = 8f;
+
+        private float current;
+        private float lastDamageTime = float.NegativeInfinity;
+        private float lowestVerticalSpeed;
+
+        public float Current => current;
+        public float Max => maxHealth;
+        public bool IsAlive => current > 0f;
+
+        /// <summary>(current, max)</summary>
+        public event Action<float, float> HealthChanged;
+        public event Action Died;
+
+        private void Awake() => current = maxHealth;
+
+        private void OnEnable()
+        {
+            if (controller != null) controller.Landed += OnLanded;
+        }
+
+        private void OnDisable()
+        {
+            if (controller != null) controller.Landed -= OnLanded;
+        }
+
+        private void Start() => HealthChanged?.Invoke(current, maxHealth);
+
+        private void Update()
+        {
+            if (!IsAlive) return;
+
+            if (transform.position.y < killHeight) { TakeDamage(current, transform.position, null); return; }
+
+            if (controller != null && !controller.IsGrounded)
+                lowestVerticalSpeed = Mathf.Min(lowestVerticalSpeed, controller.Velocity.y);
+
+            if (current < maxHealth && Time.time - lastDamageTime > regenDelay)
+            {
+                current = Mathf.Min(maxHealth, current + regenPerSecond * Time.deltaTime);
+                HealthChanged?.Invoke(current, maxHealth);
+            }
+        }
+
+        private void OnLanded()
+        {
+            float impact = -lowestVerticalSpeed;
+            lowestVerticalSpeed = 0f;
+            if (impact > fallDamageSpeed)
+                TakeDamage((impact - fallDamageSpeed) * damagePerExtraSpeed, transform.position, null);
+        }
+
+        public void TakeDamage(float amount, Vector3 hitPoint, GameObject source)
+        {
+            if (!IsAlive || amount <= 0f) return;
+            current = Mathf.Max(0f, current - amount);
+            lastDamageTime = Time.time;
+            HealthChanged?.Invoke(current, maxHealth);
+            if (IsAlive) return;
+
+            Died?.Invoke();
+            if (diedChannel != null) diedChannel.Raise();
+        }
+    }
+}

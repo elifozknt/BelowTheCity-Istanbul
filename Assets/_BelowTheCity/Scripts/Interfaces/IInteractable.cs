@@ -20,6 +20,7 @@ namespace BelowTheCity.Interfaces
     /// <summary>Contract between the on-foot player and any drivable vehicle.</summary>
     public interface IDrivable
     {
+        string VehicleId { get; }
         Transform SeatPoint { get; }
         Transform CameraTarget { get; }
         bool IsOccupied { get; }
