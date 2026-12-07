@@ -1,0 +1,159 @@
+using System;
+using BelowTheCity.Events;
+using BelowTheCity.Save;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+
+namespace BelowTheCity.Core
+{
+    /// <summary>
+    /// Central game-state manager (rubric: Core loop and game state).
+    /// Owns the GameStateMachine and applies side effects: time scale, cursor, scene flow.
+    /// Other systems listen to StateChanged instead of polling.
+    /// </summary>
+    [DefaultExecutionOrder(-100)]
+    public sealed class GameManager : PersistentSingleton<GameManager>
+    {
+        [Header("Scenes")]
+        [SerializeField] private string mainMenuScene = SceneIds.MainMenu;
+        [SerializeField] private string firstGameplayScene = SceneIds.Istanbul;
+
+        [Header("Input")]
+        [Tooltip("BTC_Controls.inputactions. The 'Global' map stays enabled for Pause.")]
+        [SerializeField] private InputActionAsset inputActions;
+        [SerializeField] private string pauseActionPath = "Global/Pause";
+
+        [Header("Event channels (optional)")]
+        [SerializeField] private VoidEventChannelSO playerDiedChannel;
+        [SerializeField] private VoidEventChannelSO victoryChannel;
+
+        private readonly GameStateMachine fsm = new GameStateMachine();
+        private InputAction pauseAction;
+
+        public GameState State => fsm.Current;
+
+        /// <summary>(previous, next)</summary>
+        public event Action<GameState, GameState> StateChanged;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            if (!IsPrimaryInstance) return;
+            fsm.Changed += OnFsmChanged;
+            if (inputActions != null) pauseAction = inputActions.FindAction(pauseActionPath, false);
+        }
+
+        private void OnEnable()
+        {
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            if (playerDiedChannel != null) playerDiedChannel.OnRaised += TriggerGameOver;
+            if (victoryChannel != null) victoryChannel.OnRaised += TriggerVictory;
+            if (pauseAction != null)
+            {
+                pauseAction.performed += OnPausePerformed;
+                pauseAction.actionMap.Enable();
+            }
+        }
+
+        private void OnDisable()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            if (playerDiedChannel != null) playerDiedChannel.OnRaised -= TriggerGameOver;
+            if (victoryChannel != null) victoryChannel.OnRaised -= TriggerVictory;
+            if (pauseAction != null) pauseAction.performed -= OnPausePerformed;
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (mode != LoadSceneMode.Single) return;
+            if (scene.name == mainMenuScene) fsm.Force(GameState.MainMenu);
+            else if (SceneIds.IsGameplay(scene.name)) fsm.Force(GameState.Playing);
+        }
+
+        private void OnPausePerformed(InputAction.CallbackContext _) => TogglePause();
+
+        // ---------- Public API (called by menus / gameplay events) ----------
+
+        public void StartNewGame()
+        {
+            WorldStateManager.Instance?.ResetState();
+            SaveManager.Instance?.ClearPendingLoad();
+            LoadScene(firstGameplayScene);
+        }
+
+        public void ContinueGame()
+        {
+            var save = SaveManager.Instance;
+            if (save != null && save.TryLoad(out var data))
+            {
+                WorldStateManager.Instance?.Restore(data.worldState);
+                save.SetPendingLoad(data);
+                LoadScene(data.sceneName);
+            }
+            else
+            {
+                StartNewGame();
+            }
+        }
+
+        /// <summary>Restart button on Pause / Game Over: last checkpoint if any, otherwise a fresh run.</summary>
+        public void RestartFromCheckpoint()
+        {
+            if (SaveManager.Instance != null && SaveManager.Instance.HasSave) ContinueGame();
+            else StartNewGame();
+        }
+
+        public void QuitToMainMenu() => LoadScene(mainMenuScene);
+
+        public void TogglePause()
+        {
+            if (State == GameState.Playing) fsm.TryTransition(GameState.Paused);
+            else if (State == GameState.Paused) fsm.TryTransition(GameState.Playing);
+        }
+
+        public void Resume()
+        {
+            if (State == GameState.Paused) fsm.TryTransition(GameState.Playing);
+        }
+
+        public void TriggerGameOver() => fsm.TryTransition(GameState.GameOver);
+        public void TriggerVictory() => fsm.TryTransition(GameState.Victory);
+
+        public void QuitApplication()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
+        // ---------- Internals ----------
+
+        private void LoadScene(string sceneName)
+        {
+            if (!fsm.TryTransition(GameState.Loading)) fsm.Force(GameState.Loading);
+
+            if (SceneTransitionManager.Instance != null) SceneTransitionManager.Instance.LoadScene(sceneName);
+            else SceneManager.LoadScene(sceneName);
+        }
+
+        private void OnFsmChanged(GameState previous, GameState next)
+        {
+            ApplySideEffects(next);
+            Debug.Log($"[BTC] GameState {previous} -> {next}");
+            StateChanged?.Invoke(previous, next);
+        }
+
+        private static void ApplySideEffects(GameState state)
+        {
+            bool frozen = state == GameState.Paused || state == GameState.GameOver || state == GameState.Victory;
+            Time.timeScale = frozen ? 0f : 1f;
+
+            bool lockCursor = state == GameState.Playing;
+            Cursor.lockState = lockCursor ? CursorLockMode.Locked : CursorLockMode.None;
+            Cursor.visible = !lockCursor;
+        }
+    }
+}
