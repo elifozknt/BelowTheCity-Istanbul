@@ -1,0 +1,51 @@
+# Below The City: İstanbul
+*Every city has another city beneath it.*
+
+CSE 4213 Game Programming final projesi. Track: **3D**, Unity **6.3 LTS**, URP, Input System, Cinemachine 3.
+
+İstanbul'da teslimat yapan bir kurye, gizemli bir sinyalin peşinden haritalarda olmayan bir metro istasyonuna ve şehrin altındaki teknolojik şehre, District Zero'ya iner. Yer altında onarılan enerji hatları yüzeydeki İstanbul'u değiştirir (Dual World Energy System).
+
+## Durum
+**PART 1 — Foundation & Istanbul** (prototip, placeholder grafikler). Ayrıntılar için `PROGRESS.md`'ye bak.
+> Proje Unity'de henüz derlenmedi ve çalıştırılmadı. Kurulum: `Docs/SETUP_PART1.md`.
+
+## Hızlı kurulum
+1. Unity 6.3 LTS ile **Universal 3D** şablonundan proje oluştur, bu klasörün içeriğini köke kopyala.
+2. Paketler: Cinemachine 3.x, Input System, AI Navigation, ProBuilder.
+3. Window → TextMeshPro → Import TMP Essential Resources.
+4. **Below The City → Part 1 → Run Full Setup**.
+5. `BTC_MainMenu` veya `BTC_Istanbul` → Play.
+
+## Kontroller
+| Eylem | Klavye/Fare | Gamepad |
+|---|---|---|
+| Hareket / kamera | WASD / fare | Sol / sağ çubuk |
+| Koş / zıpla | Shift / Space | Sol çubuk bas / A |
+| Araca bin–in | F | Y |
+| Gaz / fren–geri / direksiyon | W / S / A–D | RT / LT / sol çubuk |
+| El freni / korna | Space / H | B / sol çubuk bas |
+| Etkileşim · tarayıcı · telefon · harita (PART 2+) | E · Q · Tab · M | X · RB · D-pad ↑ · Select |
+| Duraklat | Esc / P | Start |
+| Geliştirici: hızlı kayıt / yükle | F5 / F9 | — |
+
+## Rubrik eşlemesi
+Tam tablo: `Docs/RUBRIC_CHECKLIST.md`.
+| Kriter | Puan | Ana sistemler |
+|---|---|---|
+| NPC & AI | 25 | Civilian, Sentinel, Mender FSM + algılama (PART 2–3, öğrenci kodu) |
+| Player & camera | 15 | `PlayerController` (CharacterController), `PlayerInputReader`, Cinemachine ThirdPersonFollow + Deoccluder |
+| Core loop | 10 | `GameManager` + `GameStateMachine`, menüler, pause, game over/victory, restart |
+| Level design | 10 | Karaköy, Galata (rampa/merdiven), Taksim, garaj, metro · District Zero |
+| Physics | 8 | WheelCollider araçlar, trigger'lar, katmanlar, güvenli çıkış raycast'leri |
+| UI | 7 | Event tabanlı hız göstergesi, TMP menüler, world-space istemler (PART 2) |
+| Animation/VFX | 8 | Mixamo humanoid + blend tree, neon, post-processing |
+| Audio | 5 | AudioManager + Mixer (4 kanal), 3D motor sesi |
+| Code | 7 | Interface'ler, SO event kanalları, asmdef'ler, birim testleri |
+| Build | 5 | PART 4 |
+
+## Belgeler
+`Docs/SETUP_PART1.md` · `Docs/STUDENT_GUIDE_PART1.md` · `Docs/RUBRIC_CHECKLIST.md` · `Docs/ARCHITECTURE.md` · `Docs/GDD.md` · `Docs/ASSET_CREDITS.md` · `Docs/TEST_REPORT.md` · `PROGRESS.md`
+
+## Krediler
+Üçüncü taraf assetler `Docs/ASSET_CREDITS.md`'de listelenir. PART 1'de üçüncü taraf asset yoktur.
+Hazır oyun şablonu veya kit kullanılmamıştır (rubrik kuralı).

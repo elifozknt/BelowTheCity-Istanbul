@@ -1,0 +1,77 @@
+# Teknik Mimari
+
+## Klasörler (`Assets/_BelowTheCity`)
+```
+Scenes/            BTC_MainMenu, BTC_Istanbul (üretilir), BTC_DistrictZero (PART 3)
+Scripts/
+  Core/            GameManager, GameStateMachine, WorldStateManager, SceneTransitionManager, GameBootstrap, GameSettings
+  Events/          EventChannelSO<T> + Void/Float/Int/Bool/String kanalları
+  Interfaces/      IInteractable, IDamageable, IDrivable
+  Input/           PlayerInputReader (tek Input System erişim noktası)
+  Camera/          CameraLookController, CameraModeSwitcher
+  Player/          PlayerController*, PlayerMotorSettings, PlayerAnimatorBridge, PlayerSpawner
+  Vehicles/        VehicleController*, Vehicle, VehicleEnterExit*, DriverModeSwitcher, WheelVisual, VehicleEngineAudio, VehicleSettings
+  UI/              MainMenu, Pause, Settings, Credits, EndScreen, SpeedometerHUD
+  Audio/           AudioManager, AudioMath
+  Save/            SaveManager, SaveData, SaveSerializer
+  World/           WaypointLoopMover, NeonFlicker, SurfacePowerReactor
+  Debug/           DevQuickSave (namespace DevTools)
+Editor/            Tek tık kurulum (BTCSetupMenu → AssetFactory → Scene builders)
+Settings/          Input actions, Volume profile, Lighting settings
+Tests/EditMode/    15 birim testi
+Resources/         BTC_Bootstrap.prefab (üretilir)
+(*) = öğrenci TODO'ları içerir
+```
+Asmdef'ler: `BelowTheCity.Runtime`, `BelowTheCity.Editor`, `BelowTheCity.Tests.EditMode`.
+
+## Servisler ve yaşam döngüsü
+`GameBootstrap` (`RuntimeInitializeOnLoadMethod.BeforeSceneLoad`), `Resources/BTC_Bootstrap` prefab'ini sahne yüklenmeden önce oluşturur ve `DontDestroyOnLoad` yapar. Böylece hangi sahneden Play'e basılırsa basılsın servisler hazır olur:
+
+```mermaid
+flowchart LR
+  Boot[BTC_Bootstrap] --> GM[GameManager]
+  Boot --> WS[WorldStateManager]
+  Boot --> SM[SaveManager]
+  Boot --> ST[SceneTransitionManager]
+  Boot --> AM[AudioManager]
+  GM -- StateChanged --> Input[PlayerInputReader]
+  GM -- StateChanged --> Pause[PauseMenu] & End[EndScreen]
+  GM --> ST
+  GM --> SM --> WS
+  WS -- SurfacePowerChanged --> Reactor[SurfacePowerReactor]
+```
+
+## Oyun durumu
+`GameStateMachine` saf C# sınıfıdır ve test edilir. İzinli geçişler:
+`Boot→{MainMenu,Loading,Playing}` · `MainMenu→Loading` · `Loading→{Playing,MainMenu}` · `Playing→{Paused,GameOver,Victory,Loading}` · `Paused→{Playing,Loading}` · `GameOver/Victory→Loading`.
+`GameManager` her duruma bir yan etki bağlar: `timeScale` (Paused/GameOver/Victory = 0), imleç kilidi (yalnızca Playing) ve sahne akışı.
+
+## Oyuncu ↔ araç
+```mermaid
+sequenceDiagram
+  participant In as PlayerInputReader
+  participant EE as VehicleEnterExit (öğrenci)
+  participant V as Vehicle (IDrivable)
+  participant DM as DriverModeSwitcher
+  In->>EE: EnterVehiclePressed (F)
+  EE->>V: TryEnter(player)
+  V->>V: VehicleController.SetDriven(true)
+  EE->>DM: EnterDrivingMode(vehicle)
+  DM->>In: SetMode(Driving)  (Player map off, Vehicle map on)
+  DM->>DM: CameraModeSwitcher.SetVehicle, EVT_PlayerDriving=true
+```
+HUD yalnızca event kanallarını dinler (`EVT_VehicleSpeedKmh` 0.5 km/s eşikle yayınlanır). Araç koduna referans tutmaz.
+
+## Dual World Energy System (temel PART 1'de hazır)
+- Durum: `WorldStateData` (bayraklar, onarılan düğümler, `surfacePowerRestored`), sahne geçişlerinde korunur ve kayda yazılır.
+- Yazan: District Zero'daki enerji düğümleri → `WorldStateManager.RepairEnergyNode(id)` (PART 3).
+- Okuyan: Yüzeydeki `SurfacePowerReactor` bileşenleri (ışıklar, metro kapıları, tramvay), PART 2–3'te NPC rutinleri ve görev koşulları.
+
+## Kayıt
+`persistentDataPath/btc_save_0.json`, atomik yazma (önce `.tmp`, sonra taşıma). Sürüm alanı uyumsuz kayıtları reddeder. Yükleme akışı: `ContinueGame → WorldState.Restore → SetPendingLoad → sahne yüklenir → PlayerSpawner.TryConsumePendingLoad`.
+
+## Kurallar
+- Gameplay kodunda `Find*`/`GetComponent` yalnızca `Awake`/`OnEnable` içinde çağrılır; `Update` içinde asla.
+- Ayarlanabilir değerler ScriptableObject veya `[SerializeField]` alanlarda durur.
+- Sistemler arası bağlantı event veya interface üzerinden kurulur; UI oyun nesnelerine doğrudan referans tutmaz.
+- Namespace `BelowTheCity.*`. `Debug`, `Input`, `Camera` gibi Unity adlarıyla çakışan namespace kullanılmaz.
