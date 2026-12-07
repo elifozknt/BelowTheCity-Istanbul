@@ -348,6 +348,28 @@ namespace UnityEditor
     {
         public static AssetImporter GetAtPath(string p) => null;
         public string assetPath => ""; public void SaveAndReimport() { } public string userData { get; set; }
+        public struct SourceAssetIdentifier { public SourceAssetIdentifier(System.Type type, string name) { this.type = type; this.name = name; } public System.Type type; public string name; }
+        public void AddRemap(SourceAssetIdentifier id, UnityEngine.Object o) { }
+        public bool RemoveRemap(SourceAssetIdentifier id) => true;
+    }
+    public enum ModelImporterAnimationType { None = 0, Legacy = 1, Generic = 2, Human = 3 }
+    public enum ModelImporterAvatarSetup { NoAvatar = 0, CreateFromThisModel = 1, CopyFromOther = 2 }
+    public enum ModelImporterMaterialImportMode { None = 0, ImportStandard = 1, ImportViaMaterialDescription = 2 }
+    public class ModelImporterClipAnimation
+    {
+        public string takeName { get; set; } public string name { get; set; } public float firstFrame { get; set; } public float lastFrame { get; set; }
+        public bool loopTime { get; set; } public bool loopPose { get; set; } public bool lockRootRotation { get; set; } public bool lockRootHeightY { get; set; }
+        public bool lockRootPositionXZ { get; set; } public bool keepOriginalOrientation { get; set; } public bool keepOriginalPositionY { get; set; }
+        public bool keepOriginalPositionXZ { get; set; } public bool heightFromFeet { get; set; } public float cycleOffset { get; set; } public bool mirror { get; set; }
+    }
+    public class ModelImporter : AssetImporter
+    {
+        public ModelImporterAnimationType animationType { get; set; } public ModelImporterAvatarSetup avatarSetup { get; set; }
+        public string motionNodeName { get; set; } public bool importAnimation { get; set; } public bool importBlendShapes { get; set; }
+        public bool importCameras { get; set; } public bool importLights { get; set; } public ModelImporterMaterialImportMode materialImportMode { get; set; }
+        public float globalScale { get; set; } public bool useFileScale { get; set; } public Avatar sourceAvatar { get; set; }
+        public ModelImporterClipAnimation[] defaultClipAnimations => new ModelImporterClipAnimation[0];
+        public ModelImporterClipAnimation[] clipAnimations { get; set; }
     }
     public enum TextureImporterType { Default = 0, NormalMap = 1, GUI = 2, Sprite = 8, Cursor = 7, Cookie = 4, Lightmap = 6, SingleChannel = 10 }
     public enum TextureImporterCompression { Uncompressed = 0, Compressed = 1, CompressedHQ = 2, CompressedLQ = 3 }

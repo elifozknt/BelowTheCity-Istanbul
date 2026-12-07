@@ -30,6 +30,13 @@ namespace BelowTheCity.Missions
         public event Action<MissionDefinition> MissionCompleted;
         public event Action AllMissionsCompleted;
 
+        /// <summary>Seconds left on the current objective, or -1 when it has no time limit.</summary>
+        public float RemainingTime { get; private set; } = -1f;
+        public bool IsTimed => RemainingTime >= 0f;
+        public float TimeLimit => CurrentObjective != null ? CurrentObjective.timeLimit : 0f;
+
+        private ObjectiveDefinition timedFor;
+
         private WorldStateManager World => WorldStateManager.Instance;
 
         private void OnEnable()
@@ -57,6 +64,7 @@ namespace BelowTheCity.Missions
             if (World == null || database == null) return;
             ActiveMission = database.Find(World.Data.activeMissionId);
             ObjectiveIndex = World.Data.activeObjectiveIndex;
+            timedFor = null;   // a load / restart always restarts the clock
             Broadcast();
         }
 
@@ -149,7 +157,28 @@ namespace BelowTheCity.Missions
             if (save.Save(data)) GameNotifications.Toast("Oyun kaydedildi");
         }
 
-        private void Broadcast() => ObjectiveChanged?.Invoke(ActiveMission, CurrentObjective, ObjectiveIndex);
+        private void Broadcast()
+        {
+            var current = CurrentObjective;
+            if (!ReferenceEquals(current, timedFor))
+            {
+                timedFor = current;
+                RemainingTime = ObjectiveTimer.Start(current);
+            }
+            ObjectiveChanged?.Invoke(ActiveMission, current, ObjectiveIndex);
+        }
+
+        private void Update()
+        {
+            if (!IsTimed || GameManager.Instance == null || GameManager.Instance.State != GameState.Playing) return;
+            RemainingTime = ObjectiveTimer.Tick(RemainingTime, Time.deltaTime, out bool expired);
+            if (!expired) return;
+            string reason = CurrentObjective != null && !string.IsNullOrEmpty(CurrentObjective.timeoutReason)
+                ? CurrentObjective.timeoutReason : "Süre doldu.";
+            RemainingTime = -1f;
+            timedFor = null;
+            GameManager.Instance.TriggerGameOver(reason);
+        }
 
         /// <summary>GPS / marker position of the current objective, if its target exists in this scene.</summary>
         public bool TryGetMarkerPosition(out Vector3 position)
@@ -159,6 +188,23 @@ namespace BelowTheCity.Missions
             if (objective == null || !MissionTarget.TryGet(objective.MarkerId, out var target)) return false;
             position = target.MarkerPosition;
             return true;
+        }
+    }
+
+    /// <summary>Pure countdown rules (unit-tested).</summary>
+    public static class ObjectiveTimer
+    {
+        public static float Start(ObjectiveDefinition objective) =>
+            objective != null && objective.timeLimit > 0f ? objective.timeLimit : -1f;
+
+        public static float Tick(float remaining, float dt, out bool expired)
+        {
+            expired = false;
+            if (remaining < 0f) return remaining;
+            remaining -= Mathf.Max(0f, dt);
+            if (remaining > 0f) return remaining;
+            expired = true;
+            return 0f;
         }
     }
 }

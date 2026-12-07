@@ -45,6 +45,7 @@ namespace BelowTheCity.EditorTools
 
             // ---- PART 2 HUD (mission, minimap, GPS, phone, prompts...)
             GameplayHUDBuilder.Build(a, canvas, player, mapCenter, mapSize);
+            ChapterBuilder.BuildGameplayHUD(a, canvas);   // PART 5: chapter card, step list, sat-nav, countdown
 
             // ---- Pause menu
             var pauseRoot = UIFactory.FullScreen("PauseRoot", t);

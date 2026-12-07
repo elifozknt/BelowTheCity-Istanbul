@@ -3,10 +3,11 @@
 **Bütçe: 0 TL.** Yalnızca ticari kullanıma uygun ücretsiz assetler kullanılır. Lisansı belirsiz asset **kullanılmaz**.
 
 ## A. Projedeki assetler (final, PART 4)
-**Üçüncü taraf asset yok.** Oyundaki her asset bu proje içinde üretildi. Proje bunları **CC0** olarak yayınlar.
+Tek üçüncü taraf asset ana karakterdir (**Microsoft Rocketbox, MIT**, aşağıda). Geri kalan her asset bu projede üretildi; proje bunları **CC0** olarak yayınlar.
 
 | Asset | Nasıl üretildi | Projede yolu | Lisans |
 |---|---|---|---|
+| **Ana karakter (kurye)**: model + 10 animasyon | Microsoft Rocketbox Avatar Library — `Male_Adult_04` ve `m_*` animasyonları. https://github.com/microsoft/Microsoft-Rocketbox · Albedo dokusu `tools/recolor_courier.py` ile yeniden renklendirildi (beyaz tişört, siyah kot, beyaz ayakkabı); kart askısı ve güneş gözlüğü kodla eklendi | `Art/Characters/Courier`, `Art/Animations/Rocketbox` | **MIT** (© 2020 Microsoft). Lisans metni klasörlerde: `LICENSE_Microsoft_Rocketbox_MIT.md` |
 | Tüm geometri (şehir, metro, District Zero, araçlar, NPC gövdeleri) | Editör kodu (`Editor/*Builder*.cs`, `BTCAssetFactory*.cs`). Küpler dünya ölçülü UV ile (`BoxMeshLibrary`) | sahneler, `Models/Generated` | CC0 (proje) |
 | 11 doku seti: albedo, normal, emission | `tools/gen_textures.py`: numpy ile prosedürel gürültü, Voronoi ve tuğla desenleri | `Art/Textures/T_*.png` | CC0 (proje) |
 | 4 müzik döngüsü | `tools/gen_audio.py`: Karplus-Strong telli, sentez pad, davul. Hicaz makamı esinli melodi | `Audio/Music/*.ogg` | CC0 (proje) |
@@ -51,4 +52,4 @@
 ## D. Kullanılan assetler (final tablo — doldurulacak)
 | Asset | Yazar | Bağlantı | Lisans | Projede yolu | Değişiklik |
 |---|---|---|---|---|---|
-| — | — | — | — | — | — |
+| Male_Adult_04 + 10 animasyon | Microsoft (Rocketbox) | https://github.com/microsoft/Microsoft-Rocketbox | MIT | `Art/Characters/Courier`, `Art/Animations/Rocketbox` | Renk düzenlemesi, aksesuar, Generic rig içe aktarma |

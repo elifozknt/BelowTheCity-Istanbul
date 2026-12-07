@@ -13,6 +13,8 @@ namespace BelowTheCity.UI
         [SerializeField] private GameObject mainPanel;
         [SerializeField] private SettingsMenuController settingsPanel;
         [SerializeField] private CreditsPanel creditsPanel;
+        [SerializeField] private ChapterSelectPanel chapterPanel;
+        [SerializeField] private Button chaptersButton;
 
         [Header("Buttons")]
         [SerializeField] private Button newGameButton;
@@ -30,10 +32,12 @@ namespace BelowTheCity.UI
             continueButton.onClick.AddListener(() => GameManager.Instance?.ContinueGame());
             settingsButton.onClick.AddListener(OpenSettings);
             creditsButton.onClick.AddListener(OpenCredits);
+            if (chaptersButton != null) chaptersButton.onClick.AddListener(OpenChapters);
             quitButton.onClick.AddListener(() => GameManager.Instance?.QuitApplication());
 
             if (settingsPanel != null) settingsPanel.Closed += ShowMain;
             if (creditsPanel != null) creditsPanel.Closed += ShowMain;
+            if (chapterPanel != null) chapterPanel.Closed += ShowMain;
         }
 
         private void Start()
@@ -46,6 +50,7 @@ namespace BelowTheCity.UI
         {
             if (settingsPanel != null) settingsPanel.gameObject.SetActive(false);
             if (creditsPanel != null) creditsPanel.gameObject.SetActive(false);
+            if (chapterPanel != null) chapterPanel.gameObject.SetActive(false);
             mainPanel.SetActive(true);
 
             bool hasSave = SaveManager.Instance != null && SaveManager.Instance.HasSave;
@@ -57,6 +62,13 @@ namespace BelowTheCity.UI
         {
             mainPanel.SetActive(false);
             settingsPanel.Open();
+        }
+
+        private void OpenChapters()
+        {
+            if (chapterPanel == null) return;
+            mainPanel.SetActive(false);
+            chapterPanel.Open();
         }
 
         private void OpenCredits()

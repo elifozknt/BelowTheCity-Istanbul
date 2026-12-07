@@ -34,10 +34,34 @@ namespace BelowTheCity.UI
             root.SetActive(show);
             if (!show) return;
 
-            title.text = mission.title.ToUpperInvariant();
-            objective.text = $"<color=#5FF0F5>›</color> {current.description}  <alpha=#88>({index + 1}/{mission.objectives.Count})";
+            var db = ChapterDatabase.Instance;
+            int chapter = db != null ? db.IndexOfMission(mission.missionId) : -1;
+            title.text = (chapter >= 0 ? $"BÖLÜM {chapter + 1}  •  " : "") + mission.title.ToUpperInvariant();
+            objective.text = Checklist(mission, index);
             if (punch != null) StopCoroutine(punch);
             if (isActiveAndEnabled) punch = StartCoroutine(Punch());
+        }
+
+        /// <summary>Step-by-step list: done steps struck through, the current one highlighted, the next one dimmed.
+        /// Long missions show a window around the current step. (Pure, unit-tested.)</summary>
+        public static string Checklist(MissionDefinition mission, int current, int window = 4)
+        {
+            if (mission == null || mission.objectives.Count == 0) return "";
+            var sb = new System.Text.StringBuilder();
+            int n = mission.objectives.Count;
+            int start = Mathf.Clamp(current - 1, 0, Mathf.Max(0, n - window));
+            int end = Mathf.Min(n, start + window);
+            if (start > 0) sb.Append($"<alpha=#66>  … {start} adım tamam</alpha>\n");
+            for (int i = start; i < end; i++)
+            {
+                string d = mission.objectives[i].description;
+                if (i < current) sb.Append($"<alpha=#77><s>• {d}</s></alpha>");
+                else if (i == current) sb.Append($"<color=#5FF0F5>›</color> <b>{d}</b>");
+                else sb.Append($"<alpha=#88>• {d}</alpha>");
+                if (i < end - 1) sb.Append('\n');
+            }
+            sb.Append($"\n<alpha=#66><size=80%>Adım {Mathf.Min(current + 1, n)}/{n}</size></alpha>");
+            return sb.ToString();
         }
 
         private IEnumerator Punch()

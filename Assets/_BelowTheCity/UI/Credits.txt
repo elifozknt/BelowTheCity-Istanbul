@@ -8,8 +8,12 @@ CSE 4213 Game Programming — Final Project (3D Track)
 <b>Motor ve paketler</b>
 Unity 6.3 LTS • Universal Render Pipeline • Input System • Cinemachine • TextMeshPro
 
+<b>Ana karakter</b>
+Model ve animasyonlar: Microsoft Rocketbox Avatar Library (Male_Adult_04), © 2020 Microsoft, MIT lisansı.
+Kıyafet renkleri, kart askısı ve güneş gözlüğü bu projede uyarlandı.
+
 <b>Assetler</b>
-Tüm geometri, dokular, müzik ve ses efektleri bu proje içinde kodla üretildi (CC0).
+Karakter dışındaki tüm geometri, dokular, müzik ve ses efektleri bu proje içinde kodla üretildi (CC0).
 Müzik: "Galata Sunset", "Station Zero", "Machine City", "Wake the City" — prosedürel sentez.
 Font: LiberationSans (SIL OFL). Ayrıntı: Docs/ASSET_CREDITS.md
 

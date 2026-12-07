@@ -20,6 +20,14 @@ namespace BelowTheCity.Vehicles
         [Tooltip("Visual root hidden while driving (mesh, shadow).")]
         [SerializeField] private GameObject visualRoot;
         [SerializeField] private BoolEventChannelSO drivingChannel;
+        [Header("Visible driver")]
+        [Tooltip("Keep the character visible in the seat (seated animation) instead of hiding it.")]
+        [SerializeField] private bool showDriverInVehicle = true;
+        [SerializeField] private PlayerAnimatorBridge animatorBridge;
+        [Tooltip("Local offset of the visual while seated, so the pelvis rests on the seat point.")]
+        [SerializeField] private Vector3 seatedVisualOffset = new Vector3(0f, -0.55f, -0.05f);
+
+        private Vector3 visualRestPosition;
 
         public bool IsDriving { get; private set; }
 
@@ -35,7 +43,16 @@ namespace BelowTheCity.Vehicles
             transform.SetParent(seat, false);
             transform.localPosition = Vector3.zero;
             transform.localRotation = Quaternion.identity;
-            if (visualRoot != null) visualRoot.SetActive(false);
+            if (visualRoot != null)
+            {
+                if (showDriverInVehicle)
+                {
+                    visualRestPosition = visualRoot.transform.localPosition;
+                    visualRoot.transform.localPosition = seatedVisualOffset;
+                    if (animatorBridge != null) animatorBridge.SetDriving(true);
+                }
+                else visualRoot.SetActive(false);
+            }
 
             input.SetMode(ControlMode.Driving);
             if (cameras != null) cameras.SetVehicle(vehicle.CameraTarget);
@@ -48,7 +65,15 @@ namespace BelowTheCity.Vehicles
             IsDriving = false;
 
             transform.SetParent(null, true);
-            if (visualRoot != null) visualRoot.SetActive(true);
+            if (visualRoot != null)
+            {
+                visualRoot.SetActive(true);
+                if (showDriverInVehicle)
+                {
+                    visualRoot.transform.localPosition = visualRestPosition;
+                    if (animatorBridge != null) animatorBridge.SetDriving(false);
+                }
+            }
 
             player.Teleport(position, Quaternion.Euler(0f, yaw, 0f));
             characterController.enabled = true;

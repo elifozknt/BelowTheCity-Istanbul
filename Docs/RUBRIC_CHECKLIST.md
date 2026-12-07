@@ -5,7 +5,7 @@ Puanlama: Excellent %100 · Good %75 · Basic %40 · Missing %0. Demoda açıkla
 
 **Durum anahtarı:** ✅ Unity'de doğrulandı · 🟢 Kod derlendi + testli, Unity'de oynanarak doğrulanmadı · 🟡 Kod hazır, Unity'de doğrulanmadı · 🧑‍🎓 Öğrenci TODO · ⏳ Sonraki part · ❌ Yok
 
-> PART 4 itibarıyla tüm kod gerçek C# derleyicisiyle derlendi; 43 test geçti ve kullanılan 1.024 Unity API sembolü Unity kaynağıyla doğrulandı (`TEST_REPORT.md`). Yine de hiçbir satır ✅ değil, çünkü Unity'de oynanarak test edilmedi. PART 1–4 Unity Editor olmadan hazırlandı. PART 1'in kurulumu Unity'de çalıştı (ekran görüntüleri), oynanış testi henüz yapılmadı. Her satır ancak Unity'de test edilince ✅ olur; "Doğrulama" sütunu bu testin nasıl yapılacağını söyler.
+> PART 5 itibarıyla tüm kod gerçek C# derleyicisiyle derlendi; 55 test geçti ve kullanılan 1.100 Unity API sembolü Unity kaynağıyla doğrulandı (`TEST_REPORT.md`). Yine de hiçbir satır ✅ değil, çünkü Unity'de oynanarak test edilmedi. PART 1–5 Unity Editor olmadan hazırlandı. PART 1'in kurulumu Unity'de çalıştı (ekran görüntüleri), oynanış testi henüz yapılmadı. Her satır ancak Unity'de test edilince ✅ olur; "Doğrulama" sütunu bu testin nasıl yapılacağını söyler.
 
 | # | Kriter (Excellent şartı) | Puan | Dosya / sahne | Durum | Doğrulama |
 |---|---|---|---|---|---|
@@ -36,7 +36,7 @@ Puanlama: Excellent %100 · Good %75 · Basic %40 · Missing %0. Demoda açıkla
 | 6b | World-space UI | | `WorldPrompt` (E/F istemi), `SentinelAlertIcon` (?/!), `SpeechBubble`, `NPCDebugLabel` | 🟡 | — |
 | 6c | Okunur menüler (klavye + gamepad) | | TMP menüler, `SetSelectedGameObject` | 🟡 | Gamepad ile tüm menüler |
 | **7** | **Animation & visual feedback** | **8** | | | |
-| 7a | Rigged karakter, blend tree (idle/walk/run) + action | | `AC_Player` + Mixamo atama aracı · Jump state | 🟡 (klipler öğrencide) | STUDENT_GUIDE §4 |
+| 7a | Rigged karakter, blend tree (idle/walk/run) + action | | **Rocketbox kurye** (rig'li, MIT) + `AC_Courier`: 1D blend tree (durma 0, yürüme 1.0, hızlı yürüme 1.5, koşu 2.2, hızlı koşu 5.5 m/s) + Airborne, Driving, Phone, Cheer | 🟢 animasyon bağlama testi | Video: yürü, koş, araca bin |
 | 7b | VFX + hit feedback | | Partiküller: arıza/onarım kıvılcımı, çekirdek patlaması, havai fişek (`VFXFactory`). Ayrıca `CityLightWave`, `NeonFlicker`. **Hit feedback:** Cinemachine Impulse sarsıntısı (çekirdek, hat, yakalanma, sert iniş, araç çarpması), kırmızı hasar flaşı + hasar sesi, Sentinel ?/! sesleri | 🟡 | Video 0:25, 2:20 |
 | 7c | Ölçülü post-processing | | `VP_IstanbulSunset`, `VP_Metro`, `VP_DistrictZero` (bloom, ACES, renk ayarı, vinyet); Düşük kalitede kapalı. Ayrıca prosedürel PBR dokular + normal map'ler | 🟡 | — |
 | **8** | **Audio** | **5** | | | |
@@ -83,12 +83,12 @@ Puanlama: Excellent %100 · Good %75 · Basic %40 · Missing %0. Demoda açıkla
 | 4 Level (10) | Good–Excellent | Placeholder geometri. Dokular eklendi; ProBuilder/model detayı yok |
 | 5 Physics (8) | Excellent | — |
 | 6 UI (7) | Excellent | — |
-| 7 Animation & VFX (8) | Good | 7a: Mixamo klipleri (`STUDENT_GUIDE_PART1.md` §4, ~20 dk) |
+| 7 Animation & VFX (8) | Excellent | — (PART 5: gerçek rig'li karakter) |
 | 8 Audio (5) | Excellent | — |
 | 9 Code (7) | Excellent | Kendi commit'lerin |
 | 10 Build (5) | **Build alınırsa** Good–Excellent, alınmazsa 0 | Build + Profiler kanıtı (`BUILD.md`) |
 
 **En yüksek puan getirecek 3 iş:**
 1. Build al ve Profiler ekran görüntüsünü kaydet.
-2. Mixamo'dan Idle/Walk/Run/Jump kliplerini al ve `Animation → Assign Locomotion Clips` ile bağla.
+2. ~~Mixamo klipleri~~ PART 5'te Rocketbox ile çözüldü. Kalan iyileştirme: NPC'leri de Rocketbox karakterleriyle değiştirmek.
 3. Videoyu `VIDEO_PLAN.md` planına göre çek.

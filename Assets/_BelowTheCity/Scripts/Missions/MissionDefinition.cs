@@ -27,6 +27,10 @@ namespace BelowTheCity.Missions
         public bool requireVehicle;
         [Tooltip("Optional phone message when this objective is done.")]
         [TextArea] public string onCompleteMessage;
+        [Tooltip("Seconds to finish this objective (0 = no limit). Running out = Game Over.")]
+        [Min(0f)] public float timeLimit;
+        [Tooltip("Shown on the Game Over screen when the time runs out.")]
+        public string timeoutReason;
 
         public string MarkerId => string.IsNullOrEmpty(markerTargetId) ? targetId : markerTargetId;
     }

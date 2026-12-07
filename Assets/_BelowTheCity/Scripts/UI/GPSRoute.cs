@@ -20,6 +20,16 @@ namespace BelowTheCity.UI
         private float timer;
 
         public float RemainingDistance { get; private set; }
+        /// <summary>Route corners in world space (empty when there is no objective in this scene).</summary>
+        public System.Collections.Generic.IReadOnlyList<Vector3> Corners => corners;
+        /// <summary>True when the route is a real NavMesh path (false = straight hint line).</summary>
+        public bool HasPath { get; private set; }
+        public static GPSRoute Active { get; private set; }
+
+        private readonly System.Collections.Generic.List<Vector3> corners = new System.Collections.Generic.List<Vector3>();
+
+        private void OnEnable() => Active = this;
+        private void OnDisable() { if (Active == this) Active = null; }
 
         private void Awake()
         {
@@ -48,15 +58,19 @@ namespace BelowTheCity.UI
                 path.corners.Length < 2)
             {
                 // No path (other floor, other scene): draw a straight hint line.
+                HasPath = false;
                 SetLine(new[] { from, target });
                 return;
             }
+            HasPath = true;
             SetLine(path.corners);
         }
 
         private void SetLine(Vector3[] points)
         {
             line.positionCount = points.Length;
+            corners.Clear();
+            corners.AddRange(points);
             float total = 0f;
             for (int i = 0; i < points.Length; i++)
             {
@@ -70,6 +84,8 @@ namespace BelowTheCity.UI
         {
             line.positionCount = 0;
             RemainingDistance = 0f;
+            corners.Clear();
+            HasPath = false;
         }
     }
 }

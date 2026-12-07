@@ -1,5 +1,39 @@
 # PROGRESS
 
+## PART 5 — Gerçekçi kurye, bölümler, yön tarifi, final kaçışı · 8 Aralık 2026 · ✅ Kod teslim edildi / ⏳ Unity'de doğrulanacak
+
+### Eklenenler
+- **Ana karakter:**
+  - Microsoft Rocketbox `Male_Adult_04` (MIT), konsept görsele göre yeniden renklendirildi.
+  - Kırmızı kart askısı, kart ve güneş gözlüğü eklendi.
+  - 10 Rocketbox animasyonu, `AC_Courier` (hıza göre karışım, havada, sürüş, telefon, sevinç).
+  - `RootBonePin`: animasyondaki ileri kaymayı engeller.
+- **Görünür sürücü:** şeffaf cam, koltuk, direksiyon; araçta oturma pozu.
+- **5 bölüm:**
+  - `ChapterDatabase`, ana menüde **BÖLÜMLER**, bitirdikçe açılır (`ChapterTracker`).
+  - Her bölüm kendi dünya durumuyla başlar (`ChapterLogic`).
+  - Sinematik bölüm kartı.
+- **Adım adım görev listesi** ve **navigasyon tarzı yön tarifi** ("120 m sonra SAĞA dön").
+- **Süreli hedefler:**
+  - Bölüm 1: 5 dk teslimat.
+  - Bölüm 5: 150 sn kaçış (`EscapeSequence`: alarm ışıkları, siren, sarsıntı).
+  - Süre biterse Game Over ekranında sebebi yazar.
+- **Testler:** 43 → 55 (bölüm kuralları, sayaç, yön tarifi, görev listesi, kök pin).
+
+### Gerçek testler
+- Derleme: 4 assembly, 0 hata. NUnit: **55/55**.
+- **1.100 Unity API sembolü** Unity kaynağıyla doğrulandı. Yeni API'ler de dahil: ModelImporter, AddRemap, clip ayarları.
+- **Animasyon bağlama testi:** Rocketbox kliplerinin modele, Unity'nin Generic kurallarıyla (kemik adı + yerel dönüşüm) doğru uygulandığı Python ile hesaplandı ve render edildi. Sonuç: duruş, yürüme, koşma ve oturma doğru. Blender'ın kendi FBX içe aktarıcısı yanlış poz veriyordu; bu Unity'yi etkilemez.
+- Aksesuar konumları modelin gerçek ölçülerinden hesaplandı: göğüs yüzeyi ~0,14 m, alın ~0,11 m.
+
+### Bilinen sınırlar
+- Diğer NPC'ler (vatandaş, Sentinel, Mender) hâlâ placeholder gövdeli. Rocketbox'ta 100+ karakter var; istenirse aynı yöntemle eklenebilir.
+- Araçlar hâlâ kutu gövdeli.
+- Zıplamada özel animasyon yok; havada koşu pozu yavaşlatılıyor.
+- Unity'de oynanarak test edilmedi ve standalone build bu ortamda alınamadı.
+
+---
+
 ## PART 4 — Polish, Audio, Performance, Build · 7 Aralık 2026 · ✅ Kod teslim edildi / ⏳ Unity'de doğrulama ve build bekliyor
 
 ### Gerçek testler (bu ortamda yapıldı)

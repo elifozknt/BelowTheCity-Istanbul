@@ -47,6 +47,7 @@ namespace BelowTheCity.UI
 
             title.text = over ? gameOverTitle : victoryTitle;
             subtitle.text = over ? gameOverSubtitle : victorySubtitle;
+            if (over && !string.IsNullOrEmpty(GameManager.LastDefeatReason)) subtitle.text = GameManager.LastDefeatReason + "\n" + gameOverSubtitle;
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(restartButton.gameObject);
         }
     }

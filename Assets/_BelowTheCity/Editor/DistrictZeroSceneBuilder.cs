@@ -524,6 +524,21 @@ namespace BelowTheCity.EditorTools
             IstanbulPopulator.AddCheckpoint(cps, "dz_arrival", new Vector3(0f, 1.5f, 4f), new Vector3(8f, 3f, 2f), 0f);
             IstanbulPopulator.AddCheckpoint(cps, "dz_plaza", new Vector3(0f, 1.5f, 24f), new Vector3(8f, 3f, 2f), 0f);
             IstanbulPopulator.AddCheckpoint(cps, "dz_north", new Vector3(0f, 9.5f, 80f), new Vector3(8f, 3f, 2f), 180f);
+
+            // PART 5: chapter 5 start (in front of the core console) + meltdown escape
+            var ch5 = EditorUtil.Empty("Spawn_Chapter5_Plaza", gameplay, new Vector3(0f, 0.1f, 33f));
+            EditorUtil.SetString(ch5.AddComponent<SpawnPoint>(), "spawnId", "dz_core_plaza");
+            var escape = EditorUtil.Empty("EscapeSequence (core meltdown)", gameplay);
+            var alarms = new System.Collections.Generic.List<Light>();
+            foreach (var p in new[] { new Vector3(0f, 9f, 48f), new Vector3(-16f, 6f, 30f), new Vector3(16f, 6f, 30f), new Vector3(0f, 6f, 10f), new Vector3(14f, 5f, 26f) })
+            {
+                var l = EditorUtil.Empty("AlarmLight", escape.transform, p).AddComponent<Light>();
+                l.type = LightType.Point; l.color = new Color(1f, 0.08f, 0.05f); l.range = 26f; l.intensity = 6f; l.shadows = LightShadows.None;
+                l.enabled = false;
+                alarms.Add(l);
+            }
+            var es = escape.AddComponent<EscapeSequence>();
+            EditorUtil.SetRefs(es, "alarmLights", alarms);
         }
     }
 }

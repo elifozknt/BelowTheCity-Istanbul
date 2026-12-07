@@ -1,5 +1,33 @@
 # TEST_REPORT
 
+## PART 5 — 8 Aralık 2026
+| # | Test | Sonuç |
+|---|---|---|
+| 1 | Derleme (`tools/compilecheck/build.sh`): Scripts ×2, Editor, Tests | ✅ 0 hata |
+| 2 | NUnit EditMode | ✅ **55/55** (12 yeni: bölüm kuralları, sayaç, yön tarifi, görev listesi, kök pin) |
+| 3 | Unity API doğrulaması | ✅ 1.100 sembol. Bilinen 15 sembolü otomatik araç bulamadı; bunlar elle doğrulandı |
+| 4 | Serialized alan yolları (212) | ✅ hepsi çözüldü |
+| 5 | Lint ve performans lint'i | ✅ yeni sorun yok |
+| 6 | **Animasyon bağlama:** Rocketbox klipleri `Male_Adult_04` modeline Unity Generic kurallarıyla uygulanıp kaplama hesaplandı (`audit/anim_binding_check.py`) | ✅ duruş, yürüme, hızlı koşu ve oturma pozları doğru. Kök kemikte ileri hareket var → `RootBonePin` + Root Node `Bip01` |
+| 7 | Klip hızları kökten ölçüldü: yürüme 1,01 · hızlı yürüme 1,50 · koşu 2,41 · hızlı koşu 5,84 m/s | Blend tree eşikleri ve zaman ölçekleri bu değerlere göre ayarlandı |
+| 8 | Aksesuar yerleşimi: model ölçüleri (göğüs yüzeyi 0,137 m, alın ~0,11 m) | ✅ kart askısı ve gözlük gövdenin içinde kalmıyor |
+| 9 | Görsel kontrol: Blender Cycles render'ı (`Docs/images/courier_preview.png`) | ✅ |
+
+### Manuel test (PART 5)
+| # | Adım | Beklenen | ☐ |
+|---|---|---|---|
+| 1 | Yeni Oyun | "BÖLÜM 1 — SON TESLİMAT" kartı; kurye garajda, kart askısı ve gözlük görünüyor | ☐ |
+| 2 | Yürü / koş | Ayaklar kaymıyor; vücut çarpışma kapsülünden ayrılmıyor | ☐ |
+| 3 | Kamyonete bin | Kurye koltukta oturuyor, camdan görünüyor; 5:00 geri sayımı başlıyor | ☐ |
+| 4 | Sür | Haritanın altında "… m sonra SAĞA/SOLA dön" değişiyor | ☐ |
+| 5 | Süreyi bitir | Game Over: "Teslimat gecikti…" → kontrol noktasından devam → sayaç yeniden 5:00 | ☐ |
+| 6 | Bölüm 1'i bitir | "YENİ BÖLÜM AÇILDI" → menüde Bölüm 2 açık | ☐ |
+| 7 | Dev → Unlock All → Bölüm 5 | Çekirdek meydanında başlar; konsol → 2:30 sayaç, kırmızı alarm, siren, sarsıntı | ☐ |
+| 8 | Asansöre yetiş | İstanbul'da havai fişek, Victory | ☐ |
+
+---
+
+
 ## PART 4 — 7 Aralık 2026 (final)
 
 ### Ortam

@@ -12,6 +12,7 @@ namespace BelowTheCity.Player
         private static readonly int SpeedHash = Animator.StringToHash("Speed");
         private static readonly int GroundedHash = Animator.StringToHash("Grounded");
         private static readonly int JumpHash = Animator.StringToHash("Jump");
+        private static readonly int DrivingHash = Animator.StringToHash("Driving");
 
         [SerializeField] private PlayerController player;
         [SerializeField] private Animator animator;
@@ -43,5 +44,13 @@ namespace BelowTheCity.Player
         }
 
         public void SetAnimator(Animator newAnimator) => animator = newAnimator;
+
+        /// <summary>Seated driving pose (the courier stays visible behind the wheel).</summary>
+        public void SetDriving(bool driving)
+        {
+            if (!HasAnimator) return;
+            animator.SetBool(DrivingHash, driving);
+            if (driving) animator.SetFloat(SpeedHash, 0f);
+        }
     }
 }

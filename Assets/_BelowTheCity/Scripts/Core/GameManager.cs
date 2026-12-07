@@ -92,6 +92,31 @@ namespace BelowTheCity.Core
             LoadScene(firstGameplayScene);
         }
 
+        /// <summary>
+        /// Start chapter <paramref name="index"/> (0-based) from the chapter menu: world state as if the
+        /// earlier chapters were played, then load its scene at its spawn point.
+        /// </summary>
+        public void StartChapter(int index)
+        {
+            var db = BelowTheCity.Missions.ChapterDatabase.Instance;
+            if (db == null || index < 0 || index >= db.chapters.Count) { StartNewGame(); return; }
+            var chapter = db.chapters[index];
+            GameNotifications.ClearHistory();
+            SaveManager.Instance?.ClearPendingLoad();
+            WorldStateManager.Instance?.Restore(BelowTheCity.Missions.ChapterLogic.BuildWorldState(chapter, db.chapters, index));
+            BelowTheCity.Interaction.SpawnPoint.PendingId = string.IsNullOrEmpty(chapter.spawnId) ? null : chapter.spawnId;
+            LoadScene(string.IsNullOrEmpty(chapter.scene) ? firstGameplayScene : chapter.scene);
+        }
+
+        /// <summary>Why the last Game Over happened (shown on the end screen). Cleared on restart.</summary>
+        public static string LastDefeatReason { get; private set; }
+
+        public void TriggerGameOver(string reason)
+        {
+            LastDefeatReason = reason;
+            TriggerGameOver();
+        }
+
         public void ContinueGame()
         {
             var save = SaveManager.Instance;
@@ -158,6 +183,7 @@ namespace BelowTheCity.Core
 
         private void OnFsmChanged(GameState previous, GameState next)
         {
+            if (next == GameState.Playing && previous != GameState.Paused) LastDefeatReason = null;
             ApplySideEffects(next);
             Debug.Log($"[BTC] GameState {previous} -> {next}");
             StateChanged?.Invoke(previous, next);

@@ -48,7 +48,8 @@ namespace BelowTheCity.EditorTools
             var settingsBtn = UIFactory.Button("Settings", main.transform, "AYARLAR");
             var creditsBtn = UIFactory.Button("Credits", main.transform, "EMEĞİ GEÇENLER");
             var quit = UIFactory.Button("Quit", main.transform, "ÇIKIŞ");
-            UIFactory.Text("Build", main.transform, "PART 1 prototip • placeholder grafikler", 18f, new Color(1f, 1f, 1f, 0.45f), TextAlignmentOptions.Left, FontStyles.Normal, 40f);
+            var chapterMenu = ChapterBuilder.BuildChapterMenu(t, main.transform);   // PART 5
+            UIFactory.Text("Build", main.transform, "v1.0 • 5 bölüm", 18f, new Color(1f, 1f, 1f, 0.45f), TextAlignmentOptions.Left, FontStyles.Normal, 40f);
 
             var settings = UIFactory.SettingsPanel(t);
 
@@ -73,6 +74,8 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetRef(controller, "settingsButton", settingsBtn);
             EditorUtil.SetRef(controller, "creditsButton", creditsBtn);
             EditorUtil.SetRef(controller, "quitButton", quit);
+            EditorUtil.SetRef(controller, "chapterPanel", chapterMenu.panel);
+            EditorUtil.SetRef(controller, "chaptersButton", chapterMenu.openButton);
 
             UIFactory.EnsureEventSystem();
             EditorUtil.MarkStaticRecursive(env.gameObject);

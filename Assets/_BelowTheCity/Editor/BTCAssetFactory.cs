@@ -50,6 +50,11 @@ namespace BelowTheCity.EditorTools
 
         // PART 4
         public BelowTheCity.Audio.AudioLibrary AudioLib;
+
+        // PART 5
+        public GameObject CourierModel;
+        public AnimatorController CourierController;
+        public BelowTheCity.Missions.ChapterDatabase Chapters;
         public readonly Dictionary<string, Material> Mat = new Dictionary<string, Material>();
 
         public Material M(string name) => Mat.TryGetValue(name, out var m) ? m : null;
@@ -81,6 +86,9 @@ namespace BelowTheCity.EditorTools
             CreatePart2Data(a);      // profiles, missions, icons, minimap texture (BTCAssetFactory.Part2.cs)
             CreatePart3Data(a);      // Mender, District Zero materials, missions 4-5 (BTCAssetFactory.Part3.cs)
             CreatePart4Data(a);      // surface textures, audio library, render quality (BTCAssetFactory.Part4.cs)
+            a.CourierModel = ImportCourier(a);   // PART 5: realistic courier (BTCAssetFactory.Part5.cs)
+            a.Chapters = ChapterBuilder.CreateChapters(a);   // PART 5: chapter menu data
+            ChapterBuilder.ApplyMissionTimers(a);
 
             a.Bootstrap = CreateBootstrapPrefab(a);
             a.Player = CreatePlayerPrefab(a);
@@ -390,6 +398,7 @@ namespace BelowTheCity.EditorTools
             var ending = root.AddComponent<CampaignEnding>();
             EditorUtil.SetRef(ending, "victoryChannel", a.VictoryChannel);
             root.AddComponent<GameAudioDirector>();                                   // PART 4: event -> sound
+            root.AddComponent<BelowTheCity.Missions.ChapterTracker>();               // PART 5: unlock chapters
             root.AddComponent<BelowTheCity.Performance.GraphicsQuality>();            // PART 4: quality presets
             root.AddComponent<BelowTheCity.Performance.PerformanceOverlay>();         // PART 4: F2 stats, F10 benchmark
 
@@ -465,6 +474,7 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetRef(enterExit, "modeSwitcher", switcher);
             EditorUtil.SetLayerMask(enterExit, "vehicleLayers", 1 << EditorUtil.Layer("Vehicle"));
 
+            InstallCourierVisual(a, visual, bridge, new DriverModeSwitchSettings(switcher, bridge));   // PART 5
             AddPlayerPart2(a, root, pc, input);
             EditorUtil.SetLayerRecursive(root, EditorUtil.Layer("Player"));
             AddMapIcon(a, root.transform, "Icon_Player", 7f, a.Arrow, true);   // after the layer pass
@@ -497,6 +507,7 @@ namespace BelowTheCity.EditorTools
                 EditorUtil.Box("Cabin", shell.transform, new Vector3(0f, 1.62f, -0.2f), new Vector3(1.7f, 0.6f, 2.3f), a.M("Glass_Dark"));
                 EditorUtil.Box("RoofSign", shell.transform, new Vector3(0f, 2.0f, -0.2f), new Vector3(0.6f, 0.18f, 0.25f), a.M("Neon_Gold"), false);
             }
+            AddVisibleCabin(a, shell.transform, van, body);   // PART 5: see-through glass, seat, wheel
             foreach (float x in new[] { -0.6f, 0.6f })
             {
                 EditorUtil.Box("Headlight", shell.transform, new Vector3(x, 1.0f, 2.26f), new Vector3(0.4f, 0.15f, 0.04f), a.M("Headlight"), false);

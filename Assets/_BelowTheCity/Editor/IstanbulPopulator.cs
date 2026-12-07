@@ -84,6 +84,11 @@ namespace BelowTheCity.EditorTools
 
             var ret = EditorUtil.Empty("Spawn_SurfaceReturn", gameplay, new Vector3(-25f, 2.6f, -18f));
             EditorUtil.SetString(ret.AddComponent<SpawnPoint>(), "spawnId", "surface_return");
+
+            // PART 5: chapter 2 starts at Karaköy pier after the delivery, facing Galata
+            var ch2 = EditorUtil.Empty("Spawn_Chapter2_Karakoy", gameplay, new Vector3(-14f, 0.3f, 24f));
+            ch2.transform.rotation = Quaternion.Euler(0f, 200f, 0f);
+            EditorUtil.SetString(ch2.AddComponent<SpawnPoint>(), "spawnId", "ch2_karakoy");
         }
 
         // ---------------------------------------------------------------- civilians
