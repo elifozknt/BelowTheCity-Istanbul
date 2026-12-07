@@ -16,6 +16,7 @@ namespace BelowTheCity.UI
         [SerializeField] private Slider environmentSlider;
         [SerializeField] private Slider sensitivitySlider;
         [SerializeField] private Toggle invertYToggle;
+        [SerializeField] private Toggle autoCameraToggle;
         [SerializeField] private Toggle fullscreenToggle;
         [SerializeField] private Button backButton;
 
@@ -35,6 +36,7 @@ namespace BelowTheCity.UI
                 sensitivitySlider.onValueChanged.AddListener(v => GameSettings.MouseSensitivity = v);
             }
             if (invertYToggle != null) invertYToggle.onValueChanged.AddListener(v => GameSettings.InvertY = v);
+            if (autoCameraToggle != null) autoCameraToggle.onValueChanged.AddListener(v => GameSettings.AutoCamera = v);
             if (fullscreenToggle != null) fullscreenToggle.onValueChanged.AddListener(v => GameSettings.Fullscreen = v);
             if (backButton != null) backButton.onClick.AddListener(Close);
         }
@@ -66,6 +68,7 @@ namespace BelowTheCity.UI
             }
             Set(sensitivitySlider, GameSettings.MouseSensitivity);
             if (invertYToggle != null) invertYToggle.SetIsOnWithoutNotify(GameSettings.InvertY);
+            if (autoCameraToggle != null) autoCameraToggle.SetIsOnWithoutNotify(GameSettings.AutoCamera);
             if (fullscreenToggle != null) fullscreenToggle.SetIsOnWithoutNotify(GameSettings.Fullscreen);
         }
 

@@ -8,6 +8,7 @@ namespace BelowTheCity.Core
     {
         private const string SensitivityKey = "btc.sensitivity";
         private const string InvertYKey = "btc.invertY";
+        private const string AutoCameraKey = "btc.autoCamera";
 
         public const float MinSensitivity = 0.1f;
         public const float MaxSensitivity = 3f;
@@ -24,6 +25,13 @@ namespace BelowTheCity.Core
         {
             get => PlayerPrefs.GetInt(InvertYKey, 0) == 1;
             set { PlayerPrefs.SetInt(InvertYKey, value ? 1 : 0); Changed?.Invoke(); }
+        }
+
+        /// <summary>Camera slowly swings behind the player while walking (touchpad friendly).</summary>
+        public static bool AutoCamera
+        {
+            get => PlayerPrefs.GetInt(AutoCameraKey, 1) == 1;
+            set { PlayerPrefs.SetInt(AutoCameraKey, value ? 1 : 0); Changed?.Invoke(); }
         }
 
         public static bool Fullscreen

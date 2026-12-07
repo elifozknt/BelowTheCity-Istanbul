@@ -19,8 +19,8 @@ namespace BelowTheCity.Input
         [SerializeField] private InputActionAsset actions;
 
         private InputActionMap playerMap, vehicleMap;
-        private InputAction move, look, sprint, jump, interact, enterVehicle;
-        private InputAction throttle, steer, handbrake, exitVehicle, vehicleLook;
+        private InputAction move, look, lookKeys, zoom, sprint, jump, interact, enterVehicle, scan, map, phone, throwAction;
+        private InputAction throttle, steer, handbrake, exitVehicle, vehicleLook, horn, vehicleMapToggle;
         private ControlMode mode = ControlMode.OnFoot;
 
         public ControlMode Mode => mode;
@@ -48,6 +48,12 @@ namespace BelowTheCity.Input
             }
         }
 
+        /// <summary>Arrow keys: camera rotation rate (-1..1). Useful with a laptop touchpad.</summary>
+        public Vector2 LookKeys => mode == ControlMode.OnFoot ? lookKeys.ReadValue<Vector2>() : Vector2.zero;
+
+        /// <summary>Mouse wheel / two-finger touchpad scroll (raw value).</summary>
+        public float Zoom => mode == ControlMode.OnFoot ? zoom.ReadValue<float>() : 0f;
+
         /// <summary>-1 (S / LT) .. +1 (W / RT)</summary>
         public float Throttle => mode == ControlMode.Driving ? throttle.ReadValue<float>() : 0f;
         /// <summary>-1 (left) .. +1 (right)</summary>
@@ -58,6 +64,11 @@ namespace BelowTheCity.Input
         public event Action InteractPressed;
         public event Action EnterVehiclePressed;
         public event Action ExitVehiclePressed;
+        public event Action ScanPressed;
+        public event Action MapPressed;
+        public event Action PhonePressed;
+        public event Action ThrowPressed;
+        public event Action HornPressed;
 
         private void Awake()
         {
@@ -77,12 +88,20 @@ namespace BelowTheCity.Input
             jump = playerMap.FindAction("Jump", true);
             interact = playerMap.FindAction("Interact", true);
             enterVehicle = playerMap.FindAction("EnterVehicle", true);
+            lookKeys = playerMap.FindAction("LookKeys", true);
+            zoom = playerMap.FindAction("Zoom", true);
+            scan = playerMap.FindAction("Scan", true);
+            map = playerMap.FindAction("Map", true);
+            phone = playerMap.FindAction("Phone", true);
+            throwAction = playerMap.FindAction("Throw", true);
 
             throttle = vehicleMap.FindAction("Throttle", true);
             steer = vehicleMap.FindAction("Steer", true);
             handbrake = vehicleMap.FindAction("Handbrake", true);
             exitVehicle = vehicleMap.FindAction("ExitVehicle", true);
             vehicleLook = vehicleMap.FindAction("Look", true);
+            horn = vehicleMap.FindAction("Horn", true);
+            vehicleMapToggle = vehicleMap.FindAction("Map", true);
         }
 
         private void OnEnable()
@@ -91,6 +110,12 @@ namespace BelowTheCity.Input
             interact.performed += OnInteract;
             enterVehicle.performed += OnEnterVehicle;
             exitVehicle.performed += OnExitVehicle;
+            scan.performed += OnScan;
+            map.performed += OnMap;
+            vehicleMapToggle.performed += OnMap;
+            phone.performed += OnPhone;
+            throwAction.performed += OnThrow;
+            horn.performed += OnHorn;
             if (GameManager.Instance != null) GameManager.Instance.StateChanged += OnGameStateChanged;
             ApplyMaps();
         }
@@ -101,6 +126,12 @@ namespace BelowTheCity.Input
             interact.performed -= OnInteract;
             enterVehicle.performed -= OnEnterVehicle;
             exitVehicle.performed -= OnExitVehicle;
+            scan.performed -= OnScan;
+            map.performed -= OnMap;
+            vehicleMapToggle.performed -= OnMap;
+            phone.performed -= OnPhone;
+            throwAction.performed -= OnThrow;
+            horn.performed -= OnHorn;
             if (GameManager.Instance != null) GameManager.Instance.StateChanged -= OnGameStateChanged;
             playerMap.Disable();
             vehicleMap.Disable();
@@ -126,5 +157,10 @@ namespace BelowTheCity.Input
         private void OnInteract(InputAction.CallbackContext _) => InteractPressed?.Invoke();
         private void OnEnterVehicle(InputAction.CallbackContext _) => EnterVehiclePressed?.Invoke();
         private void OnExitVehicle(InputAction.CallbackContext _) => ExitVehiclePressed?.Invoke();
+        private void OnScan(InputAction.CallbackContext _) => ScanPressed?.Invoke();
+        private void OnMap(InputAction.CallbackContext _) => MapPressed?.Invoke();
+        private void OnPhone(InputAction.CallbackContext _) => PhonePressed?.Invoke();
+        private void OnThrow(InputAction.CallbackContext _) => ThrowPressed?.Invoke();
+        private void OnHorn(InputAction.CallbackContext _) => HornPressed?.Invoke();
     }
 }
