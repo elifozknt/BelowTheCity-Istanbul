@@ -5,35 +5,35 @@ Puanlama: Excellent %100 · Good %75 · Basic %40 · Missing %0. Demoda açıkla
 
 **Durum anahtarı:** ✅ Unity'de doğrulandı · 🟡 Kod hazır, Unity'de doğrulanmadı · 🧑‍🎓 Öğrenci TODO · ⏳ Sonraki part · ❌ Yok
 
-> Bu tablodaki hiçbir satır henüz ✅ değil: PART 1 Unity Editor olmadan hazırlandı. Her satır ancak Unity'de test edilince ✅ olur; "Doğrulama" sütunu bu testin nasıl yapılacağını söyler.
+> Bu tablodaki hiçbir satır henüz ✅ değil: PART 1 ve PART 2 Unity Editor olmadan hazırlandı. PART 1'in kurulumu Unity'de çalıştı (ekran görüntüleri), oynanış testi henüz yapılmadı. Her satır ancak Unity'de test edilince ✅ olur; "Doğrulama" sütunu bu testin nasıl yapılacağını söyler.
 
 | # | Kriter (Excellent şartı) | Puan | Dosya / sahne | Durum | Doğrulama |
 |---|---|---|---|---|---|
 | **1** | **NPC & AI** | **25** | | | |
-| 1a | En az 2 farklı NPC türü, NavMesh agent | | PART 2: Civilian, Sentinel · PART 3: Mender | ⏳ | Sahnede 3 tür, NavMeshAgent |
-| 1b | Her türde ≥4 durumlu FSM | | Civilian 6, Sentinel 7, Mender 5 durum (plan) | ⏳🧑‍🎓 | Debug Gizmo ile durum etiketi |
-| 1c | Görüş konisi + LOS Raycast + duyma/alarm | | `NPCPerception` (PART 2) | ⏳🧑‍🎓 | Gizmo koni, duvar arkası test |
-| 1d | Animasyon agent hızını takip eder | | `PlayerAnimatorBridge` deseni NPC'ye uyarlanacak | ⏳🧑‍🎓 | Kayma yok |
-| 1e | NPC asla takılmaz | | Stuck detection (PART 2) | ⏳🧑‍🎓 | 5 dk soak testi |
+| 1a | En az 2 farklı NPC türü, NavMesh agent | | `CivilianBrain` (İstanbul, 17 kişi), `SentinelBrain` (Metro, 3 robot), `NPCMotor` (NavMeshAgent) · PART 3: Mender | 🟡 | Sahnede 2 tür, NavMeshAgent |
+| 1b | Her türde ≥4 durumlu FSM | | `StateMachine` + Civilian 6 durum (`CivilianStates.cs`), Sentinel 7 durum (`SentinelStates.cs`) | 🟡 | F3 ile durum etiketleri, seçili NPC'de Gizmo |
+| 1c | Görüş konisi + LOS Raycast + duyma/alarm | | `NPCPerception` (koni + raycast), `NoiseSystem` (adım, iniş, kutu, korna, tarayıcı), `AlertNetwork` (Sentinel'ler birbirini çağırır), şüphe ölçeri | 🟡 | Kolon arkasında saklan; kutu fırlat; koş → duyar |
+| 1d | Animasyon agent hızını takip eder | | `NPCMotor.SyncAnimation`: Animator "Speed" = agent.velocity + placeholder gövde sallanması | 🟡 (rigged model PART 4) | Kayma yok |
+| 1e | NPC asla takılmaz | | `NPCMotor.DetectStuck` (1.5 sn hareketsizse kurtarma + yeniden yol), güvenlik zaman aşımları | 🟡 | 5 dk soak testi, `UnstuckCount` |
 | **2** | **Player control & camera** | **15** | | | |
-| 2a | CharacterController + Input System | | `PlayerController.cs`, `PlayerInputReader.cs`, `BTC_Controls.inputactions` | 🟡 + 🧑‍🎓 (TODO 1–5) | Klavye ve gamepad |
-| 2b | Akıcı hareket, zıplama, yokuş | | Galata rampaları (14°), basamaklar (0.25 m), coyote/buffer | 🧑‍🎓 | STUDENT_GUIDE §1 kabul testleri |
+| 2a | CharacterController + Input System | | `PlayerController.cs`, `PlayerInputReader.cs`, `BTC_Controls.inputactions` | 🟡 | Klavye, fare, touchpad, ok tuşları, gamepad |
+| 2b | Akıcı hareket, zıplama, yokuş | | Galata rampaları (14°), basamaklar (0.25 m), coyote/buffer, kamera zoom + otomatik takip | 🟡 | STUDENT_GUIDE §1 kabul testleri |
 | 2c | Cinemachine, duvardan geçmeyen kamera | | `CM_OnFoot` (ThirdPersonFollow + Avoid Obstacles), `CM_Vehicle` (Deoccluder), `CameraLookController` | 🟡 | Garaj içinde duvara sırtını ver, kamera kırpılmamalı |
 | **3** | **Core loop & game state** | **10** | | | |
 | 3a | Merkezi game-state manager | | `GameManager` + saf `GameStateMachine` (unit test) | 🟡 | EditMode testleri |
 | 3b | Ana menü, pause, game over, restart | | `BTC_MainMenu`, `PauseMenuController`, `EndScreenController` | 🟡 | Her yolu elle dene |
-| 3c | Net hedef, win/lose | | Victory/GameOver state + event kanalları hazır; tetikleyiciler PART 3 | ⏳ | Görev 5 sonunda Victory |
+| 3c | Net hedef, win/lose | | 3 görev (`MissionManager`), lose: Sentinel yakalarsa / denize düşersen Game Over → checkpoint'ten devam. Victory: PART 3 finali | 🟡 (win PART 3) | Yakalan → Game Over → Tekrar dene |
 | **4** | **Level & environment** | **10** | | | |
 | 4a | Farklı bölgeleri olan tam seviye | | Karaköy, Galata, Taksim, garaj, metro girişi · PART 3: District Zero | 🟡 placeholder | Sahne turu |
 | 4b | ProBuilder / Terrain / modüler | | Kodla üretilen modüler greybox → PART 2'de ProBuilder detay | 🟡 | — |
 | 4c | Işık oyuncuyu yönlendirir | | Neon tabelalar, Galata uplight, iskele kemeri, metro "M" | 🟡 | Video: oyuncu ışıkları takip ediyor |
-| 4d | NavMesh tüm seviyede doğru bake | | PART 2 (`NavMeshSurface`) | ⏳ | NavMesh görünümü |
+| 4d | NavMesh tüm seviyede doğru bake | | `NavMeshBaker` (İstanbul + Metro, asset olarak), `NavMeshBakeGuard` | 🟡 | AI Navigation overlay |
 | **5** | **3D physics & interaction** | **8** | | | |
-| 5a | Rigidbody, collider, trigger, layer, raycast | | Araç Rigidbody + WheelCollider, katmanlar, metro trigger, çıkış CheckCapsule/Raycast | 🟡 + 🧑‍🎓 | — |
-| 5b | ≥2 etkileşimli obje türü | | Araçlar (binilebilir) · PART 2–3: kapılar, şalterler, fırlatılabilir kutular | ⏳ | — |
+| 5a | Rigidbody, collider, trigger, layer, raycast | | Araç Rigidbody + WheelCollider, katmanlar, trigger'lar, etkileşim raycast'i, görüş raycast'i, güvenli çıkış CheckCapsule/Raycast | 🟡 | — |
+| 5b | ≥2 etkileşimli obje türü | | Araçlar, `Throwable` (fırlat → ses), `SlidingDoor` (servis kapısı, gizli panel), `Checkpoint`, `MissionTriggerZone`, `ScanTarget` | 🟡 | — |
 | **6** | **UI & HUD** | **7** | | | |
-| 6a | HUD event ile güncellenir | | `SpeedometerHUD` ← `EVT_VehicleSpeedKmh`, `EVT_PlayerDriving` | 🟡 | Profiler: HUD her kare güncellenmiyor |
-| 6b | World-space UI | | PART 2: etkileşim istemleri, NPC alarm ikonları | ⏳ | — |
+| 6a | HUD event ile güncellenir | | Hız göstergesi, `MissionHUD`, `PlayerStatusHUD` (sağlık + ses), `NotificationToast`, `PhoneUI` — hepsi event ile; minimap, GPS, hedef işaretçisi | 🟡 | Profiler: HUD her kare güncellenmiyor |
+| 6b | World-space UI | | `WorldPrompt` (E/F istemi), `SentinelAlertIcon` (?/!), `SpeechBubble`, `NPCDebugLabel` | 🟡 | — |
 | 6c | Okunur menüler (klavye + gamepad) | | TMP menüler, `SetSelectedGameObject` | 🟡 | Gamepad ile tüm menüler |
 | **7** | **Animation & visual feedback** | **8** | | | |
 | 7a | Rigged karakter, blend tree (idle/walk/run) + action | | `AC_Player` + Mixamo atama aracı · Jump state | 🟡 (klipler öğrencide) | STUDENT_GUIDE §4 |

@@ -1,31 +1,31 @@
 # PROGRESS
 
-## PART 1 — Foundation & Istanbul · 7 Aralık 2026 · ✅ Kod teslim edildi / ⏳ Unity doğrulaması bekliyor
+## PART 2 — Living City · 7 Aralık 2026 · ✅ Kod teslim edildi / ⏳ Unity doğrulaması bekliyor
 
-### Tamamlanan
-- Mimari: 3 asmdef, Bootstrap servisleri, `GameStateMachine` (test edilebilir), event kanalları, interface'ler.
-- Input System asset'i (Global/Player/Vehicle haritaları, klavye + gamepad).
-- Kamera: on-foot ThirdPersonFollow (engelden kaçınma) + araç kamerası (Deoccluder), mod geçişi.
-- Oyuncu ve araç **iskeletleri** ve plumbing'i: yer değiştirme, mod geçişi, HUD event'i, motor sesi, tekerlek görselleri.
-- Menüler: Ana Menü, Ayarlar (4 ses kanalı, hassasiyet, Y ters, tam ekran), Emeği Geçenler, Pause, Game Over/Victory.
-- Save/Load (JSON, atomik yazma), sahne geçişi (fade), WorldState (Dual World altyapısı).
-- Editör otomasyonu: tek tıkla katmanlar, ~45 placeholder PBR materyal, skybox, post-processing, lighting settings, prefab'ler, iki sahne, build settings, Mixamo klip atayıcı.
-- İstanbul sahnesi (greybox): Karaköy sahili, iskele, vapur, Galata tepesi (rampa ve merdiven) ve kule, Taksim ve metro girişi, garaj, 5 bina bloğu, neon Türkçe tabelalar, tramvay, sokak lambaları, uzak silüet, jenerik asma köprü, sınırlar, ışık ve yansıma probları.
-- 15 EditMode testi, belgeler.
-
-### Öğrencide bekleyen (PART 2'ye geçmeden önce)
-- [ ] `TODO(STUDENT)` 1–5 PlayerController · A–D VehicleController · E Vehicle · F–H VehicleEnterExit
-- [ ] Mixamo karakter ve klipler (STUDENT_GUIDE §4)
-- [ ] BTC_Mixer (SETUP §4), ışık bake (SETUP §6)
-- [ ] TEST_REPORT smoke test tablosunu doldur
-- [ ] Her TODO grubu için kendi commit'in
+### Eklenenler
+- **NPC yapay zekâsı:** ortak `StateMachine`, `NPCMotor` (NavMesh, takılma kurtarma, hız→animasyon), `NPCPerception` (görüş konisi + LOS + duyma).
+  - **Civilian**, 6 durum: Idle, Wander, Observe, React, Return, Interact. 16 vatandaş ve görev NPC'si Kemal Usta.
+  - **Sentinel**, 7 durum: Idle, Patrol, Investigate, Chase, Capture, Search, Return. Şüphe ölçeri, ekip alarmı, durum renkli görüş ışığı, ?/! ikonları.
+- **Ses mekaniği:** koşma/iniş/metal zemin, fırlatılan kutu, korna, tarayıcı → `NoiseSystem`. HUD'da ses göstergesi.
+- **Görev sistemi (ScriptableObject):** 3 görev, 11 hedef. Son Teslimat → Bilinmeyen Sinyal → Station Zero. İlerleme kayda yazılır.
+- **Etkileşim:** E ile konuş/aç/al, Sol tık ile fırlat, Q ile sinyal tarayıcı, kapılar, gizli panel.
+- **HUD:** görev paneli, telefon (Tab), bildirimler, sağlık + ses, minimap + tam ekran harita (M), GPS rotası, ekran işaretçisi, hedefte ışık sütunu, world-space istemler.
+- **Metro (BTC_Metro):** gizlilik seviyesi; peron, tren, kolonlar, metal ızgaralar, 3 Sentinel, gizli panel, PART 3 için sarnıç girişi. İstanbul ⇄ Metro geçişi; dünya durumu korunur.
+- **Checkpoint'ler (6) + kaybetme:** yakalanma veya denize düşme → Game Over → kontrol noktasından devam.
+- **Kamera:** touchpad desteği; ok tuşlarıyla kamera, iki parmakla zoom, otomatik arkadan takip (Ayarlar'dan açılıp kapatılabilir).
+- **Görsel:** Galata için magenta + altın aydınlatma, kırmızı köprü kuleleri, pembe pencere ışıkları, daha mavi deniz.
+- **Testler:** 15 → 25 EditMode testi.
 
 ### Bilinen riskler (ilk derlemede kontrol et)
-1. **Cinemachine 3 alan adları:** Kamera ayarları `SerializedObject` yoluyla yapılıyor; adı bulunamayan alan derleme hatası vermez, kurulum sırasında Console'a `[BTC Setup] ... Set it manually` uyarısı yazar. Bu durumda CM_OnFoot → Third Person Follow → *Avoid Obstacles* ayarlarını elle aç.
-2. **Paket sürümleri:** Kod Cinemachine 3.x, Input System 1.x, URP 17.x ve Unity 6 TMP (ugui 2.x) API'lerini kullanıyor. Cinemachine 2.x kurulursa derlenmez.
-3. **Active Input Handling** eski Input Manager'a ayarlıysa input çalışmaz.
-4. TMP Essentials içe aktarılmadıysa kurulum durur (bilinçli olarak).
-5. TODO'lar doldurulana kadar 1–3 "field is never used" uyarısı normaldir.
+1. **Unity'de derlenmedi.** En riskli API'ler: NavMeshSurface editörde bake + asset kaydı, `RenderPipelineManager` ile minimap'te fog'u kapatma, TMP world-space metinleri.
+2. Bake başarısız olursa `NavMeshBakeGuard` oyun başında NavMesh'i oluşturur ve Console'a uyarı yazar.
+3. NPC ve araçlar hâlâ **placeholder** (kapsül ve kutu). Animator "Speed" parametresi bağlı; rigged model eklenince çalışır.
+4. Minimap için `MinimapIcon` ve `MapHidden` katmanları gerekli; kurulum bunları otomatik ekler (32 katman sınırı içinde).
 
-### Kaldığım nokta / sonraki adım
-**PART 2 — Living City:** NavMeshSurface bake, Civilian ve Sentinel NPC'leri (öğrencinin yazacağı FSM'ler için mimari, `NPCStateMachine` arayüzü, `NPCPerception` şablon ve debug Gizmo altyapısı), ScriptableObject görev sistemi (`MissionManager`, Görev 1–3), minimap ve tam ekran harita, GPS rota çizgisi, telefon terminali, raycast etkileşimi ve world-space istemler, checkpoint'ler, metro geçişi.
+### Sonraki adım: PART 3 — District Zero
+Yer altı şehri sahnesi, Mender (3. NPC türü, 5 durum), enerji düğümleri ve Dual World etkileri (yüzeyde ışıkların yanması, tramvayın çalışması), hareketli platformlar ve köprüler, fizik bulmacaları, Görev 4–5, Victory finali.
+
+---
+
+## PART 1 — Foundation & Istanbul · ✅ (Unity'de kurulum çalıştı: kullanıcı ekran görüntüleri)
+Mimari, Bootstrap servisleri, input, kamera, oyuncu ve araç (tam kod), menüler, kayıt sistemi, İstanbul greybox, editör otomasyonu, 15 test.

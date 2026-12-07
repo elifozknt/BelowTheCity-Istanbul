@@ -1,39 +1,47 @@
 # TEST_REPORT
 
-## PART 1 — 7 Aralık 2026
+## PART 2 — 7 Aralık 2026
 
-### Gerçekten yapılanlar
+### Gerçekten yapılanlar (Unity dışında)
 | Test | Araç | Sonuç |
 |---|---|---|
-| 52 C# dosyasının sözdizimi ayrıştırması | tree-sitter C# grammar (Unity dışında) | ✅ 0 sözdizimi hatası |
-| `BTC_Controls.inputactions` JSON geçerliliği ve harita/aksiyon adları | Python `json` | ✅ 3 harita, 16 aksiyon, 54 binding |
+| 103 C# dosyasının sözdizimi | tree-sitter C# | ✅ 0 hata |
+| Editör kodunun bağladığı her serialized alan adı bir runtime scriptinde var mı? | Python regex denetimi | ✅ çözülemeyen ad yok (Cinemachine alanları bilerek "isteğe bağlı") |
+| MonoBehaviour / ScriptableObject sınıf adı = dosya adı | Python | ✅ uyumsuzluk yok |
+| Materyal adı referansları | Python | ✅ hepsi tanımlı |
+| `BTC_Controls.inputactions` geçerliliği | Python json | ✅ 3 harita, 20 aksiyon, 59 binding |
+
+### Unity'de gerçekleşen (kullanıcı ekran görüntüleri, PART 1)
+- Proje derlendi ve "Below The City" menüsü göründü.
+- Kurulum iki sahneyi oluşturdu, Play çalıştı.
 
 ### Yapılmayanlar (Unity Editor gerekli)
-| Test | Neden yapılmadı | Nasıl yapılacak |
-|---|---|---|
-| Unity derlemesi (tip/API kontrolü) | Bu ortamda Unity yok | Projeyi aç → Console'da 0 hata |
-| 15 EditMode birim testi | Unity Test Runner gerekli | Window → General → Test Runner → EditMode → Run All |
-| Kurulum menüsünün çalışması | Unity gerekli | SETUP_PART1.md §5 |
-| Play Mode smoke test | Unity gerekli | Aşağıdaki liste |
-| Standalone build | PART 4 | — |
+| Test | Nasıl |
+|---|---|
+| PART 2 derlemesi | Projeyi aç → Console 0 kırmızı |
+| 25 EditMode testi | Test Runner → EditMode → Run All |
+| NavMesh bake | Kurulum logu: `NavMesh baked -> ...` (2 kez) |
+| Oynanış | Aşağıdaki liste |
+| Standalone build + Profiler | PART 4 |
 
-> Sözdizimi kontrolü tip hatalarını, yanlış API adlarını veya Unity paket sürüm farklarını **yakalamaz**. En riskli noktalar `PROGRESS.md` → "Bilinen riskler" bölümünde listelendi.
-
-### Manuel smoke test listesi (Unity'de ilk açılışta doldur)
-| # | Adım | Beklenen | Sonuç |
+### Manuel oynanış testi (PART 2)
+| # | Adım | Beklenen | ☐ |
 |---|---|---|---|
-| 1 | Projeyi aç | Console'da 0 hata (13 TODO kaynaklı "unused field" uyarısı olabilir) | ☐ |
-| 2 | Run Full Setup | İki sahne + prefab'ler oluşur, uyarı satırlarını not et | ☐ |
-| 3 | Test Runner EditMode | 15/15 yeşil | ☐ |
-| 4 | BTC_Istanbul → Play | Garajda doğ, fareyle kamera döner, imleç kilitli | ☐ |
-| 5 | Esc | Pause menüsü, zaman durur, imleç serbest; Devam Et çalışır | ☐ |
-| 6 | Pause → Ayarlar | Kaydırıcılar çalışır, Geri pause'a döner | ☐ |
-| 7 | Kamerayla garaj duvarına yaslan | Kamera duvardan geçmez | ☐ |
-| 8 | Vapur ve tramvay | Rotalarında hareket ederler | ☐ |
-| 9 | F5 → biraz bekle → F9 | Aynı noktaya yüklenir | ☐ |
-| 10 | BTC_MainMenu → Play | Menü, gün batımı arka planı; Yeni Oyun → İstanbul fade ile yüklenir | ☐ |
-| 11 | Ana Menü → Emeği Geçenler | Credits.txt görünür | ☐ |
-| 12 | Gamepad ile menüler | Seçim vurgusu görünür, tüm butonlara ulaşılır | ☐ |
-| 13 | Öğrenci TODO 1–5 sonrası | STUDENT_GUIDE §1 kabul testleri | ☐ |
-| 14 | Öğrenci TODO A–H sonrası | STUDENT_GUIDE §2–3 kabul testleri, HUD hız gösterir | ☐ |
-| 15 | Stats penceresi (Game view) | FPS ve batch sayısını not et (PART 4 karşılaştırması için) | ☐ |
+| 1 | Ana menü → Yeni Oyun | Garaj; mesaj: "Deniz, son paket seninle…"; görev paneli | ☐ |
+| 2 | Kamyonete yürü | "F Sür" istemi kamyonetin üstünde | ☐ |
+| 3 | F | Görev hedefi: iskeleye götür; GPS çizgisi minimapte; altın ışık sütunu | ☐ |
+| 4 | İskeleye sür | Hedef: Kemal Usta; vatandaşlar hızlı araçtan kaçar, H ile korna | ☐ |
+| 5 | Araçtan in, Kemal'e E | Konuşma balonu + mesaj; Görev 2 başlar | ☐ |
+| 6 | Galata'da Q | Mavi halka; sinyal küresi görünür; 3 tarama + çekirdek | ☐ |
+| 7 | Taksim metro girişi | Görev 2'den önce "kapalı" mesajı; sonra BTC_Metro yüklenir | ☐ |
+| 8 | Metro: Sentinel görüş alanına gir | ? → ! ikon, ışık sarı → kırmızı, diğer robotlar gelir | ☐ |
+| 9 | Kolon arkasına saklan | Search → Return | ☐ |
+| 10 | Kutu al (E), fırlat (Sol tık) | Robot sese gider (Investigate) | ☐ |
+| 11 | Yakalan | Game Over → Tekrar dene → peron checkpoint'i | ☐ |
+| 12 | Gizli panel (E), rampa | Görev 3 tamamlanır; sarnıç girişi görünür | ☐ |
+| 13 | M / Tab / F3 | Tam harita / telefon / AI durum etiketleri | ☐ |
+| 14 | Touchpad + ok tuşları + iki parmak | Kamera döner, zoom çalışır | ☐ |
+| 15 | 5 dk bekle (İstanbul) | Hiçbir vatandaş takılı kalmaz | ☐ |
+
+## PART 1
+Bkz. Git geçmişi; 15 test, sözdizimi kontrolü, kurulum Unity'de çalıştı.

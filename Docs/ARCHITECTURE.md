@@ -75,3 +75,34 @@ HUD yalnızca event kanallarını dinler (`EVT_VehicleSpeedKmh` 0.5 km/s eşikle
 - Ayarlanabilir değerler ScriptableObject veya `[SerializeField]` alanlarda durur.
 - Sistemler arası bağlantı event veya interface üzerinden kurulur; UI oyun nesnelerine doğrudan referans tutmaz.
 - Namespace `BelowTheCity.*`. `Debug`, `Input`, `Camera` gibi Unity adlarıyla çakışan namespace kullanılmaz.
+
+## PART 2 — Yapay zekâ
+```
+NPC = NPCMotor (NavMeshAgent, takılma kurtarma, hız→animasyon)
+    + NPCPerception (görüş konisi, LOS raycast, NoiseSystem dinleme)
+    + Brain (CivilianBrain / SentinelBrain) → StateMachine → küçük durum sınıfları
+```
+```mermaid
+stateDiagram-v2
+  [*] --> Patrol
+  Patrol --> Idle: noktaya vardı
+  Idle --> Patrol: bekleme bitti
+  Patrol --> Investigate: ses / kısa görüş / ekip alarmı
+  Investigate --> Return: alan temiz
+  Return --> Patrol
+  Patrol --> Chase: şüphe %100
+  Investigate --> Chase: görüldü (şüphe ≥ %50)
+  Chase --> Capture: menzilde
+  Capture --> Chase: kaçtı
+  Chase --> Search: görüş kayboldu (2 sn)
+  Search --> Return: süre doldu
+  Search --> Chase: görüldü
+```
+Civilian: `Idle ⇄ Wander → Return`, `Observe` (oyuncuyu izler), `React` (korna, fırlatılan kutu, hızlı araç → kaçar), `Interact` (E ile konuşma / görev).
+
+## PART 2 — Görevler
+`MissionDatabase` (SO) → `MissionDefinition` (SO) → `ObjectiveDefinition` (ReachLocation, Interact, EnterVehicle, Scan, EnterScene).
+Oyun nesneleri yalnızca `MissionEvents.Report(tip, id)` çağırır; `MissionManager` (Bootstrap üzerinde, sahneler arası) eşleştirir, ilerlemeyi `WorldStateData`'ya yazar (kayıtla birlikte saklanır). `MissionTarget` adlı konumlar GPS, işaretçi ve ışık sütunu için kullanılır.
+
+## PART 2 — HUD ve harita
+Minimap: ortografik kamera → `RT_Minimap` → yuvarlak minimap + tam ekran harita (M). Simgeler ve GPS çizgisi `MinimapIcon` katmanındadır; ana kamera bunları görmez. Tavanlar `MapHidden` katmanındadır; minimap onların altını görür. GPS: `NavMesh.CalculatePath`, saniyede 2 kez.

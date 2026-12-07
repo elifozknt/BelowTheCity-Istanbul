@@ -6,33 +6,35 @@ CSE 4213 Game Programming final projesi. Track: **3D**, Unity **6.3 LTS**, URP, 
 İstanbul'da teslimat yapan bir kurye, gizemli bir sinyalin peşinden haritalarda olmayan bir metro istasyonuna ve şehrin altındaki teknolojik şehre, District Zero'ya iner. Yer altında onarılan enerji hatları yüzeydeki İstanbul'u değiştirir (Dual World Energy System).
 
 ## Durum
-**PART 1 — Foundation & Istanbul** (prototip, placeholder grafikler). Ayrıntılar için `PROGRESS.md`'ye bak.
+**PART 2 — Living City** (oynanabilir prototip: 3 görev, NPC yapay zekâsı, minimap/GPS, metro). Grafikler placeholder. Ayrıntılar için `PROGRESS.md`'ye bak.
 > Proje Unity'de henüz derlenmedi ve çalıştırılmadı. Kurulum: `Docs/SETUP_PART1.md`.
 
 ## Hızlı kurulum
 1. Unity 6.3 LTS ile **Universal 3D** şablonundan proje oluştur, bu klasörün içeriğini köke kopyala.
 2. Paketler: Cinemachine 3.x, Input System, AI Navigation, ProBuilder.
 3. Window → TextMeshPro → Import TMP Essential Resources.
-4. **Below The City → Part 1 → Run Full Setup**.
+4. **Below The City → Run Full Setup (Part 1 + 2)**.
 5. `BTC_MainMenu` veya `BTC_Istanbul` → Play.
 
 ## Kontroller
 | Eylem | Klavye/Fare | Gamepad |
 |---|---|---|
-| Hareket / kamera | WASD / fare | Sol / sağ çubuk |
+| Hareket / kamera | WASD / fare, touchpad veya ok tuşları | Sol / sağ çubuk |
+| Kamera yakınlaştır | Tekerlek / iki parmak kaydırma | — |
 | Koş / zıpla | Shift / Space | Sol çubuk bas / A |
 | Araca bin–in | F | Y |
 | Gaz / fren–geri / direksiyon | W / S / A–D | RT / LT / sol çubuk |
 | El freni / korna | Space / H | B / sol çubuk bas |
-| Etkileşim · tarayıcı · telefon · harita (PART 2+) | E · Q · Tab · M | X · RB · D-pad ↑ · Select |
+| Etkileşim / al-bırak · fırlat | E · Sol tık | X · RT |
+| Tarayıcı · telefon · harita | Q · Tab · M | RB · D-pad ↑ · Select |
 | Duraklat | Esc / P | Start |
-| Geliştirici: hızlı kayıt / yükle | F5 / F9 | — |
+| Geliştirici: hızlı kayıt / yükle / AI etiketleri | F5 / F9 / F3 | — |
 
 ## Rubrik eşlemesi
 Tam tablo: `Docs/RUBRIC_CHECKLIST.md`.
 | Kriter | Puan | Ana sistemler |
 |---|---|---|
-| NPC & AI | 25 | Civilian, Sentinel, Mender FSM + algılama (PART 2–3, öğrenci kodu) |
+| NPC & AI | 25 | Civilian (6 durum), Sentinel (7 durum), görüş konisi + LOS + duyma + alarm, NavMesh · Mender PART 3 |
 | Player & camera | 15 | `PlayerController` (CharacterController), `PlayerInputReader`, Cinemachine ThirdPersonFollow + Deoccluder |
 | Core loop | 10 | `GameManager` + `GameStateMachine`, menüler, pause, game over/victory, restart |
 | Level design | 10 | Karaköy, Galata (rampa/merdiven), Taksim, garaj, metro · District Zero |
@@ -44,7 +46,7 @@ Tam tablo: `Docs/RUBRIC_CHECKLIST.md`.
 | Build | 5 | PART 4 |
 
 ## Belgeler
-`Docs/SETUP_PART1.md` · `Docs/STUDENT_GUIDE_PART1.md` · `Docs/RUBRIC_CHECKLIST.md` · `Docs/ARCHITECTURE.md` · `Docs/GDD.md` · `Docs/ASSET_CREDITS.md` · `Docs/TEST_REPORT.md` · `PROGRESS.md`
+`Docs/SETUP_PART1.md` · `Docs/SETUP_PART2.md` · `Docs/STUDENT_GUIDE_PART1.md` · `Docs/RUBRIC_CHECKLIST.md` · `Docs/ARCHITECTURE.md` · `Docs/GDD.md` · `Docs/ASSET_CREDITS.md` · `Docs/TEST_REPORT.md` · `PROGRESS.md`
 
 ## Krediler
 Üçüncü taraf assetler `Docs/ASSET_CREDITS.md`'de listelenir. PART 1'de üçüncü taraf asset yoktur.
