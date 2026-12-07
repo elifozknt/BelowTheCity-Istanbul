@@ -5,7 +5,7 @@
 ### Gerçekten yapılanlar (Unity dışında)
 | Test | Araç | Sonuç |
 |---|---|---|
-| 103 C# dosyasının sözdizimi | tree-sitter C# | ✅ 0 hata |
+| 104 C# dosyasının sözdizimi | tree-sitter C# | ✅ 0 hata |
 | Editör kodunun bağladığı her serialized alan adı bir runtime scriptinde var mı? | Python regex denetimi | ✅ çözülemeyen ad yok (Cinemachine alanları bilerek "isteğe bağlı") |
 | MonoBehaviour / ScriptableObject sınıf adı = dosya adı | Python | ✅ uyumsuzluk yok |
 | Materyal adı referansları | Python | ✅ hepsi tanımlı |
