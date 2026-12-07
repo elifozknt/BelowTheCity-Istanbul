@@ -15,11 +15,11 @@ namespace BelowTheCity.EditorTools
     {
         private const string Menu = "Below The City/";
 
-        [MenuItem(Menu + "Run Full Setup (Part 1 + 2)", priority = 0)]
+        [MenuItem(Menu + "Run Full Setup (Part 1 + 2 + 3)", priority = 0)]
         private static void RunAll()
         {
-            if (!EditorUtility.DisplayDialog("Below The City - Part 1",
-                    "Creates/refreshes folders, layers, materials, ScriptableObjects, missions, prefabs, bakes NavMeshes and rebuilds BTC_MainMenu, BTC_Istanbul and BTC_Metro.\n\nScenes are overwritten.",
+            if (!EditorUtility.DisplayDialog("Below The City - Full Setup",
+                    "Creates/refreshes folders, layers, materials, ScriptableObjects, missions, prefabs, bakes NavMeshes and rebuilds BTC_MainMenu, BTC_Istanbul, BTC_Metro and BTC_DistrictZero.\n\nScenes are overwritten.",
                     "Build", "Cancel")) return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo() || !UIFactory.TmpReady()) return;
 
@@ -31,8 +31,10 @@ namespace BelowTheCity.EditorTools
                 MainMenuSceneBuilder.Build(assets);
                 EditorUtility.DisplayProgressBar("Below The City", "Istanbul scene...", 0.6f);
                 IstanbulSceneBuilder.Build(assets);
-                EditorUtility.DisplayProgressBar("Below The City", "Metro scene...", 0.85f);
+                EditorUtility.DisplayProgressBar("Below The City", "Metro scene...", 0.75f);
                 MetroSceneBuilder.Build(assets);
+                EditorUtility.DisplayProgressBar("Below The City", "District Zero scene...", 0.88f);
+                DistrictZeroSceneBuilder.Build(assets);
                 EditorUtility.DisplayProgressBar("Below The City", "Build settings...", 0.95f);
                 ConfigureBuildSettings();
             }
@@ -41,7 +43,7 @@ namespace BelowTheCity.EditorTools
                 EditorUtility.ClearProgressBar();
             }
             EditorSceneManager.OpenScene(BTCPaths.IstanbulScene);
-            Debug.Log("[BTC Setup] PART 1 + 2 setup complete. Press Play in BTC_Istanbul, or open BTC_MainMenu.");
+            Debug.Log("[BTC Setup] PART 1 + 2 + 3 setup complete. Press Play in BTC_Istanbul, or open BTC_MainMenu.");
         }
 
         [MenuItem(Menu + "Part 1/1 - Assets & Prefabs Only", priority = 20)]
@@ -72,6 +74,13 @@ namespace BelowTheCity.EditorTools
             MetroSceneBuilder.Build(BTCAssetFactory.CreateAll());
         }
 
+        [MenuItem(Menu + "Part 3/Rebuild District Zero Scene", priority = 31)]
+        private static void DistrictOnly()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo() || !UIFactory.TmpReady()) return;
+            DistrictZeroSceneBuilder.Build(BTCAssetFactory.CreateAll());
+        }
+
         [MenuItem(Menu + "Part 1/4 - Configure Build Settings", priority = 23)]
         private static void ConfigureBuildSettings()
         {
@@ -79,7 +88,8 @@ namespace BelowTheCity.EditorTools
             {
                 new EditorBuildSettingsScene(BTCPaths.MainMenuScene, true),
                 new EditorBuildSettingsScene(BTCPaths.IstanbulScene, true),
-                new EditorBuildSettingsScene(BTCPaths.MetroScene, true)
+                new EditorBuildSettingsScene(BTCPaths.MetroScene, true),
+                new EditorBuildSettingsScene(BTCPaths.DistrictZeroScene, true)
             };
             PlayerSettings.productName = "Below The City: Istanbul";
             PlayerSettings.companyName = "BelowTheCity Team";

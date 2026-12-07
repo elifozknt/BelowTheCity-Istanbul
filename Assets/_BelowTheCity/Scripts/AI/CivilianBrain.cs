@@ -145,8 +145,20 @@ namespace BelowTheCity.AI
 
         internal string RandomLine(bool panic)
         {
-            var pool = panic ? profile.panicLines : (customLines != null && customLines.Length > 0 ? customLines : profile.lines);
+            var pool = panic ? profile.panicLines : (customLines != null && customLines.Length > 0 ? customLines : MoodLines());
             return pool != null && pool.Length > 0 ? pool[UnityEngine.Random.Range(0, pool.Length)] : "...";
+        }
+
+        /// <summary>Dual World: what people talk about depends on the city's state.</summary>
+        private string[] MoodLines()
+        {
+            var w = WorldStateManager.Instance;
+            if (w != null)
+            {
+                if (w.HasFlag(WorldFlags.CoreActivated) && profile.restoredLines.Length > 0) return profile.restoredLines;
+                if (WorldCondition.Blackout.Evaluate(w.Data) && profile.blackoutLines.Length > 0) return profile.blackoutLines;
+            }
+            return profile.lines;
         }
 
         private void OnDrawGizmosSelected()

@@ -6,7 +6,7 @@ using UnityEngine;
 namespace BelowTheCity.AI
 {
     /// <summary>
-    /// SENTINEL — security robot. 7-state FSM:
+    /// SENTINEL — security robot. 7-state FSM (+ Offline when its power is cut):
     ///
     ///   Idle ⇄ Patrol ──(noise / suspicion / team alert)──▶ Investigate ──▶ Return ──▶ Patrol
     ///     │                                                    │
@@ -25,6 +25,8 @@ namespace BelowTheCity.AI
 
         [SerializeField] private SentinelProfile profile;
         [SerializeField] private Transform[] patrolPoints = Array.Empty<Transform>();
+        [Tooltip("Unpowered sentinels stay Offline until SetPowered(true) (see SentinelPowerLink).")]
+        [SerializeField] private bool startPowered = true;
 
         [Header("Feedback")]
         [Tooltip("Spot light that visualises the vision cone; colour follows the state.")]
@@ -44,6 +46,7 @@ namespace BelowTheCity.AI
         internal SentinelCaptureState Capture;
         internal SentinelSearchState Search;
         internal SentinelReturnState Return;
+        internal SentinelOfflineState Offline;
 
         internal NPCMotor Motor { get; private set; }
         internal NPCPerception Perception { get; private set; }
@@ -59,6 +62,7 @@ namespace BelowTheCity.AI
         public float SuspicionLevel => Suspicion;
         public bool IsHostile => fsm.IsIn(Chase) || fsm.IsIn(Capture);
         public bool IsAlert => fsm.IsIn(Investigate) || fsm.IsIn(Search);
+        public bool IsPowered { get; private set; } = true;
 
         /// <summary>State name changes (alert icon, audio).</summary>
         public event Action<string> StateChanged;
@@ -77,6 +81,8 @@ namespace BelowTheCity.AI
             Capture = new SentinelCaptureState(this);
             Search = new SentinelSearchState(this);
             Return = new SentinelReturnState(this);
+            Offline = new SentinelOfflineState(this);
+            IsPowered = startPowered;
 
             if (profile != null) Perception.Configure(profile.viewDistance, profile.viewAngle, profile.hearingMultiplier);
             if (visionLight != null && profile != null)
@@ -102,13 +108,24 @@ namespace BelowTheCity.AI
         private void Start()
         {
             if (profile == null) { Debug.LogError("[BTC] SentinelBrain needs a SentinelProfile.", this); enabled = false; return; }
+            if (!IsPowered) { ChangeState(Offline); return; }
             ChangeState(patrolPoints.Length > 0 ? (IState)Patrol : Idle);
+        }
+
+        /// <summary>Energy system hook: "when power is cut, the robot goes passive".</summary>
+        public void SetPowered(bool powered)
+        {
+            if (powered == IsPowered && fsm.Current != null) return;
+            IsPowered = powered;
+            Suspicion = 0f;
+            if (!powered) ChangeState(Offline);
+            else if (fsm.IsIn(Offline) || fsm.Current == null) ChangeState(Return);
         }
 
         private void Update()
         {
             float dt = Time.deltaTime;
-            UpdateSuspicion(dt);
+            if (IsPowered) UpdateSuspicion(dt);
             fsm.Tick(dt);
         }
 
@@ -147,7 +164,7 @@ namespace BelowTheCity.AI
 
         private void OnNoiseHeard(NoiseEvent noise)
         {
-            if (IsHostile) return;
+            if (IsHostile || !IsPowered) return;
             // Louder noises make the robot more suspicious immediately.
             Suspicion = Mathf.Max(Suspicion, noise.Type == NoiseType.Footstep ? 0.2f : 0.35f);
             InvestigateAt(noise.Position);
@@ -155,7 +172,7 @@ namespace BelowTheCity.AI
 
         private void OnTeamAlert(Vector3 position, float radius, GameObject source)
         {
-            if (source == gameObject || IsHostile) return;
+            if (source == gameObject || IsHostile || !IsPowered) return;
             if ((position - transform.position).sqrMagnitude > radius * radius) return;
             Suspicion = Mathf.Max(Suspicion, 0.45f);
             InvestigateAt(position);
@@ -194,8 +211,12 @@ namespace BelowTheCity.AI
 
         private void OnStateChanged(IState from, IState to)
         {
-            Color c = IsHostile ? hostileColor : IsAlert ? suspiciousColor : calmColor;
-            if (visionLight != null) visionLight.color = c;
+            Color c = !IsPowered ? Color.black : IsHostile ? hostileColor : IsAlert ? suspiciousColor : calmColor;
+            if (visionLight != null)
+            {
+                visionLight.color = c;
+                visionLight.enabled = IsPowered;
+            }
             if (eyeRenderer != null)
             {
                 eyeRenderer.GetPropertyBlock(block);

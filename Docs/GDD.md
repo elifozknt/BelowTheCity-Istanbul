@@ -1,4 +1,4 @@
-# GDD — Below The City: İstanbul (taslak v0.1, PART 1)
+# GDD — Below The City: İstanbul (taslak v0.3, PART 3)
 
 **Slogan:** Every city has another city beneath it.
 **Tür:** Third-person açık bölge keşif, araç sürüşü, gizlilik ve bulmaca macerası · tek oyunculu · 5–10 dk (ders teslimi)
@@ -8,7 +8,7 @@
 Kurye Deniz, mesainin son teslimatında üzerinde adres olmayan bir paket alır. Paket bilinmeyen bir telefon sinyaliyle titreşir. Sinyal Galata'dan Taksim'e uzanır ve hiçbir haritada olmayan bir metro istasyonuna, Station Zero'ya çıkar. Tarihi sarnıçların altında, şehrin enerjisini yüzyıllardır taşıyan unutulmuş bir şehir uyumaktadır: District Zero.
 
 ## Dünyalar
-| Yer üstü — Cinematic Istanbul | Yer altı — District Zero (PART 3) |
+| Yer üstü — Cinematic Istanbul | Yer altı — District Zero |
 |---|---|
 | ~210×150 m oynanabilir alan: Karaköy sahili ve iskele, Galata tepesi (rampa ve merdiven), Taksim Meydanı ve metro, garaj | Terk edilmiş metro → sarnıç → endüstriyel tesis → gizli şehir → enerji çekirdeği |
 | Pembe/mor/turuncu gün batımı, neon Türkçe tabelalar, ıslak asfalt, vapur, tramvay | Turkuaz/altın/elektrik mavisi, hareketli platformlar, köprüler, robotlar |
@@ -28,10 +28,14 @@ Yer altında onarılan her enerji hattı yüzeyi değiştirir: sokak ışıklar�
 **Kaybetme:** Sentinel yakalarsa veya sağlık biterse Game Over olur ve oyun son kontrol noktasından devam eder.
 **Kazanma:** Çekirdek etkinleşir ve İstanbul yeniden aydınlanır.
 
-## NPC türleri (PART 2–3, öğrenci kodu)
+## NPC türleri
 - **Civilian:** Idle, Wander, Observe, React, Return, Interact. Tehlikeye tepki verir ve kaçar.
 - **Sentinel:** Idle, Patrol, Investigate, Chase, Capture, Search, Return. Görüş konisi, LOS ve duyma kullanır, diğer Sentinel'leri alarma geçirir.
-- **Mender:** Idle, NavigateToFault, Repair, Follow, Recharge. Müttefiktir.
+- **Mender:** Idle, Follow, NavigateToFault, Repair, Recharge. Müttefiktir, pil ile çalışır.
+- **Sentinel (District Zero):** çekirdek muhafızları Offline başlar; 2 hat onarılınca güvenlik açılır.
+
+## District Zero akışı (Görev 4–5)
+Varış → Mender'i uyandır → 3 hat (sırası serbest): batı (hücre + köprü kolu), doğu (Mender onarır, Sentinel'lerden kaçın), kuzey (asansör + konsol) → bariyer kalkar → çekirdek → ışık dalgası → yüzey asansörü → İstanbul'da havai fişek → Victory.
 
 ## Kontroller
 Klavye: WASD hareket, fare kamera, Shift koşma, Space zıplama, F araca binme/inme, E etkileşim, Q tarayıcı, Tab telefon, M harita, Esc duraklatma.

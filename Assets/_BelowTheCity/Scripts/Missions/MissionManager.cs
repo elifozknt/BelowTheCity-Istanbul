@@ -90,7 +90,7 @@ namespace BelowTheCity.Missions
             GameNotifications.Message(mission.giverName, mission.startMessage);
             GameNotifications.Toast($"YENİ GÖREV: {mission.title}");
             MissionStarted?.Invoke(mission);
-            Broadcast();
+            AdvanceAndSkipSatisfied();
         }
 
         private void OnReported(ObjectiveType type, string targetId, bool inVehicle)
@@ -104,7 +104,20 @@ namespace BelowTheCity.Missions
             ObjectiveIndex++;
             World.SetMissionProgress(ActiveMission.missionId, ObjectiveIndex);
 
-            if (ObjectiveIndex >= ActiveMission.objectives.Count) CompleteMission();
+            AdvanceAndSkipSatisfied();
+        }
+
+        /// <summary>Moves past objectives already done out of order (energy nodes), then completes or broadcasts.</summary>
+        private void AdvanceAndSkipSatisfied()
+        {
+            while (ActiveMission != null && ObjectiveIndex < ActiveMission.objectives.Count &&
+                   MissionLogic.IsAlreadySatisfied(CurrentObjective, World.Data))
+            {
+                ObjectiveIndex++;
+                World.SetMissionProgress(ActiveMission.missionId, ObjectiveIndex);
+            }
+
+            if (ActiveMission != null && ObjectiveIndex >= ActiveMission.objectives.Count) CompleteMission();
             else Broadcast();
         }
 

@@ -48,6 +48,9 @@ namespace BelowTheCity.Core
         public const string SignalTraced     = "mission.signal.done";
         public const string StationZeroFound = "mission.station.found";
         public const string CoreActivated    = "mission.core.active";
+        public const string MachinesDone     = "mission.machines.done";
+        public const string MenderAwake      = "dz.mender.awake";
+        public const string BridgeExtended   = "dz.bridge.extended";
     }
 
     /// <summary>
@@ -71,6 +74,7 @@ namespace BelowTheCity.Core
         public event Action Restored;
 
         public bool HasFlag(string id) => Data.HasFlag(id);
+        public bool IsNodeRepaired(string nodeId) => Data.repairedEnergyNodes.Contains(nodeId);
 
         public void SetFlag(string id, bool value = true)
         {

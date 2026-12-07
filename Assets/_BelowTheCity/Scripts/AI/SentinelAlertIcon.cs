@@ -21,7 +21,7 @@ namespace BelowTheCity.AI
             if (brain == null || icon == null) return;
 
             bool hostile = brain.IsHostile;
-            bool show = hostile || brain.IsAlert || brain.SuspicionLevel > 0.05f;
+            bool show = brain.IsPowered && (hostile || brain.IsAlert || brain.SuspicionLevel > 0.05f);
             if (icon.enabled != show) icon.enabled = show;
             if (!show) return;
 

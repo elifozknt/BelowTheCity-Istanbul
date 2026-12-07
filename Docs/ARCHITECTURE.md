@@ -106,3 +106,32 @@ Oyun nesneleri yalnızca `MissionEvents.Report(tip, id)` çağırır; `MissionMa
 
 ## PART 2 — HUD ve harita
 Minimap: ortografik kamera → `RT_Minimap` → yuvarlak minimap + tam ekran harita (M). Simgeler ve GPS çizgisi `MinimapIcon` katmanındadır; ana kamera bunları görmez. Tavanlar `MapHidden` katmanındadır; minimap onların altını görür. GPS: `NavMesh.CalculatePath`, saniyede 2 kez.
+
+## PART 3 — Dual World Energy System
+```
+EnergyNode (node_A/B/C) --Repair()--> WorldStateManager.RepairEnergyNode --> EnergyChanged / SurfacePowerChanged
+        \--> MissionEvents.Report(PowerNode, id)                              |
+EnergySocket (fizik)   MenderBrain (AI)   Console (E)                          v
+                                                      WorldConditionActivator (yüzey: lamba, neon, tramvay, havai fişek)
+                                                      SentinelPowerLink (çekirdek muhafızları)  EnergyCore (bariyer)
+```
+- `WorldCondition` saf veri + mantıktır (bayrak, yasak bayrak, yüzey gücü, düğüm sayısı) ve birim testlidir. Sahne nesneleri yalnızca olay dinler; her karede sorgu yapmaz.
+- Durum `WorldStateData` içinde kayıtla saklanır. Bu yüzden İstanbul'a dönüldüğünde de geçerlidir.
+- `MissionManager.AdvanceAndSkipSatisfied`: sırasız onarılan düğümler, sıra kendilerine gelince otomatik geçilir.
+
+## PART 3 — Mender
+```mermaid
+stateDiagram-v2
+  [*] --> Idle: uyuyor
+  Idle --> Follow: E ile uyandır
+  Follow --> NavigateToFault: yakında arızalı düğüm (Mender modu)
+  NavigateToFault --> Repair: onarım noktasına vardı
+  Repair --> Follow: düğüm onarıldı
+  Follow --> Recharge: pil < %15
+  Recharge --> Follow: pil dolu
+  Follow --> Idle: E ile "bekle"
+```
+Sentinel'e `Offline` durumu eklendi: güç yokken görüş/duyma/alarm kapalı, görüş ışığı söner.
+
+## PART 3 — Final
+`EnergyCore` → `CoreActivated` bayrağı → halka hızlanması + patlama → `CityLightWave` (uzaklığa göre gecikmeli). Görev 5'in son hedefi `EnterScene Istanbul` → `MissionManager.AllMissionsCompleted` → `CampaignEnding` (6 sn mesaj) → victory kanalı → `GameManager` → Victory ekranı.

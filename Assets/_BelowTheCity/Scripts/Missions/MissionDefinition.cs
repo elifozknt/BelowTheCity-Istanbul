@@ -10,7 +10,8 @@ namespace BelowTheCity.Missions
         Interact,        // talk / use (CivilianBrain, SlidingDoor...)
         EnterVehicle,    // VehicleEnterExit
         Scan,            // SignalScanner + ScanTarget
-        EnterScene       // MissionManager on scene load
+        EnterScene,      // MissionManager on scene load
+        PowerNode        // EnergyNode repaired (District Zero)
     }
 
     [Serializable]
@@ -38,6 +39,14 @@ namespace BelowTheCity.Missions
             objective.type == type &&
             string.Equals(objective.targetId, targetId, StringComparison.Ordinal) &&
             (!objective.requireVehicle || inVehicle);
+
+        /// <summary>
+        /// Objectives that can be completed before they become current (e.g. repairing energy nodes out of order).
+        /// </summary>
+        public static bool IsAlreadySatisfied(ObjectiveDefinition objective, BelowTheCity.Core.WorldStateData world) =>
+            objective != null && world != null &&
+            objective.type == ObjectiveType.PowerNode &&
+            world.repairedEnergyNodes.Contains(objective.targetId);
     }
 
     /// <summary>One mission = ordered objectives + messages. Data only (rubric: ScriptableObjects).</summary>

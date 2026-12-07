@@ -49,6 +49,7 @@ namespace BelowTheCity.EditorTools
 
             Sentinels(a, gameplay);
             Gameplay(a, gameplay);
+            DistrictGate(a, gameplay);
 
             // ---- Player
             var spawn = EditorUtil.Empty("Spawn_FromTaksim", gameplay, new Vector3(0f, 0.1f, 3f));
@@ -263,6 +264,29 @@ namespace BelowTheCity.EditorTools
                 l.intensity = 5f;
                 l.lightmapBakeType = LightmapBakeType.Mixed;
             }
+        }
+
+        // PART 3: the sealed gate at the end of the cistern leads down to District Zero.
+        private static void DistrictGate(BTCAssets a, Transform gameplay)
+        {
+            var root = EditorUtil.Empty("DistrictZero_Gate", gameplay).transform;
+            EditorUtil.Box("GateFrame_L", root, new Vector3(2.6f, -1.5f, 181.4f), new Vector3(0.4f, 5f, 0.6f), a.M("Cistern_Gold"));
+            EditorUtil.Box("GateFrame_R", root, new Vector3(6.4f, -1.5f, 181.4f), new Vector3(0.4f, 5f, 0.6f), a.M("Cistern_Gold"));
+            EditorUtil.Box("GateGlow", root, new Vector3(4.5f, -1.8f, 181.6f), new Vector3(3.4f, 4.2f, 0.05f), a.M("Barrier"), false);
+            SceneCommon.NeonSign(a, root, new Vector3(4.5f, 1.4f, 181.4f), Vector3.back, "DISTRICT ZERO", 1, 4.2f, 0.7f);
+
+            var trigger = EditorUtil.Invisible("Enter_DistrictZero", root, new Vector3(4.5f, -2.5f, 180.4f), new Vector3(3f, 3f, 1.2f));
+            trigger.GetComponent<BoxCollider>().isTrigger = true;
+            var t = trigger.AddComponent<SceneTransitionTrigger>();
+            EditorUtil.SetString(t, "targetScene", SceneIds.DistrictZero);
+            EditorUtil.SetString(t, "targetSpawnId", "dz_arrival");
+            EditorUtil.SetString(t, "requiredFlag", WorldFlags.StationZeroFound);
+            EditorUtil.SetString(t, "lockedMessage", "Kapı mühürlü. Önce Station Zero'yu bul.");
+            IstanbulPopulator.Target(trigger, "district_entrance", new Vector3(0f, 1.5f, 0f));
+
+            var back = EditorUtil.Empty("Spawn_FromDistrict", gameplay, new Vector3(4.5f, -3.75f, 176f));
+            back.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            EditorUtil.SetString(back.AddComponent<SpawnPoint>(), "spawnId", "metro_from_dz");
         }
 
         private static void Lamps(BTCAssets a, Transform env)

@@ -1,5 +1,35 @@
 # TEST_REPORT
 
+## PART 3 — 7 Aralık 2026
+
+### Gerçekten yapılanlar (Unity dışında)
+| Test | Araç | Sonuç |
+|---|---|---|
+| 124 C# dosyasının sözdizimi | tree-sitter C# | ✅ 0 hata |
+| MonoBehaviour / SO sınıf adı = dosya adı | Python | ✅ |
+| Editörün bağladığı 170 serialized alan adı runtime'da var mı | Python regex | ✅ (yalnızca Cinemachine/TagManager alanları dışarıda, beklenen) |
+| PART 3 saf mantığı (`WorldCondition`, `MissionLogic`) gerçek derleme + çalıştırma | Mono `mcs` + küçük NUnit taklidi, Unity'siz | ✅ 9/10. 10. test (`Clone`) Unity'nin `JsonUtility`'sine ihtiyaç duyduğu için orada çalışmadı; Unity Test Runner'da çalıştırılmalı |
+
+### Yapılmayanlar (Unity Editor gerekli)
+Derleme, 35 EditMode testi, NavMesh bake (3 sahne), oynanış, build.
+
+### Manuel oynanış testi (PART 3)
+| # | Adım | Beklenen | ☐ |
+|---|---|---|---|
+| 1 | Görev 1'i bitir, Galata'ya bak | Lambalar ve neonlar sönük, tramvay durmuş, vatandaşlar kesintiden bahsediyor | ☐ |
+| 2 | Metro sarnıcının sonundaki kapı | Görev 3 öncesi "mühürlü", sonra District Zero yüklenir | ☐ |
+| 3 | Mender'e E | Uyanır, takip eder; tekrar E → bekler | ☐ |
+| 4 | Hücreyi al, kolu çek, köprüden geç, yuvaya koy | node_A onarılır; güç hattı yanar; görev hedefi ilerler | ☐ |
+| 5 | Doğu adasına Mender ile git | Mender arızaya gider, onarım kıvılcımı, node_B onarılır | ☐ |
+| 6 | 2 hat onarılınca | "Güvenlik sistemi yeniden başlatıldı"; çekirdek muhafızları devriyeye başlar | ☐ |
+| 7 | Asansör → üst kat konsolu | node_C; bariyer kalkar | ☐ |
+| 8 | Hücreyi sıra gelmeden fırlatarak onar | Görev hedefi sırası gelince otomatik geçilir | ☐ |
+| 9 | Çekirdek konsolu | Halkalar hızlanır, patlama, şehir ışıkları dalga hâlinde yanar | ☐ |
+| 10 | Yüzey asansörü | Galata'da doğ; havai fişekler; ~6 sn sonra Victory | ☐ |
+| 11 | Uçuruma düş | Game Over → son DZ kontrol noktası | ☐ |
+| 12 | Kaydet (F5), ana menü, Devam | Onarılan düğümler, köprü ve çekirdek durumu korunur | ☐ |
+
+
 ## PART 2 — 7 Aralık 2026
 
 ### Gerçekten yapılanlar (Unity dışında)

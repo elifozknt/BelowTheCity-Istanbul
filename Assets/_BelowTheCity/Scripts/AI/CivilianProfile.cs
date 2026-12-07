@@ -45,5 +45,17 @@ namespace BelowTheCity.AI
             "Yine elektrikler gidip geldi, fark ettin mi?"
         };
         [TextArea] public string[] panicLines = { "Dikkat et!", "Ne yapıyorsun?!", "Aman!" };
+        [Tooltip("Said during the blackout (package delivered, power not restored).")]
+        [TextArea] public string[] blackoutLines =
+        {
+            "Bütün Karaköy karanlıkta kaldı!", "Telefonum da çekmiyor, ne oluyor?",
+            "Metro tarafından bir uğultu geliyor…", "Elektrikler yer altından mı gidiyor?"
+        };
+        [Tooltip("Said after the energy core woke up.")]
+        [TextArea] public string[] restoredLines =
+        {
+            "Işıklar geri geldi! Hem de hiç olmadığı kadar parlak!", "Boğaz'a bak, havai fişek mi o?",
+            "Şehrin altından bir ses geldi, sanki biri uyandı.", "Ne güzel bir gece!"
+        };
     }
 }

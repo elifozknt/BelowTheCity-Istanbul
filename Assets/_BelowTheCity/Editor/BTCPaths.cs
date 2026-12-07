@@ -20,6 +20,7 @@ namespace BelowTheCity.EditorTools
         public const string MainMenuScene = Scenes + "/BTC_MainMenu.unity";
         public const string IstanbulScene = Scenes + "/BTC_Istanbul.unity";
         public const string MetroScene = Scenes + "/BTC_Metro.unity";
+        public const string DistrictZeroScene = Scenes + "/BTC_DistrictZero.unity";
 
         public static readonly string[] AllFolders =
         {

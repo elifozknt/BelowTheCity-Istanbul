@@ -104,8 +104,21 @@ namespace BelowTheCity.Interaction
 
         private void OnInteract()
         {
-            if (Held != null) { Drop(); return; }
-            if (focused != null && (focused as Component) != null) focused.Interact(gameObject);
+            // Something usable in focus wins (e.g. an energy socket while holding a cell); otherwise E drops.
+            if (focused != null && (focused as Component) != null && focused.CanInteract(gameObject))
+            {
+                focused.Interact(gameObject);
+                return;
+            }
+            if (Held != null) Drop();
+        }
+
+        /// <summary>Hands the held item over to someone else (socket) without dropping it.</summary>
+        public Throwable ReleaseHeld()
+        {
+            var t = Held;
+            Held = null;
+            return t;
         }
 
         private void OnThrow()

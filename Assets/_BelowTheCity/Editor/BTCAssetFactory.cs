@@ -42,6 +42,11 @@ namespace BelowTheCity.EditorTools
         public Mesh Arrow;
         public VolumeProfile MetroVolume;
         public GameObject Civilian, Sentinel, ThrowableCan;
+
+        // PART 3
+        public BelowTheCity.AI.MenderProfile MenderProfile;
+        public VolumeProfile DistrictVolume;
+        public GameObject Mender, EnergyCellPrefab;
         public readonly Dictionary<string, Material> Mat = new Dictionary<string, Material>();
 
         public Material M(string name) => Mat.TryGetValue(name, out var m) ? m : null;
@@ -70,12 +75,14 @@ namespace BelowTheCity.EditorTools
             a.PlayerAnimator = CreatePlayerAnimator();
             CreateLightingSettings();
             CreatePart2Data(a);      // profiles, missions, icons, minimap texture (BTCAssetFactory.Part2.cs)
+            CreatePart3Data(a);      // Mender, District Zero materials, missions 4-5 (BTCAssetFactory.Part3.cs)
 
             a.Bootstrap = CreateBootstrapPrefab(a);
             a.Player = CreatePlayerPrefab(a);
             a.Van = CreateCarPrefab(a, "Vehicle_DeliveryVan", a.VanSettings, a.M("Vehicle_White"), a.M("Vehicle_Orange"), true, "delivery_van");
             a.Taxi = CreateCarPrefab(a, "Vehicle_Taxi", a.TaxiSettings, a.M("Vehicle_Taxi"), a.M("Metal_Dark"), false, "taxi");
             CreatePart2Prefabs(a);
+            CreatePart3Prefabs(a);
 
             AssetDatabase.SaveAssets();
             return a;
@@ -375,6 +382,8 @@ namespace BelowTheCity.EditorTools
             var audio = root.AddComponent<AudioManager>();
             var missions = root.AddComponent<BelowTheCity.Missions.MissionManager>();
             EditorUtil.SetRef(missions, "database", a.Missions);
+            var ending = root.AddComponent<CampaignEnding>();
+            EditorUtil.SetRef(ending, "victoryChannel", a.VictoryChannel);
 
             EditorUtil.SetRef(gm, "inputActions", a.Input);
             EditorUtil.SetRef(gm, "playerDiedChannel", a.PlayerDiedChannel);

@@ -3,6 +3,7 @@ using BelowTheCity.AI;
 using BelowTheCity.Core;
 using BelowTheCity.Interaction;
 using BelowTheCity.Missions;
+using BelowTheCity.World;
 using UnityEditor;
 using UnityEngine;
 
@@ -24,6 +25,65 @@ namespace BelowTheCity.EditorTools
             MissionContent(a, env, gameplay, van);
             Checkpoints(gameplay);
             Throwables(a, gameplay);
+            DualWorld(a, env, gameplay);
+        }
+
+        // ================================================================ PART 3: Dual World reactions on the surface
+
+        /// <summary>
+        /// Blackout after the delivery (lamps + neon + tram off) until District Zero's nodes restore the grid;
+        /// fireworks and festival lights once the core is awake. Also the spawn used by the surface lift.
+        /// </summary>
+        private static void DualWorld(BTCAssets a, Transform env, Transform gameplay)
+        {
+            var root = EditorUtil.Empty("DualWorld (PART 3)", gameplay).transform;
+
+            var lamps = EditorUtil.Empty("Blackout_StreetLamps", root).AddComponent<WorldConditionActivator>();
+            var lampSo = new SerializedObject(lamps);
+            lampSo.FindProperty("condition.requiredFlag").stringValue = WorldFlags.PackageDelivered;
+            lampSo.FindProperty("condition.surfacePower").enumValueIndex = (int)PowerRequirement.PowerOff;
+            lampSo.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtil.SetBool(lamps, "activeWhenTrue", false);
+            EditorUtil.SetRefs(lamps, "roots", new[] { env.Find("StreetLamps") });
+            EditorUtil.SetString(lamps, "lightNameFilter", "Light");
+            EditorUtil.SetString(lamps, "rendererNameFilter", "Head");
+
+            var neon = EditorUtil.Empty("Blackout_Neon", root).AddComponent<WorldConditionActivator>();
+            var neonSo = new SerializedObject(neon);
+            neonSo.FindProperty("condition.requiredFlag").stringValue = WorldFlags.PackageDelivered;
+            neonSo.FindProperty("condition.surfacePower").enumValueIndex = (int)PowerRequirement.PowerOff;
+            neonSo.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtil.SetBool(neon, "activeWhenTrue", false);
+            EditorUtil.SetRefs(neon, "roots", new[] { env });
+            EditorUtil.SetString(neon, "lightNameFilter", "NeonLight");
+            EditorUtil.SetString(neon, "rendererNameFilter", "Tube_");
+            var tram = gameplay.Find("Tram_Nostalgic");
+            if (tram != null && tram.TryGetComponent<WaypointLoopMover>(out var tramMover))
+                EditorUtil.SetRefs(neon, "behaviours", new Behaviour[] { tramMover });
+
+            // Celebration: fireworks over the Bosphorus + warm festival lights on the quay
+            var party = EditorUtil.Empty("CityAwake_Celebration", root);
+            VFXFactory.Fireworks("Fireworks_West", party.transform, new Vector3(-40f, 18f, 75f), new Color(1f, 0.75f, 0.3f), new Color(0.3f, 0.9f, 1f), 1.4f);
+            VFXFactory.Fireworks("Fireworks_East", party.transform, new Vector3(30f, 22f, 85f), new Color(1f, 0.3f, 0.4f), new Color(1f, 0.9f, 0.5f), 1.9f);
+            for (int i = 0; i < 5; i++)
+            {
+                var l = EditorUtil.Empty("FestivalLight_" + i, party.transform, new Vector3(-80f + i * 40f, 6f, 38f)).AddComponent<Light>();
+                l.type = LightType.Point;
+                l.color = i % 2 == 0 ? new Color(1f, 0.7f, 0.3f) : new Color(0.3f, 0.9f, 1f);
+                l.range = 22f;
+                l.intensity = 4f;
+                l.shadows = LightShadows.None;
+            }
+            party.SetActive(false);
+            var awake = EditorUtil.Empty("CityAwake_Activator", root).AddComponent<WorldConditionActivator>();
+            var awakeSo = new SerializedObject(awake);
+            awakeSo.FindProperty("condition.requiredFlag").stringValue = WorldFlags.CoreActivated;
+            awakeSo.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtil.SetBool(awake, "activeWhenTrue", true);
+            EditorUtil.SetRefs(awake, "objects", new[] { party });
+
+            var ret = EditorUtil.Empty("Spawn_SurfaceReturn", gameplay, new Vector3(-25f, 2.6f, -18f));
+            EditorUtil.SetString(ret.AddComponent<SpawnPoint>(), "spawnId", "surface_return");
         }
 
         // ---------------------------------------------------------------- civilians

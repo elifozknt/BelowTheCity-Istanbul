@@ -199,4 +199,12 @@ namespace BelowTheCity.AI
             Brain.ChangeState(Brain.PatrolPoints.Length > 0 ? (IState)Brain.Patrol : Brain.Idle);
         }
     }
+
+    /// <summary>No power: stands still, deaf and blind (energy system hook).</summary>
+    internal sealed class SentinelOfflineState : SentinelState
+    {
+        public SentinelOfflineState(SentinelBrain b) : base(b) { }
+        public override string Name => "Offline";
+        public override void Enter() => Brain.Motor.Stop();
+    }
 }

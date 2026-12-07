@@ -1,5 +1,49 @@
 # PROGRESS
 
+## PART 3 — District Zero & Final · 7 Aralık 2026 · ✅ Kod teslim edildi / ⏳ Unity doğrulaması bekliyor
+
+### Eklenenler
+- **Yeni sahne `BTC_DistrictZero`:** uçurumun üstünde 4 ada ve bir üst kat.
+  - Bölümler: varış salonu (sarnıçtan), merkez meydan ve enerji çekirdeği, batı adası (çekilir köprü), doğu adası (makine bloğu + 2 Sentinel), kuzey üst kat (asansör).
+  - Görsel: 70 kuleli silüet, turkuaz/altın ışık, sis, `VP_DistrictZero` post-process.
+- **Mender (3. NPC türü):** müttefik robot, 5 durumlu FSM: Idle, Follow, NavigateToFault, Repair, Recharge.
+  - Pil sistemi var; pil azalınca şarj istasyonuna gider.
+  - Oyuncunun yakınındaki arızayı `EnergyNode.FaultRegistry` ile bulur.
+  - E: uyandır, sonra bekle/takip et.
+- **Sentinel güç sistemi:** Offline durumu (toplam 8 durum) ve `SentinelPowerLink`. Çekirdek muhafızları 2 hat onarılınca devreye girer.
+- **Dual World Energy System (tam):** 3 düğüm, 3 farklı onarım yolu:
+  - fizik: hücre taşı ya da fırlat → yuva
+  - yapay zekâ: Mender onarır
+  - konsol
+- **Yüzey tepkileri** (`WorldCondition` + `WorldConditionActivator`):
+  - Teslimattan sonra karartma: lambalar, neonlar ve tramvay durur.
+  - Güç geri gelince her şey yeniden yanar.
+  - Çekirdek uyanınca havai fişek ve festival ışıkları.
+  - Vatandaş repliklerinin değişmesi.
+- **Fizik ve etkileşim:** `EnergyCell` (taşı/fırlat/yuvaya kilitle), `EnergySocket` (trigger), `Lever`, `FlagMover` (köprü, kayıtlı), `MovingPlatform` (kinematik Rigidbody, oyuncuyu taşır), `Spinner`.
+- **Görev 4–5:** Machines Below (bölgeye gir → Mender'i uyandır → node_A/B/C, sıra serbest) ve Wake the City (konsol → yüzey asansörü).
+  - Önceden onarılmış düğümler otomatik geçilir (`MissionLogic.IsAlreadySatisfied`).
+- **Final:** `EnergyCore` sekansı: bariyer, halkalar hızlanır, patlama VFX, `CityLightWave` ile şehir ışıkları dalga hâlinde yanar.
+  - Ardından yüzeye dönüş, havai fişekler ve `CampaignEnding` → Victory ekranı.
+- **VFX:** `VFXFactory`: kıvılcım, patlama, havai fişek (URP varsayılan partikül materyali).
+- **Bağlantılar:**
+  - Metro sarnıcının sonunda mühürlü "DISTRICT ZERO" kapısı (Station Zero bulununca açılır), dönüş noktası.
+  - İstanbul'da `surface_return` doğma noktası (Galata).
+- **Testler:** 25 → 35 EditMode testi.
+
+### Bilinen riskler
+1. **Unity'de derlenmedi.** En riskli kısımlar:
+   - `SerializedObject` ile struct alt alanlarının ayarlanması (`condition.requiredFlag`).
+   - Kinematik platformda CharacterController taşıma.
+   - URP varsayılan partikül materyalinin bulunması.
+2. Köprü ve asansör NavMesh'e dahil değil. Mender batı adasına ve üst kata gelmez; bu tasarım gereği, çünkü o düğümler onu gerektirmiyor.
+3. Robotlar hâlâ placeholder gövdeli. Sesler PART 4'te eklenecek.
+
+### Sonraki adım: PART 4
+Ses (müzik + 3D), rigged modeller, kamera sarsıntısı, ışık bake, Profiler, standalone build, video planı, belgelerin son hâli.
+
+---
+
 ## PART 2 — Living City · 7 Aralık 2026 · ✅ Kod teslim edildi / ⏳ Unity doğrulaması bekliyor
 
 ### Eklenenler

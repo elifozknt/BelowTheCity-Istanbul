@@ -6,14 +6,14 @@ CSE 4213 Game Programming final projesi. Track: **3D**, Unity **6.3 LTS**, URP, 
 İstanbul'da teslimat yapan bir kurye, gizemli bir sinyalin peşinden haritalarda olmayan bir metro istasyonuna ve şehrin altındaki teknolojik şehre, District Zero'ya iner. Yer altında onarılan enerji hatları yüzeydeki İstanbul'u değiştirir (Dual World Energy System).
 
 ## Durum
-**PART 2 — Living City** (oynanabilir prototip: 3 görev, NPC yapay zekâsı, minimap/GPS, metro). Grafikler placeholder. Ayrıntılar için `PROGRESS.md`'ye bak.
-> Proje Unity'de henüz derlenmedi ve çalıştırılmadı. Kurulum: `Docs/SETUP_PART1.md`.
+**PART 3 — District Zero & Final** (baştan sona oynanabilir: 5 görev, 3 NPC türü, Dual World Energy System, Victory). Grafikler placeholder. Ayrıntılar için `PROGRESS.md`'ye bak.
+> Proje Unity'de henüz derlenmedi ve çalıştırılmadı. Kurulum: `Docs/SETUP_PART1.md` → `SETUP_PART2.md` → `SETUP_PART3.md`.
 
 ## Hızlı kurulum
 1. Unity 6.3 LTS ile **Universal 3D** şablonundan proje oluştur, bu klasörün içeriğini köke kopyala.
 2. Paketler: Cinemachine 3.x, Input System, AI Navigation, ProBuilder.
 3. Window → TextMeshPro → Import TMP Essential Resources.
-4. **Below The City → Run Full Setup (Part 1 + 2)**.
+4. **Below The City → Run Full Setup (Part 1 + 2 + 3)**.
 5. `BTC_MainMenu` veya `BTC_Istanbul` → Play.
 
 ## Kontroller
@@ -34,19 +34,19 @@ CSE 4213 Game Programming final projesi. Track: **3D**, Unity **6.3 LTS**, URP, 
 Tam tablo: `Docs/RUBRIC_CHECKLIST.md`.
 | Kriter | Puan | Ana sistemler |
 |---|---|---|
-| NPC & AI | 25 | Civilian (6 durum), Sentinel (7 durum), görüş konisi + LOS + duyma + alarm, NavMesh · Mender PART 3 |
+| NPC & AI | 25 | Civilian (6 durum), Sentinel (8 durum), görüş konisi + LOS + duyma + alarm, Mender (5 durum, müttefik), NavMesh |
 | Player & camera | 15 | `PlayerController` (CharacterController), `PlayerInputReader`, Cinemachine ThirdPersonFollow + Deoccluder |
 | Core loop | 10 | `GameManager` + `GameStateMachine`, menüler, pause, game over/victory, restart |
-| Level design | 10 | Karaköy, Galata (rampa/merdiven), Taksim, garaj, metro · District Zero |
-| Physics | 8 | WheelCollider araçlar, trigger'lar, katmanlar, güvenli çıkış raycast'leri |
+| Level design | 10 | Karaköy, Galata (rampa/merdiven), Taksim, garaj, metro, District Zero (4 ada + üst kat) |
+| Physics | 8 | WheelCollider araçlar, fırlatılabilir enerji hücresi + yuva, kol/köprü, hareketli platform, trigger'lar, raycast'ler |
 | UI | 7 | Event tabanlı hız göstergesi, TMP menüler, world-space istemler (PART 2) |
-| Animation/VFX | 8 | Mixamo humanoid + blend tree, neon, post-processing |
+| Animation/VFX | 8 | Mixamo humanoid + blend tree, kıvılcım/patlama/havai fişek partikülleri, ışık dalgası, post-processing |
 | Audio | 5 | AudioManager + Mixer (4 kanal), 3D motor sesi |
 | Code | 7 | Interface'ler, SO event kanalları, asmdef'ler, birim testleri |
 | Build | 5 | PART 4 |
 
 ## Belgeler
-`Docs/SETUP_PART1.md` · `Docs/SETUP_PART2.md` · `Docs/STUDENT_GUIDE_PART1.md` · `Docs/RUBRIC_CHECKLIST.md` · `Docs/ARCHITECTURE.md` · `Docs/GDD.md` · `Docs/ASSET_CREDITS.md` · `Docs/TEST_REPORT.md` · `PROGRESS.md`
+`Docs/SETUP_PART1.md` · `Docs/SETUP_PART2.md` · `Docs/SETUP_PART3.md` · `Docs/STUDENT_GUIDE_PART1.md` · `Docs/RUBRIC_CHECKLIST.md` · `Docs/ARCHITECTURE.md` · `Docs/GDD.md` · `Docs/ASSET_CREDITS.md` · `Docs/TEST_REPORT.md` · `PROGRESS.md`
 
 ## Krediler
 Üçüncü taraf assetler `Docs/ASSET_CREDITS.md`'de listelenir. PART 1'de üçüncü taraf asset yoktur.
