@@ -61,6 +61,20 @@ namespace BelowTheCity.EditorTools
             if (tram != null && tram.TryGetComponent<WaypointLoopMover>(out var tramMover))
                 EditorUtil.SetRefs(neon, "behaviours", new Behaviour[] { tramMover });
 
+            // PART 6: the lit windows and shop fronts of the textured facades go dark in the blackout too.
+            foreach (var filter in new[] { "Building", "Shop_Glass" })
+            {
+                var dark = EditorUtil.Empty("Blackout_" + filter, root).AddComponent<WorldConditionActivator>();
+                var darkSo = new SerializedObject(dark);
+                darkSo.FindProperty("condition.requiredFlag").stringValue = WorldFlags.PackageDelivered;
+                darkSo.FindProperty("condition.surfacePower").enumValueIndex = (int)PowerRequirement.PowerOff;
+                darkSo.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtil.SetBool(dark, "activeWhenTrue", false);
+                EditorUtil.SetRefs(dark, "roots", new[] { env });
+                EditorUtil.SetString(dark, "lightNameFilter", "__no_lights__");   // "" would match every light
+                EditorUtil.SetString(dark, "rendererNameFilter", filter);
+            }
+
             // Celebration: fireworks over the Bosphorus + warm festival lights on the quay
             var party = EditorUtil.Empty("CityAwake_Celebration", root);
             VFXFactory.Fireworks("Fireworks_West", party.transform, new Vector3(-40f, 18f, 75f), new Color(1f, 0.75f, 0.3f), new Color(0.3f, 0.9f, 1f), 1.4f);

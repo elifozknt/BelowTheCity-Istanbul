@@ -11,7 +11,8 @@ namespace BelowTheCity.Audio
         SentinelSuspicious, SentinelAlert, Capture,
         MenderBeep, NodeRepaired, CellInsert, BarrierDown, CoreAwake,
         Firework, Checkpoint, MissionComplete, GameOver, Victory,
-        Horn, Damage
+        Horn, Damage,
+        CarCrash, CarBump, GlassBreak, CarScrape   // PART 6 (appended: serialized as ints)
     }
 
     public enum MusicId { None, Istanbul, Metro, DistrictZero, Finale }

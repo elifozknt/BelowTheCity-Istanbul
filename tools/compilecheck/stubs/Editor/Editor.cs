@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace UnityEditor
 {
+    public sealed class Menu { public static void SetChecked(string menuPath, bool isChecked) { } public static bool GetChecked(string menuPath) => false; }
     public sealed class MenuItem : Attribute { public MenuItem(string p) { } public MenuItem(string p, bool validate) { } public MenuItem(string p, bool validate, int priority) { } public int priority; }
     public sealed class InitializeOnLoadAttribute : Attribute { }
     public sealed class InitializeOnLoadMethodAttribute : Attribute { }
@@ -362,12 +363,15 @@ namespace UnityEditor
         public bool lockRootPositionXZ { get; set; } public bool keepOriginalOrientation { get; set; } public bool keepOriginalPositionY { get; set; }
         public bool keepOriginalPositionXZ { get; set; } public bool heightFromFeet { get; set; } public float cycleOffset { get; set; } public bool mirror { get; set; }
     }
+    public enum ModelImporterMeshCompression { Off = 0, Low = 1, Medium = 2, High = 3 }
+    public enum ModelImporterNormals { Import = 0, Calculate = 1, None = 2 }
     public class ModelImporter : AssetImporter
     {
         public ModelImporterAnimationType animationType { get; set; } public ModelImporterAvatarSetup avatarSetup { get; set; }
         public string motionNodeName { get; set; } public bool importAnimation { get; set; } public bool importBlendShapes { get; set; }
         public bool importCameras { get; set; } public bool importLights { get; set; } public ModelImporterMaterialImportMode materialImportMode { get; set; }
         public float globalScale { get; set; } public bool useFileScale { get; set; } public Avatar sourceAvatar { get; set; }
+        public bool isReadable { get; set; } public ModelImporterMeshCompression meshCompression { get; set; } public ModelImporterNormals importNormals { get; set; } public bool addCollider { get; set; }
         public ModelImporterClipAnimation[] defaultClipAnimations => new ModelImporterClipAnimation[0];
         public ModelImporterClipAnimation[] clipAnimations { get; set; }
     }

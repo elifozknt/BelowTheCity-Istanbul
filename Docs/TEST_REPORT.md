@@ -1,5 +1,31 @@
 # TEST_REPORT
 
+## PART 6 — 8 Aralık 2026
+| # | Test | Sonuç |
+|---|---|---|
+| 1 | Derleme (`tools/compilecheck/build.sh`): Scripts ×2, Editor, Tests | ✅ 0 hata |
+| 2 | NUnit EditMode | ✅ **69/69**. 14 yeni test: darbe gücü, sağlık ve güç, göçük (yakın/uzak, sınır, ayrık köşe noktaları), kaza sesi seçimi, devrilme, sayaç, manuel düzeltme, yön koruma, köprü rampası eğimi, halat yüksekliği, LED gösterisi |
+| 3 | Unity API doğrulaması | ✅ 1.170 sembolden 1.157'si otomatik doğrulandı. Kalan 13 sembol, daha önce elle doğrulanmış `#if` arkasındaki URP ve Cinemachine API'leri |
+| 4 | Lint ve performans lint'i | ✅ yeni dosyalarda bulgu yok |
+| 5 | Araç FBX'leri: assimp ile köşe noktaları ve düğümler okundu | ✅ LED_Head z = +2,3 (ön +Z), LED_Tail z = −2,4, düğümler birim matris, metre ölçeği |
+| 6 | Araç görsel kontrolü: FBX'ler Blender'a geri yüklenip Cycles ile render edildi (`Docs/images/cars_preview.jpg`) | ✅ |
+| 7 | Cephe dokuları: kat ızgarası 3,2 m, karo 25,6 × 12,8 m; yanan pencere oranı %6–9 (ofis %29) | ✅ `Docs/images/facades_preview.jpg` |
+| 8 | Köprü yerleşimi: `BridgeGeometry` ile aynı formüllerle Blender render'ı (`Docs/images/bridge_layout.jpg`) | ✅ halatlar kulelere oturuyor, askılar yola iniyor, vapur rotası ana açıklıktan geçiyor |
+| 9 | Kaza sesleri: süre, tepe ve RMS ölçüldü | ✅ tepe 0,9, RMS −20…−22 dBFS (mevcut seslerle aynı seviye) |
+
+### Manuel test (PART 6)
+| # | Adım | Beklenen | ☐ |
+|---|---|---|---|
+| 1 | Karaköy sahil yolundaki siyah sedana bin | Lüks model, LED farlar, camdan sürücü görünüyor | ☐ |
+| 2 | Park etmiş araca 40 km/s ile çarp | Kaza sesi, kıvılcım, iki araçta da göçük; park eden araç itiliyor | ☐ |
+| 3 | Önden duvara sert çarp | O taraftaki far ışığı söner, cam sesi; birkaç kazadan sonra motordan duman çıkar | ☐ |
+| 4 | Aracı rampadan ters çevir | "Araç devrildi! R…" ipucu; R ile ya da 2,5 sn sonra araç tekerleklerinin üstünde | ☐ |
+| 5 | Doğuya sür → ÜSKÜDAR tabelası → köprü | Rampa rahat çıkılıyor, LED halatlar renk değiştiriyor, Üsküdar'a iniyor | ☐ |
+| 6 | Üsküdar seyir terası | Cami, minare ışıkları, karşıda Karaköy ve Galata | ☐ |
+| 7 | Bölüm 2 (elektrik kesintisi) | Neonlar, pencereler ve vitrinler kararıyor; köprü LED'leri yanmaya devam ediyor | ☐ |
+| 8 | Hoca dosyaları eklenince Full Setup | Oyuncu hoca; yürüme, koşu ve araçta oturma çalışıyor | ☐ |
+
+
 ## PART 5 — 8 Aralık 2026
 | # | Test | Sonuç |
 |---|---|---|

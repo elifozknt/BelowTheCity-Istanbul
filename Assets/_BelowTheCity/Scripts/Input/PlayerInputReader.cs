@@ -20,7 +20,7 @@ namespace BelowTheCity.Input
 
         private InputActionMap playerMap, vehicleMap;
         private InputAction move, look, lookKeys, zoom, sprint, jump, interact, enterVehicle, scan, map, phone, throwAction;
-        private InputAction throttle, steer, handbrake, exitVehicle, vehicleLook, horn, vehicleMapToggle;
+        private InputAction throttle, steer, handbrake, exitVehicle, vehicleLook, horn, vehicleMapToggle, resetVehicle;
         private ControlMode mode = ControlMode.OnFoot;
 
         public ControlMode Mode => mode;
@@ -69,6 +69,7 @@ namespace BelowTheCity.Input
         public event Action PhonePressed;
         public event Action ThrowPressed;
         public event Action HornPressed;
+        public event Action ResetVehiclePressed;   // PART 6: R / D-pad down puts a flipped car back on its wheels
 
         private void Awake()
         {
@@ -102,6 +103,7 @@ namespace BelowTheCity.Input
             vehicleLook = vehicleMap.FindAction("Look", true);
             horn = vehicleMap.FindAction("Horn", true);
             vehicleMapToggle = vehicleMap.FindAction("Map", true);
+            resetVehicle = vehicleMap.FindAction("ResetVehicle", false);   // optional: older action assets lack it
         }
 
         private void OnEnable()
@@ -116,6 +118,7 @@ namespace BelowTheCity.Input
             phone.performed += OnPhone;
             throwAction.performed += OnThrow;
             horn.performed += OnHorn;
+            if (resetVehicle != null) resetVehicle.performed += OnResetVehicle;
             if (GameManager.Instance != null) GameManager.Instance.StateChanged += OnGameStateChanged;
             ApplyMaps();
         }
@@ -132,6 +135,7 @@ namespace BelowTheCity.Input
             phone.performed -= OnPhone;
             throwAction.performed -= OnThrow;
             horn.performed -= OnHorn;
+            if (resetVehicle != null) resetVehicle.performed -= OnResetVehicle;
             if (GameManager.Instance != null) GameManager.Instance.StateChanged -= OnGameStateChanged;
             playerMap.Disable();
             vehicleMap.Disable();
@@ -162,5 +166,6 @@ namespace BelowTheCity.Input
         private void OnPhone(InputAction.CallbackContext _) => PhonePressed?.Invoke();
         private void OnThrow(InputAction.CallbackContext _) => ThrowPressed?.Invoke();
         private void OnHorn(InputAction.CallbackContext _) => HornPressed?.Invoke();
+        private void OnResetVehicle(InputAction.CallbackContext _) => ResetVehiclePressed?.Invoke();
     }
 }

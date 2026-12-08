@@ -32,7 +32,7 @@ namespace BelowTheCity.EditorTools
         private static readonly float[] RoadEdgesX = { -66f, -54f, 4f, 16f, 64f, 76f };
         private static readonly float[] RoadEdgesZ = { 14f, -34f, -46f };
 
-        private enum Style { Historic, Mixed, Modern }
+        internal enum Style { Historic, Mixed, Modern }
 
         public static void Build(BTCAssets a)
         {
@@ -62,8 +62,14 @@ namespace BelowTheCity.EditorTools
             Block(a, env, rng, 76f, 105f, -34f, 14f, Style.Modern);
 
             StreetLamps(a, env);
-            ParkedCars(a, env, rng);
-            SceneCommon.Backdrop(a, env, 7);
+            ParkedCars(a, env, rng);   // PART 6: luxury, physics-enabled (outside the static env root)
+            SceneCommon.Backdrop(a, env, 7, true, distantBridge: false, keepClearX0: 10f, keepClearX1: 190f);
+            // PART 6: drivable bridge to the Asian shore, landmarks
+            var dynamicWorld = EditorUtil.Empty("--- WORLD (dynamic, PART 6) ---", null).transform;
+            IstanbulScenery.Bridge(a, env, dynamicWorld);
+            IstanbulScenery.AsianShore(a, env, gameplay, rng);
+            IstanbulScenery.Landmarks(a, env, rng);
+            IstanbulScenery.WaterRescueZone(gameplay);
             Boundaries(env);
             Tram(a, gameplay);
             Ferry(a, gameplay);
@@ -83,6 +89,13 @@ namespace BelowTheCity.EditorTools
             var taxi = (GameObject)PrefabUtility.InstantiatePrefab(a.Taxi);
             taxi.transform.SetParent(gameplay, false);
             taxi.transform.SetPositionAndRotation(taxiPose.pos, taxiPose.rot);
+
+            if (a.Executive != null)   // PART 6: black luxury sedan on the coastal road, free to drive (e.g. to the bridge)
+            {
+                var exec = (GameObject)PrefabUtility.InstantiatePrefab(a.Executive);
+                exec.transform.SetParent(gameplay, false);
+                exec.transform.SetPositionAndRotation(new Vector3(-6f, 0.15f, 17.2f), Quaternion.Euler(0f, 90f, 0f));
+            }
 
             // ---- PART 2: NavMesh, civilians, missions, checkpoints
             IstanbulPopulator.Populate(a, env, gameplay, van);
@@ -152,7 +165,8 @@ namespace BelowTheCity.EditorTools
             EditorUtil.Box("QuayWall", root, new Vector3(0f, -0.8f, 42.5f), new Vector3(212f, 1.7f, 1f), a.M("Quay_Stone"));
 
             // Sea wall with a gap for the pier (x -24..-16)
-            foreach (var (x0, x1) in new[] { (-105f, -24f), (-16f, 105f) })
+            // PART 6: second gap where the bridge ramp leaves the promenade
+            foreach (var (x0, x1) in new[] { (-105f, -24f), (-16f, IstanbulScenery.SeaWallGapX0), (IstanbulScenery.SeaWallGapX1, 105f) })
             {
                 float cx = (x0 + x1) * 0.5f, w = x1 - x0;
                 EditorUtil.Box("SeaWall", root, new Vector3(cx, 0.55f, 41.8f), new Vector3(w, 0.8f, 0.4f), a.M("Quay_Stone"));
@@ -178,7 +192,7 @@ namespace BelowTheCity.EditorTools
             // Palms, benches
             for (float x = -96f; x <= 96f; x += 12f)
             {
-                if (Mathf.Abs(x + 20f) < 8f) continue;
+                if (Mathf.Abs(x + 20f) < 8f || Mathf.Abs(x + 6f - IstanbulScenery.BridgeX) < 10f || Mathf.Abs(x - IstanbulScenery.BridgeX) < 10f) continue;
                 SceneCommon.Palm(a, root, new Vector3(x, 0.15f, 35.5f), rng);
                 EditorUtil.Box("Bench", root, new Vector3(x + 6f, 0.4f, 39.5f), new Vector3(2f, 0.5f, 0.6f), a.M("Palm_Trunk"));
             }
@@ -320,7 +334,7 @@ namespace BelowTheCity.EditorTools
 
         // ================================================================ generic city blocks
 
-        private static void Block(BTCAssets a, Transform env, System.Random rng, float x0, float x1, float z0, float z1, Style style)
+        internal static void Block(BTCAssets a, Transform env, System.Random rng, float x0, float x1, float z0, float z1, Style style)
         {
             var root = EditorUtil.Empty($"Block_{style}_{x0:0}_{z0:0}", env).transform;
             Slab(a, root, x0, x1, z0, z1);
@@ -346,6 +360,7 @@ namespace BelowTheCity.EditorTools
             float r = (float)rng.NextDouble();
             float h;
             string mat;
+            bool facades = BTCAssetFactory.HasFacades;   // PART 6: realistic textured facades
             switch (style)
             {
                 case Style.Historic:
@@ -354,18 +369,22 @@ namespace BelowTheCity.EditorTools
                     break;
                 case Style.Modern:
                     h = 26f + r * 46f;
-                    mat = rng.NextDouble() < 0.6 ? "Glass_Tower" : "Facade_Teal";
+                    mat = rng.NextDouble() < 0.6 ? "Glass_Tower" : facades ? "Apt_Gray" : "Facade_Teal";
                     break;
                 default:
                     h = 13f + r * 22f;
-                    mat = new[] { "Facade_Stone", "Facade_Pink", "Facade_Cream", "Facade_Teal", "Facade_Brick" }[rng.Next(5)];
+                    mat = facades && rng.NextDouble() < 0.6
+                        ? new[] { "Apt_Cream", "Apt_Gray", "Apt_Sand", "Apt_Mint" }[rng.Next(4)]
+                        : new[] { "Facade_Stone", "Facade_Pink", "Facade_Cream", "Facade_Teal", "Facade_Brick" }[rng.Next(5)];
                     break;
             }
+            // Whole floors (+ a parapet) so the top row of windows is never cut in half.
+            if (facades) h = Mathf.Max(2, Mathf.Round(h / BTCAssetFactory.FloorHeight)) * BTCAssetFactory.FloorHeight + 0.6f;
 
             var size = new Vector3(w, h, d);
             var b = EditorUtil.Box("Building", parent, basePos + Vector3.up * (h * 0.5f), size, a.M(mat));
             EditorUtil.Box("RoofCap", b.transform.parent, basePos + Vector3.up * (h + 0.2f), new Vector3(w + 0.4f, 0.4f, d + 0.4f), a.M("Roof_Dark"), false);
-            SceneCommon.WindowBands(a, parent, basePos, size, rng, style == Style.Modern ? 0.75f : 0.5f);
+            if (!facades) SceneCommon.WindowBands(a, parent, basePos, size, rng, style == Style.Modern ? 0.75f : 0.5f);
             if (rng.NextDouble() < 0.35)
                 EditorUtil.Box("RoofUnit", parent, basePos + new Vector3(((float)rng.NextDouble() - 0.5f) * w * 0.5f, h + 0.9f, 0f), new Vector3(2f, 1.4f, 2f), a.M("Metal_Dark"), false);
 
@@ -377,10 +396,13 @@ namespace BelowTheCity.EditorTools
                 (Vector3.right, basePos.x + w * 0.5f, d * 0.5f),
                 (Vector3.left, basePos.x - w * 0.5f, d * 0.5f)
             };
+            var roadFaces = new List<(Vector3 normal, Vector3 point, float halfWidth)>();
             foreach (var (n, edge, half) in faces)
             {
                 if (!NearRoad(edge, n)) continue;
-                Vector3 facePoint = new Vector3(n.x != 0 ? edge : basePos.x, 0f, n.z != 0 ? edge : basePos.z);
+                Vector3 facePoint = new Vector3(n.x != 0 ? edge : basePos.x, basePos.y, n.z != 0 ? edge : basePos.z);
+                roadFaces.Add((n, facePoint, half));
+                facePoint.y = 0f;
                 if (rng.NextDouble() < 0.55)
                 {
                     var awningMat = rng.NextDouble() < 0.5 ? "Awning_Red" : "Awning_Green";
@@ -397,6 +419,7 @@ namespace BelowTheCity.EditorTools
                         SceneCommon.NeonSign(a, parent, facePoint + n * 0.12f + Vector3.up * (4.2f + (float)rng.NextDouble() * 2f), n, text, rng.Next(4), sw, 1f);
                 }
             }
+            if (facades) IstanbulScenery.DressBuilding(a, parent, rng, basePos, size, a.M(mat), style, roadFaces);   // PART 6
         }
 
         /// <summary>True if a road edge lies just in front of a building face (within 4.5 m along its normal).</summary>
@@ -421,13 +444,30 @@ namespace BelowTheCity.EditorTools
 
         private static void ParkedCars(BTCAssets a, Transform env, System.Random rng)
         {
-            var root = EditorUtil.Empty("ParkedCars_Static", env).transform;
             var spots = new[]
             {
                 new Vector3(-64.5f, 0f, -20f), new Vector3(-64.5f, 0f, -8f), new Vector3(-55.5f, 0f, -70f),
                 new Vector3(74.5f, 0f, -15f), new Vector3(65.5f, 0f, -80f), new Vector3(30f, 0f, 16.5f),
-                new Vector3(55f, 0f, 16.5f), new Vector3(-35f, 0f, -43.5f)
+                new Vector3(55f, 0f, 16.5f), new Vector3(-35f, 0f, -43.5f), new Vector3(-40f, 0f, 16.5f),
+                new Vector3(-55.5f, 0f, -90f), new Vector3(74.5f, 0f, 2f)
             };
+            if (BTCAssetFactory.HasLuxCars)
+            {
+                // Not under env: env gets marked static, these get pushed around and dented.
+                var dyn = EditorUtil.Empty("ParkedCars_Physics", null).transform;
+                int i = 0;
+                foreach (var s in spots)
+                {
+                    bool alongX = Mathf.Abs(s.z - 16.5f) < 0.1f || Mathf.Abs(s.z + 43.5f) < 0.1f;
+                    float yaw = (alongX ? 90f : 0f) + (rng.Next(2) == 0 ? 0f : 180f);
+                    bool van = i++ % 4 == 3;
+                    BTCAssetFactory.CreateParkedLuxCar(a, dyn, s + Vector3.up * 0.02f, yaw, van, BTCAssetFactory.RandomLuxPaint(a, rng),
+                        a.M("Car_Chrome"), BTCAssetFactory.RandomUnderglow(a, rng));
+                }
+                return;
+            }
+
+            var root = EditorUtil.Empty("ParkedCars_Static", env).transform;
             string[] mats = { "Vehicle_Red", "Vehicle_Blue", "Vehicle_White", "Vehicle_Taxi" };
             foreach (var s in spots)
             {
@@ -473,8 +513,9 @@ namespace BelowTheCity.EditorTools
             var route = EditorUtil.Empty("FerryRoute", gameplay).transform;
             var points = new[]
             {
-                new Vector3(-20f, -1.3f, 72f), new Vector3(-20f, -1.3f, 140f), new Vector3(60f, -1.3f, 215f),
-                new Vector3(170f, -1.3f, 170f), new Vector3(90f, -1.3f, 100f)
+                // PART 6: passes under the bridge's main span (deck 14 m), clear of the ramp piers
+                new Vector3(-20f, -1.3f, 72f), new Vector3(-20f, -1.3f, 150f), new Vector3(40f, -1.3f, 300f),
+                new Vector3(170f, -1.3f, 330f), new Vector3(60f, -1.3f, 250f)
             };
             var wps = new List<Transform>();
             for (int i = 0; i < points.Length; i++) wps.Add(EditorUtil.Empty("WP_" + i, route, points[i]).transform);

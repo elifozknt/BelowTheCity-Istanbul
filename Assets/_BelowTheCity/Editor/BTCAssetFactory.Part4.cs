@@ -197,8 +197,14 @@ namespace BelowTheCity.EditorTools
                 S(SoundId.Victory, 1f, 0f, 10f, "victory"),
                 S(SoundId.Horn, 1f, 1f, 60f, "horn"),
                 S(SoundId.Damage, 0.8f, 0f, 10f, "damage"),
+                // PART 6: vehicle crashes
+                S(SoundId.CarCrash, 1f, 1f, 70f, "car_crash_1", "car_crash_2", "car_crash_3"),
+                S(SoundId.CarBump, 0.85f, 1f, 40f, "car_bump_1", "car_bump_2"),
+                S(SoundId.GlassBreak, 0.9f, 1f, 35f, "glass_break"),
+                S(SoundId.CarScrape, 0.7f, 1f, 30f, "car_scrape"),
             };
             foreach (var s in lib.sounds) if (s.id == SoundId.Firework || s.id == SoundId.Footstep) s.cooldown = 0.08f;
+            foreach (var s in lib.sounds) if (s.id == SoundId.CarCrash || s.id == SoundId.CarBump) s.cooldown = 0.12f;
             foreach (var s in lib.sounds) if (s.id == SoundId.UIClick || s.id == SoundId.Notify || s.id == SoundId.Capture) s.pitch = Vector2.one;
 
             lib.music = new[]

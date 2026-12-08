@@ -48,6 +48,8 @@ namespace BelowTheCity.Vehicles
         private float baseSidewaysStiffness = 1f;
 
         public bool IsDriven { get; private set; }
+        /// <summary>PART 6: 1 = full engine power; VehicleDamage lowers it after hard crashes.</summary>
+        public float PowerScale { get; set; } = 1f;
         public float ThrottleInput { get; private set; }
         public float SteerInput { get; private set; }
         public bool HandbrakeInput { get; private set; }
@@ -164,14 +166,14 @@ namespace BelowTheCity.Vehicles
                 if (forwardKmh < -settings.reverseSwitchSpeedKmh)
                     brake = settings.brakeTorque;          // geri kayıyorken W = önce dur
                 else if (forwardKmh < settings.maxForwardSpeedKmh)
-                    motor = ThrottleInput * settings.motorTorque; // hız sınırının altındaysa gaz
+                    motor = ThrottleInput * settings.motorTorque * PowerScale; // hız sınırının altındaysa gaz
             }
             else if (ThrottleInput < -0.05f)               // S basılı
             {
                 if (forwardKmh > settings.reverseSwitchSpeedKmh)
                     brake = -ThrottleInput * settings.brakeTorque; // ileri gidiyorken S = fren
                 else if (-forwardKmh < settings.maxReverseSpeedKmh)
-                    motor = ThrottleInput * settings.motorTorque;  // neredeyse durduysa S = geri vites (eksi tork)
+                    motor = ThrottleInput * settings.motorTorque * PowerScale;  // neredeyse durduysa S = geri vites (eksi tork)
             }
             else
             {

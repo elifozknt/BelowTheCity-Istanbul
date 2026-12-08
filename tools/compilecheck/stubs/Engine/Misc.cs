@@ -104,7 +104,7 @@ namespace UnityEngine
         public Transform GetBoneTransform(HumanBodyBones b) => null;
         public void SetLayerWeight(int l, float w) { }
     }
-    public enum HumanBodyBones { Hips = 0, Head = 10, LeftHand = 17, RightHand = 18, Chest = 8, Spine = 7 }
+    public enum HumanBodyBones { Hips = 0, LeftFoot = 5, Spine = 7, Chest = 8, Neck = 9, Head = 10, LeftHand = 17, RightHand = 18, LeftToes = 19, UpperChest = 54 }
 
     // ------------------------------------------------------------------ particles
     public enum ParticleSystemStopBehavior { StopEmittingAndClear, StopEmitting }

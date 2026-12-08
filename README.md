@@ -1,7 +1,7 @@
 # Below The City: İstanbul
 *Every city has another city beneath it.*
 
-![Kurye](Docs/images/courier_preview.png)
+![Lüks araçlar](Docs/images/cars_preview.jpg)
 
 CSE 4213 Game Programming final projesi. Track: **3D**. Motor: Unity **6.3 LTS**; paketler: URP, Input System, Cinemachine 3, AI Navigation.
 
@@ -10,14 +10,17 @@ CSE 4213 Game Programming final projesi. Track: **3D**. Motor: Unity **6.3 LTS**
 - Enerji hatları onarılınca ışıklar geri gelir.
 - Çekirdek uyanınca Boğaz'da havai fişekler patlar.
 
-## Durum: PART 5
+## Durum: PART 6
 Oyun baştan sona oynanabilir: 5 görev, 3 NPC türü, 4 sahne, kazanma ve kaybetme. Ses, VFX, kalite ayarları ve build araçları dahil.
-- Kod Unity dışında gerçek C# derleyicisiyle derlendi; **55/55 test geçti**; kullanılan 1.100 Unity API sembolü Unity kaynağıyla doğrulandı (`Docs/TEST_REPORT.md`).
-
+- Kod Unity dışında gerçek C# derleyicisiyle derlendi. **69/69 test geçti.** Kullanılan 1.170 Unity API sembolü Unity kaynağıyla doğrulandı (`Docs/TEST_REPORT.md`).
 - **Henüz Unity'de oynanarak test edilmedi ve standalone build alınmadı.** Build tek menü komutuyla alınır: `Docs/BUILD.md`.
-- **Ana karakter gerçekçi:** Microsoft Rocketbox modeli (MIT), konsept görsele göre siyah ceket, beyaz tişört, kırmızı kart askısı ve güneş gözlüğüyle. 10 animasyonu var; araçta da görünüyor (`Docs/SETUP_PART5.md`).
-- **5 bölüm**, bitirdikçe açılıyor. Adım adım görev listesi, navigasyon tarzı yön tarifi ve süreli teslimat/kaçış var.
-- Diğer NPC'ler ve araçlar hâlâ placeholder gövdeli.
+- **PART 6** (`Docs/SETUP_PART6.md`):
+  - Özgün **lüks araçlar**: vernikli boya, LED şeritler, neon alt ışık.
+  - **Kaza hasarı**: göçük, kıvılcım, kırık far, duman ve kaza sesleri.
+  - **Devrilen araç** kendi kendine ya da **R** tuşuyla düzelir.
+  - **Sürülebilir Boğaz köprüsü** ve karşıda **Üsküdar**.
+  - Kat hizalı, gece pencereleri yanan **gerçekçi bina cepheleri**; neon havası korundu.
+- **Hocanın karakteri:** MetaPerson Creator + Mixamo dosyalarını `Art/Characters/Teacher` ve `Art/Animations/Mixamo` klasörlerine koyunca kurulum hocayı otomatik olarak oyuncu ve sürücü yapar. Dosyalar yoksa Rocketbox kuryesi (MIT) kullanılır.
 
 ## Kurulum
 1. Unity 6.3 LTS ile **Universal 3D** projesi oluştur. Paketler: Cinemachine 3.x, Input System, AI Navigation (ProBuilder isteğe bağlı).
@@ -25,7 +28,7 @@ Oyun baştan sona oynanabilir: 5 görev, 3 NPC türü, 4 sahne, kazanma ve kaybe
 3. **Below The City → Run Full Setup (All Parts)**, sonra **Below The City → Build → Validate Project**.
 4. `BTC_MainMenu` → Play. Build için: **Below The City → Build → Windows (64-bit)**.
 
-Ayrıntılı adımlar: `Docs/SETUP_PART1.md` … `Docs/SETUP_PART5.md`
+Ayrıntılı adımlar: `Docs/SETUP_PART1.md` … `Docs/SETUP_PART6.md`
 
 ## Kontroller
 | Eylem | Klavye/Fare | Gamepad |
@@ -36,6 +39,7 @@ Ayrıntılı adımlar: `Docs/SETUP_PART1.md` … `Docs/SETUP_PART5.md`
 | Araca bin–in | F | Y |
 | Gaz / fren–geri / direksiyon | W / S / A–D | RT / LT / sol çubuk |
 | El freni / korna | Space / H | B / sol çubuk bas |
+| Devrilen aracı düzelt | R | D-pad ↓ |
 | Etkileşim, al-bırak / fırlat | E / Sol tık | X / RT |
 | Tarayıcı / telefon / harita | Q / Tab / M | RB / D-pad ↑ / Select |
 | Duraklat | Esc / P | Start |

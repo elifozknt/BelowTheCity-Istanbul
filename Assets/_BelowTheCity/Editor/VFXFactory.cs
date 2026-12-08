@@ -85,5 +85,46 @@ namespace BelowTheCity.EditorTools
             shape.radius = 0.5f;
             return ps;
         }
+
+        /// <summary>PART 6: crash sparks. Never emits on its own: VehicleDamage moves it to the contact point and calls Emit().</summary>
+        public static ParticleSystem CrashSparks(string name, Transform parent)
+        {
+            var ps = Base(name, parent, Vector3.zero, new Color(1f, 0.75f, 0.3f), new Color(1f, 0.95f, 0.8f), 0.45f, 7f, 0.05f, 1.6f, false, false);
+            var main = ps.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.2f, 0.6f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(3f, 9f);
+            main.maxParticles = 200;
+            var em = ps.emission;
+            em.rateOverTime = 0f;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = 0.15f;
+            var r = ps.GetComponent<ParticleSystemRenderer>();
+            r.renderMode = ParticleSystemRenderMode.Stretch;
+            r.velocityScale = 0.04f;
+            r.lengthScale = 1.5f;
+            return ps;
+        }
+
+        /// <summary>PART 6: engine smoke of a badly damaged car. Loops once VehicleDamage starts it.</summary>
+        public static ParticleSystem EngineSmoke(string name, Transform parent, Vector3 localPos)
+        {
+            var ps = Base(name, parent, localPos, new Color(0.25f, 0.25f, 0.27f, 0.55f), new Color(0.45f, 0.45f, 0.48f, 0.35f),
+                2.4f, 1.3f, 0.7f, -0.06f, true, false);
+            var main = ps.main;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.5f, 0.9f);
+            main.maxParticles = 120;
+            var em = ps.emission;
+            em.rateOverTime = 8f;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 18f;
+            shape.radius = 0.25f;
+            shape.rotation = new Vector3(-90f, 0f, 0f);   // cone points up
+            var size = ps.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 2.2f));
+            return ps;
+        }
     }
 }

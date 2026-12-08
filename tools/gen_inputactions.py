@@ -51,7 +51,7 @@ pl.b("Phone", "<Keyboard>/tab"); pl.b("Phone", "<Gamepad>/dpad/up")
 
 v = Map("Vehicle")
 v.act("Throttle", "Value", "Axis"); v.act("Steer", "Value", "Axis"); v.act("Look", "Value", "Vector2")
-for a in ("Handbrake", "ExitVehicle", "Horn", "Map"): v.act(a, "Button", "Button")
+for a in ("Handbrake", "ExitVehicle", "Horn", "Map", "ResetVehicle"): v.act(a, "Button", "Button")
 v.axis("Throttle", "WS", "<Keyboard>/s", "<Keyboard>/w")
 v.axis("Throttle", "ArrowsUD", "<Keyboard>/downArrow", "<Keyboard>/upArrow")
 v.axis("Throttle", "Triggers", "<Gamepad>/leftTrigger", "<Gamepad>/rightTrigger")
@@ -63,6 +63,7 @@ v.b("Handbrake", "<Keyboard>/space"); v.b("Handbrake", "<Gamepad>/buttonEast")
 v.b("ExitVehicle", "<Keyboard>/f"); v.b("ExitVehicle", "<Gamepad>/buttonNorth")
 v.b("Horn", "<Keyboard>/h"); v.b("Horn", "<Gamepad>/leftStickPress")
 v.b("Map", "<Keyboard>/m"); v.b("Map", "<Gamepad>/select")
+v.b("ResetVehicle", "<Keyboard>/r"); v.b("ResetVehicle", "<Gamepad>/dpad/down")   # PART 6: flip back onto the wheels
 
 asset = {"name": "BTC_Controls", "maps": [g.json(), pl.json(), v.json()], "controlSchemes": []}
 open(sys.argv[1], "w").write(json.dumps(asset, indent=4, ensure_ascii=False))

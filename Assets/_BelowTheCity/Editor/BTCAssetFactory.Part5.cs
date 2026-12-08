@@ -296,6 +296,12 @@ namespace BelowTheCity.EditorTools
             var neck = FindDeep(model, "Bip01 Neck");
             var head = FindDeep(model, "Bip01 Head");
             if (spine2 == null || neck == null || head == null) return;
+            AddAccessories(a, model, spine2, neck, head);
+        }
+
+        /// <summary>PART 6: shared by the courier (Rocketbox bones) and the teacher (Humanoid bones).</summary>
+        private static void AddAccessories(BTCAssets a, Transform model, Transform spine2, Transform neck, Transform head)
+        {
 
             Vector3 fwd = model.forward, right = model.right, up = model.up;
             var red = Lit("Courier_Lanyard", new Color(0.62f, 0.06f, 0.07f), 0.25f, 0f, null);

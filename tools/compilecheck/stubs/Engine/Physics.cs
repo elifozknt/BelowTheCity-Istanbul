@@ -193,6 +193,7 @@ namespace UnityEngine
         public static int RaycastNonAlloc(Vector3 o, Vector3 d, RaycastHit[] res, float max, int mask, QueryTriggerInteraction q) => 0;
         public static int SphereCastNonAlloc(Vector3 o, float r, Vector3 d, RaycastHit[] res, float max, int mask, QueryTriggerInteraction q) => 0;
         public static RaycastHit[] RaycastAll(Vector3 o, Vector3 d, float max, int mask) => new RaycastHit[0];
+        public static RaycastHit[] RaycastAll(Vector3 o, Vector3 d, float max, int mask, QueryTriggerInteraction q) => new RaycastHit[0];
         public static void IgnoreCollision(Collider a, Collider b) { }
         public static void IgnoreCollision(Collider a, Collider b, bool ignore) { }
         public static void IgnoreLayerCollision(int a, int b, bool ignore) { }

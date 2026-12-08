@@ -32,6 +32,8 @@ namespace BelowTheCity.EditorTools
         public Mesh Cone;
         public AnimatorController PlayerAnimator;
         public GameObject Bootstrap, Player, Van, Taxi;
+        public GameObject Executive;                    // PART 6: free-roam luxury sedan
+        public VehicleSettings ExecutiveSettings;
         public TextAsset Credits;
 
         // PART 2
@@ -54,6 +56,8 @@ namespace BelowTheCity.EditorTools
         // PART 5
         public GameObject CourierModel;
         public AnimatorController CourierController;
+        public GameObject TeacherModel;                 // PART 6
+        public AnimatorController TeacherController;
         public BelowTheCity.Missions.ChapterDatabase Chapters;
         public readonly Dictionary<string, Material> Mat = new Dictionary<string, Material>();
 
@@ -86,14 +90,22 @@ namespace BelowTheCity.EditorTools
             CreatePart2Data(a);      // profiles, missions, icons, minimap texture (BTCAssetFactory.Part2.cs)
             CreatePart3Data(a);      // Mender, District Zero materials, missions 4-5 (BTCAssetFactory.Part3.cs)
             CreatePart4Data(a);      // surface textures, audio library, render quality (BTCAssetFactory.Part4.cs)
+            CreateCityPart6(a);      // PART 6: realistic facades + bridge/mosque materials (BTCAssetFactory.Part6City.cs)
             a.CourierModel = ImportCourier(a);   // PART 5: realistic courier (BTCAssetFactory.Part5.cs)
+            a.TeacherModel = ImportTeacher(a);   // PART 6: teacher avatar from photos, if provided (BTCAssetFactory.Part6Teacher.cs)
             a.Chapters = ChapterBuilder.CreateChapters(a);   // PART 5: chapter menu data
             ChapterBuilder.ApplyMissionTimers(a);
 
             a.Bootstrap = CreateBootstrapPrefab(a);
             a.Player = CreatePlayerPrefab(a);
-            a.Van = CreateCarPrefab(a, "Vehicle_DeliveryVan", a.VanSettings, a.M("Vehicle_White"), a.M("Vehicle_Orange"), true, "delivery_van");
-            a.Taxi = CreateCarPrefab(a, "Vehicle_Taxi", a.TaxiSettings, a.M("Vehicle_Taxi"), a.M("Metal_Dark"), false, "taxi");
+            CreateLuxVehicleAssets(a);   // PART 6: luxury models + paints (BTCAssetFactory.Part6.cs)
+            bool lux = HasLuxCars;
+            a.Van = CreateCarPrefab(a, "Vehicle_DeliveryVan", a.VanSettings, lux ? a.M("CarPaint_Pearl") : a.M("Vehicle_White"),
+                a.M("Vehicle_Orange"), true, "delivery_van", a.M("Car_Underglow_Pink"));
+            a.Taxi = CreateCarPrefab(a, "Vehicle_Taxi", a.TaxiSettings, lux ? a.M("CarPaint_Taxi") : a.M("Vehicle_Taxi"),
+                lux ? a.M("Car_Trim") : a.M("Metal_Dark"), false, "taxi", a.M("Car_Underglow_Gold"));
+            a.Executive = CreateCarPrefab(a, "Vehicle_Executive", a.ExecutiveSettings, lux ? a.M("CarPaint_Black") : a.M("Vehicle_Blue"),
+                a.M("Neon_Cyan"), false, "executive", a.M("Car_Underglow"));
             CreatePart2Prefabs(a);
             CreatePart3Prefabs(a);
 
@@ -107,6 +119,16 @@ namespace BelowTheCity.EditorTools
         {
             a.Motor = EditorUtil.GetOrCreateSO<PlayerMotorSettings>(BTCPaths.ScriptableObjects + "/SO_PlayerMotor.asset");
             a.VanSettings = EditorUtil.GetOrCreateSO<VehicleSettings>(BTCPaths.ScriptableObjects + "/SO_Vehicle_Van.asset");
+
+            bool newExec = AssetDatabase.LoadAssetAtPath<VehicleSettings>(BTCPaths.ScriptableObjects + "/SO_Vehicle_Executive.asset") == null;
+            a.ExecutiveSettings = EditorUtil.GetOrCreateSO<VehicleSettings>(BTCPaths.ScriptableObjects + "/SO_Vehicle_Executive.asset");
+            if (newExec)
+            {
+                a.ExecutiveSettings.motorTorque = 1500f;
+                a.ExecutiveSettings.maxForwardSpeedKmh = 165f;
+                a.ExecutiveSettings.maxSteerAngle = 32f;
+                EditorUtility.SetDirty(a.ExecutiveSettings);
+            }
 
             bool newTaxi = AssetDatabase.LoadAssetAtPath<VehicleSettings>(BTCPaths.ScriptableObjects + "/SO_Vehicle_Taxi.asset") == null;
             a.TaxiSettings = EditorUtil.GetOrCreateSO<VehicleSettings>(BTCPaths.ScriptableObjects + "/SO_Vehicle_Taxi.asset");
@@ -474,7 +496,8 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetRef(enterExit, "modeSwitcher", switcher);
             EditorUtil.SetLayerMask(enterExit, "vehicleLayers", 1 << EditorUtil.Layer("Vehicle"));
 
-            InstallCourierVisual(a, visual, bridge, new DriverModeSwitchSettings(switcher, bridge));   // PART 5
+            if (!InstallTeacherVisual(a, visual, bridge, new DriverModeSwitchSettings(switcher, bridge)))   // PART 6: the teacher, if imported
+                InstallCourierVisual(a, visual, bridge, new DriverModeSwitchSettings(switcher, bridge));     // PART 5: Rocketbox courier
             AddPlayerPart2(a, root, pc, input);
             EditorUtil.SetLayerRecursive(root, EditorUtil.Layer("Player"));
             AddMapIcon(a, root.transform, "Icon_Player", 7f, a.Arrow, true);   // after the layer pass
@@ -482,7 +505,7 @@ namespace BelowTheCity.EditorTools
         }
 
         private static GameObject CreateCarPrefab(BTCAssets a, string name, VehicleSettings settings, Material body,
-            Material accent, bool van, string vehicleId)
+            Material accent, bool van, string vehicleId, Material underglow = null)
         {
             var root = new GameObject(name) { tag = "Vehicle" };
             var rb = root.AddComponent<Rigidbody>();
@@ -492,7 +515,33 @@ namespace BelowTheCity.EditorTools
             rb.interpolation = RigidbodyInterpolation.Interpolate;
             rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
 
-            // PLACEHOLDER body (replace with a CC0 car model, keep colliders as boxes).
+            var lux = LuxSpecFor(van);                 // PART 6: original luxury model (BTCAssetFactory.Part6.cs)
+            GameObject luxModel = null;
+            var luxWheels = new List<GameObject>();
+            Light beamL = null, beamR = null;
+            if (lux != null && luxWheel != null)
+            {
+                rb.automaticCenterOfMass = false;      // low centre of mass: harder to roll, still possible in big crashes
+                rb.centerOfMass = new Vector3(0f, 0.42f, 0.1f);
+                luxModel = BuildLuxShell(a, root.transform, lux, body, accent, underglow, vehicleId == "taxi");
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    var lamp = EditorUtil.Empty(side < 0f ? "HeadlightBeam_L" : "HeadlightBeam_R", root.transform,
+                        new Vector3(lux.Headlight.x * side, lux.Headlight.y, lux.Headlight.z));
+                    lamp.transform.localRotation = Quaternion.Euler(7f, 0f, 0f);
+                    var l = lamp.AddComponent<Light>();
+                    l.type = LightType.Spot;
+                    l.range = 34f;
+                    l.spotAngle = 58f;
+                    l.intensity = 5f;
+                    l.color = new Color(0.9f, 0.95f, 1f);
+                    l.shadows = LightShadows.None;
+                    if (side < 0f) beamL = l; else beamR = l;
+                }
+            }
+            else
+            {
+            // PLACEHOLDER body (used only when the Art/Vehicles models are missing).
             var shell = EditorUtil.Empty("Shell", root.transform);
             EditorUtil.Box("Chassis", shell.transform, new Vector3(0f, 0.95f, 0f), new Vector3(1.9f, 0.8f, 4.5f), body);
             if (van)
@@ -521,16 +570,20 @@ namespace BelowTheCity.EditorTools
                 l.intensity = 4f;
                 l.color = new Color(1f, 0.95f, 0.85f);
                 l.shadows = LightShadows.None;
+                if (x < 0f) beamL = l; else beamR = l;
+            }
             }
 
             // Wheels
+            float wheelZ = lux != null ? lux.WheelZ : 1.45f;
+            float wheelR = lux != null ? LuxWheelRadius : 0.38f;
             var wheels = new Dictionary<string, WheelCollider>();
             var wheelRoot = EditorUtil.Empty("Wheels", root.transform);
-            foreach (var (id, x, z) in new[] { ("FL", -0.85f, 1.45f), ("FR", 0.85f, 1.45f), ("RL", -0.85f, -1.45f), ("RR", 0.85f, -1.45f) })
+            foreach (var (id, x, z) in new[] { ("FL", -0.85f, wheelZ), ("FR", 0.85f, wheelZ), ("RL", -0.85f, -wheelZ), ("RR", 0.85f, -wheelZ) })
             {
-                var wcGo = EditorUtil.Empty("WC_" + id, wheelRoot.transform, new Vector3(x, 0.6f, z));
+                var wcGo = EditorUtil.Empty("WC_" + id, wheelRoot.transform, new Vector3(x, wheelR + 0.22f, z));
                 var wc = wcGo.AddComponent<WheelCollider>();
-                wc.radius = 0.38f;
+                wc.radius = wheelR;
                 wc.mass = 25f;
                 wc.suspensionDistance = 0.28f;
                 wc.forceAppPointDistance = 0.1f;
@@ -541,14 +594,26 @@ namespace BelowTheCity.EditorTools
                 wc.suspensionSpring = spring;
                 wheels[id] = wc;
 
-                var mesh = EditorUtil.Prim(PrimitiveType.Cylinder, "Wheel_" + id, wheelRoot.transform, new Vector3(x, 0.38f, z),
-                    new Vector3(0.76f, 0.15f, 0.76f), a.M("Tire"), false, Quaternion.Euler(0f, 0f, 90f));
+                GameObject mesh;
+                if (lux != null && luxWheel != null)
+                {
+                    mesh = LuxWheel(wheelRoot.transform, "Wheel_" + id, new Vector3(x, wheelR, z), x < 0f);
+                    luxWheels.Add(mesh);
+                }
+                else
+                {
+                    mesh = EditorUtil.Prim(PrimitiveType.Cylinder, "Wheel_" + id, wheelRoot.transform, new Vector3(x, 0.38f, z),
+                        new Vector3(0.76f, 0.15f, 0.76f), a.M("Tire"), false, Quaternion.Euler(0f, 0f, 90f));
+                }
                 var wv = mesh.AddComponent<WheelVisual>();
                 EditorUtil.SetRef(wv, "wheel", wc);
+                if (lux != null && luxWheel != null)
+                    EditorUtil.SetVector3(wv, "meshRotationOffset", x < 0f ? new Vector3(0f, 180f, 0f) : Vector3.zero);
             }
 
-            var seat = EditorUtil.Empty("SeatPoint", root.transform, new Vector3(-0.4f, 0.9f, van ? 1.3f : 0.2f));
-            var camTarget = EditorUtil.Empty("CameraTarget", root.transform, new Vector3(0f, 1.7f, 0f));
+            var seat = EditorUtil.Empty("SeatPoint", root.transform,
+                lux != null ? new Vector3(-0.42f, lux.SeatY, lux.SeatZ) : new Vector3(-0.4f, 0.9f, van ? 1.3f : 0.2f));
+            var camTarget = EditorUtil.Empty("CameraTarget", root.transform, new Vector3(0f, lux != null ? lux.CameraY : 1.7f, 0f));
             var exitL = EditorUtil.Empty("ExitPoint_Left", root.transform, new Vector3(-1.9f, 0f, 0.8f));
             var exitR = EditorUtil.Empty("ExitPoint_Right", root.transform, new Vector3(1.9f, 0f, 0.8f));
 
@@ -601,6 +666,13 @@ namespace BelowTheCity.EditorTools
             root.AddComponent<VehicleImpactFeedback>();          // PART 4: crash sound + shake
             var noise = root.AddComponent<VehicleNoise>();
             EditorUtil.SetRef(noise, "hornSource", hornSource);
+            if (luxModel != null)
+            {
+                AddDamageAndRecovery(root, luxModel, lux, beamL, beamR);   // PART 6: dents, sparks, smoke, flip recovery
+                var sign = root.transform.Find("Shell/RoofSign");
+                AddVehicleLods(root, luxModel, luxWheels, sign != null ? sign.GetComponent<Renderer>() : null);
+            }
+            else root.AddComponent<VehicleFlipRecovery>();
 
             EditorUtil.SetLayerRecursive(root, EditorUtil.Layer("Vehicle"));
             AddMapIcon(a, root.transform, "Icon_Vehicle", 6f, a.Arrow, true);

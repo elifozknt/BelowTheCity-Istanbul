@@ -53,7 +53,7 @@ namespace BelowTheCity.EditorTools
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Exponential;
             RenderSettings.fogColor = new Color(0.64f, 0.40f, 0.52f);
-            RenderSettings.fogDensity = 0.0042f;
+            RenderSettings.fogDensity = 0.003f;   // PART 6: thinner haze so the bridge and the Asian shore read from Karaköy
 
             var ls = AssetDatabase.LoadAssetAtPath<LightingSettings>(BTCPaths.Rendering + "/LS_Istanbul.lighting");
             if (ls != null) Lightmapping.lightingSettings = ls;
@@ -289,14 +289,19 @@ namespace BelowTheCity.EditorTools
 
         // ---------------------------------------------------------------- distant city (no colliders)
 
-        public static void Backdrop(BTCAssets a, Transform parent, int seed, bool includeSea = true)
+        /// <param name="distantBridge">Menu: unreachable bridge in the east. BTC_Istanbul (PART 6) passes false: it has a
+        /// drivable bridge, the strait is wider (far shore at z ≈ 660+) and keepClearX0..X1 is left free for the Asian district.</param>
+        public static void Backdrop(BTCAssets a, Transform parent, int seed, bool includeSea = true, bool distantBridge = true,
+            float keepClearX0 = 0f, float keepClearX1 = 0f)
         {
+            float shoreZ = distantBridge ? 240f : 665f;
             var rng = new System.Random(seed);
             var root = EditorUtil.Empty("Backdrop_Distant", parent).transform;
 
             if (includeSea)
             {
-                var sea = EditorUtil.Box("Sea_Bosphorus", root, new Vector3(0f, -1.6f, 300f), new Vector3(1600f, 0.2f, 560f), a.M("Water"));
+                float seaEnd = shoreZ + 340f;
+                var sea = EditorUtil.Box("Sea_Bosphorus", root, new Vector3(0f, -1.6f, (20f + seaEnd) * 0.5f), new Vector3(1600f, 0.2f, seaEnd - 20f), a.M("Water"));
                 sea.layer = EditorUtil.Layer("Water");
             }
 
@@ -304,14 +309,15 @@ namespace BelowTheCity.EditorTools
             for (int i = 0; i < 95; i++)
             {
                 float x = -480f + i * 10f + (float)rng.NextDouble() * 6f;
-                float z = 240f + (float)rng.NextDouble() * 80f;
+                float z = shoreZ + (float)rng.NextDouble() * 80f;
+                if (!distantBridge && x > keepClearX0 - 15f && x < keepClearX1 + 15f) continue;
                 var size = new Vector3(8f + (float)rng.NextDouble() * 12f, 6f + (float)rng.NextDouble() * 26f, 8f + (float)rng.NextDouble() * 12f);
                 var c = new Vector3(x, -1.5f + size.y * 0.5f, z);
                 EditorUtil.Box("FarShore", root, c, size, a.M("Backdrop_Silhouette"), false);
                 WindowBands(a, root, new Vector3(x, -1.5f, z), size, rng, 0.25f);
             }
             for (int i = 0; i < 7; i++)
-                EditorUtil.Prim(PrimitiveType.Sphere, "Hill", root, new Vector3(-420f + i * 140f, -25f, 380f + (float)rng.NextDouble() * 40f),
+                EditorUtil.Prim(PrimitiveType.Sphere, "Hill", root, new Vector3(-420f + i * 140f, -25f, shoreZ + 140f + (float)rng.NextDouble() * 40f),
                     new Vector3(220f, 90f, 110f), a.M("Hill_Dark"), false);
 
             // Skyline ring behind the playable area (south / west / east)
@@ -328,6 +334,7 @@ namespace BelowTheCity.EditorTools
                 WindowBands(a, root, new Vector3(x, 0f, z), size, rng, 0.35f);
             }
 
+            if (!distantBridge) return;
             // Generic suspension bridge far to the east (original design, not a replica)
             var bridge = EditorUtil.Empty("DistantBridge", root, new Vector3(330f, 0f, 0f)).transform;
             const float deckY = 38f, towerH = 78f, zA = 105f, zB = 225f, zStart = 40f, zEnd = 300f;

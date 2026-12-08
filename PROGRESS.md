@@ -1,5 +1,46 @@
 # PROGRESS
 
+## PART 6 — Hoca karakteri, lüks araçlar, hasar, Boğaz köprüsü, gerçekçi cepheler · 8 Aralık 2026 · ✅ Kod teslim edildi / ⏳ Unity'de doğrulanacak
+
+### Eklenenler
+- **Lüks araçlar:**
+  - `tools/gen_cars_blender.py` ile sıfırdan modellenen sedan, VIP minibüs ve 21" tekerlek. Her birinde LOD0/LOD1 var.
+  - Complex Lit vernikli boya, krom, LED far ve stop şeritleri, neon alt ışık, iç döşeme.
+  - Taksi, teslimat aracı ve yeni **Vehicle_Executive** (siyah sedan) bu modelleri kullanıyor.
+  - 11 park etmiş araç fiziğe bağlı ve eziliyor.
+- **Hasar** (`VehicleDamage`): mesh göçüğü, kıvılcım, kırık far, duman ve güç kaybı. Yeni sesler: `car_crash_1-3`, `car_bump_1-2`, `glass_break`, `car_scrape`.
+- **Devrilme kurtarma** (`VehicleFlipRecovery`): 2,5 sn sonra otomatik, ya da **R** / D-pad ↓. Ağırlık merkezi düşürüldü.
+- **Boğaz köprüsü:**
+  - Sürülebilir: 14 m yükseklikte yol, 75 m kuleler, 290 m ana açıklık.
+  - `BridgeLightShow` LED halatların rengini sürekli değiştirir.
+  - Güvenlik duvarları var; suya düşen araç ya da oyuncuyu `WaterRescue` kıyıya geri koyar.
+- **Üsküdar:** seyir terası, cami (4 minare), sokaklar, bloklar, tabelalar.
+- **Manzara:**
+  - Boğaz genişletildi; ada kulesi ve cami siluetleri eklendi.
+  - Sis inceltildi; vapur köprünün altından geçiyor.
+- **Cepheler:**
+  - `tools/gen_facades.py`: 4 stil, kat ızgarasına hizalı, gece pencereleri yanıyor.
+  - Vitrinler, cumbalar, çatı depoları, anten ve çanaklar.
+  - Modern kulelerde neon taç ve köşe şeritleri, çatı tabelaları.
+  - Elektrik kesintisinde pencereler de kararıyor.
+- **Hoca karakteri hattı:**
+  - MetaPerson FBX → Humanoid; Mixamo klipleri adlarına göre bulunur.
+  - `AC_Teacher` animatörü, oyuncu ve sürücü olarak otomatik kurulum.
+  - Menüler: **Part 6 → Create Teacher Folders / Check Teacher Files / Accessories**.
+
+### Gerçek testler
+- Derleme: 4 assembly, 0 hata. NUnit: **69/69** (14 yeni).
+- 1.170 Unity API sembolü Unity kaynağıyla doğrulandı. Yeni API'ler de dahil: LODGroup, Mesh.isReadable, ModelImporter, Complex Lit clear coat, HumanBodyBones.
+- Araç FBX'leri assimp ile okundu: ön taraf +Z, düğüm dönüşümleri birim matris. Blender'da geri okunarak render edildi.
+- Köprü eğimi her 0,5 m'de test edildi (en fazla %13). Halat her noktada yolun üstünde kalıyor. Yerleşim render'ı alındı.
+
+### Bilinen sınırlar
+- Hocanın yüzü ancak onun fotoğrafından üretilebilir. Bu adımı kullanıcı MetaPerson Creator'da yapacak (`Docs/SETUP_PART6.md`).
+- Unity'de oynanarak test edilmedi. Riskli noktalar:
+  - FBX eksen dönüşümü (çözüm: *Bake Axis Conversion*);
+  - Complex Lit (vernikli boya) URP'nin standart shader'ı; Deferred yolunda bile forward geçişle çizilir.
+
+
 ## PART 5 — Gerçekçi kurye, bölümler, yön tarifi, final kaçışı · 8 Aralık 2026 · ✅ Kod teslim edildi / ⏳ Unity'de doğrulanacak
 
 ### Eklenenler

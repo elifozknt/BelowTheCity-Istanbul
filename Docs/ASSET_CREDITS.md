@@ -53,3 +53,9 @@ Tek üçüncü taraf asset ana karakterdir (**Microsoft Rocketbox, MIT**, aşağ
 | Asset | Yazar | Bağlantı | Lisans | Projede yolu | Değişiklik |
 |---|---|---|---|---|---|
 | Male_Adult_04 + 10 animasyon | Microsoft (Rocketbox) | https://github.com/microsoft/Microsoft-Rocketbox | MIT | `Art/Characters/Courier`, `Art/Animations/Rocketbox` | Renk düzenlemesi, aksesuar, Generic rig içe aktarma |
+| Lüks sedan, VIP minibüs, 21" tekerlek (LOD0/LOD1) | Bu proje | `tools/gen_cars_blender.py` | CC0 (projede üretildi) | `Art/Vehicles` | — |
+| Bina cephe dokuları (4 stil, albedo/normal/emission) | Bu proje | `tools/gen_facades.py` | CC0 (projede üretildi) | `Art/Textures/T_Facade*` | — |
+| Kaza, sürtme ve cam sesleri | Bu proje | `tools/gen_audio.py` | CC0 (projede üretildi) | `Audio/SFX/car_*`, `glass_break` | — |
+| Hoca avatarı (isteğe bağlı, ZIP'te yok) | Kullanıcı, MetaPerson Creator ile | https://avatarsdk.com | Avatar SDK kullanım koşulları; kişinin onayıyla | `Art/Characters/Teacher` | Humanoid içe aktarma, saç malzemesi |
+| Hoca animasyonları (isteğe bağlı, ZIP'te yok) | Adobe Mixamo | https://www.mixamo.com | Mixamo koşulları (oyunlarda telifsiz kullanım) | `Art/Animations/Mixamo` | Humanoid, kök hareketi poza gömülü |
+

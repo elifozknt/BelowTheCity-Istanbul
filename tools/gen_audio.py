@@ -337,6 +337,38 @@ def build_sfx():
     tt = t_axis(0.9); sfx("cell_insert", np.sin(2 * np.pi * 120 * tt) * env_exp(len(tt), SR, 0.05) + np.sin(2 * np.pi * np.cumsum(300 + 1500 * np.clip(tt / 0.8, 0, 1)) / SR) * (tt > 0.1) * env_exp(len(tt), SR, 0.6) * 0.4)
     tt = t_axis(1.5); sfx("barrier_down", np.sin(2 * np.pi * np.cumsum(900 * np.exp(-tt * 2) + 60) / SR) * env_exp(len(tt), SR, 0.7) + hp(noise(len(tt)), 1500, SR) * env_exp(len(tt), SR, 0.2) * 0.2)
     tt = t_axis(0.7); sfx("damage", lp(noise(len(tt)), 700, SR) * env_exp(len(tt), SR, 0.08) + np.sin(2 * np.pi * 90 * tt) * env_exp(len(tt), SR, 0.12))
+    # PART 6: car crashes (heavy body thud + crunching sheet metal + ringing panels), light bumps, glass.
+    def crunch(dur, count, lo, hi, spread):
+        n = int(dur * SR); out = np.zeros(n)
+        for _ in range(count):
+            m = int(rng.uniform(0.01, 0.05) * SR)
+            f0 = rng.uniform(lo, hi)
+            burst = bp(noise(m), f0, min(f0 * 2.5, SR / 2 - 100), SR) * env_exp(m, SR, rng.uniform(0.004, 0.015))
+            place(out, burst * rng.uniform(0.3, 1.0), rng.uniform(0, spread) ** 1.6 / spread ** 0.6 * SR)
+        return out
+
+    def glass(dur, count):
+        n = int(dur * SR); out = np.zeros(n)
+        for _ in range(count):
+            m = int(0.12 * SR); tm = t_axis(0.12)
+            ping = np.sin(2 * np.pi * rng.uniform(2800, 7500) * tm) * env_exp(m, SR, rng.uniform(0.01, 0.04))
+            place(out, (ping + hp(noise(m), 5000, SR) * env_exp(m, SR, 0.006)) * rng.uniform(0.15, 0.6), rng.uniform(0.02, dur - 0.13) * SR)
+        return out
+
+    for i, (base, dur) in enumerate(((160, 1.4), (125, 1.6), (200, 1.3))):
+        tt = t_axis(dur); n = len(tt)
+        thud = lp(noise(n), 140, SR) * env_exp(n, SR, 0.09) * 3 + np.sin(2 * np.pi * np.cumsum(70 * np.exp(-tt * 6) + 38) / SR) * env_exp(n, SR, 0.16) * 1.4
+        metal = sum(np.sin(2 * np.pi * base * r * tt + r) * env_exp(n, SR, 0.5 / r) for r in (1, 2.31, 3.93, 6.07)) * 0.35
+        x = thud + crunch(dur, 45, 400, 3800, 0.35) * 1.3 + metal + glass(dur, 10 + 6 * i) * 0.6
+        sfx(f"car_crash_{i + 1}", reverb(x, SR, 0.9, 0.18, 20 + i)[:n], -14.0)
+    for i in range(2):
+        tt = t_axis(0.5); n = len(tt)
+        x = lp(noise(n), 220, SR) * env_exp(n, SR, 0.05) * 2 + crunch(0.5, 10, 600, 2500, 0.08) * 0.7 \
+            + sum(np.sin(2 * np.pi * (260 + 60 * i) * r * tt) * env_exp(n, SR, 0.18 / r) for r in (1, 2.6, 4.4)) * 0.2
+        sfx(f"car_bump_{i + 1}", x, -17.0)
+    sfx("glass_break", glass(1.2, 40) + hp(noise(int(1.2 * SR)), 3000, SR) * env_exp(int(1.2 * SR), SR, 0.05) * 0.4, -18.0)
+    tt = t_axis(1.0); n = len(tt)
+    sfx("car_scrape", bp(noise(n), 900, 4200, SR) * (0.6 + 0.4 * np.sin(2 * np.pi * 13 * tt)) * np.sin(np.pi * tt / 1.0) ** 0.5, -20.0)
 
 
 def main():

@@ -131,6 +131,7 @@ namespace UnityEngine
     public enum MeshTopology { Triangles = 0, Quads = 2, Lines = 3, LineStrip = 4, Points = 5 }
     public sealed class Mesh : Object
     {
+        public bool isReadable => true;
         public Vector3[] vertices { get; set; }
         public Vector3[] normals { get; set; }
         public Vector2[] uv { get; set; }

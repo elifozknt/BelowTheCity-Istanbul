@@ -13,6 +13,8 @@ Model ve animasyonlar: Microsoft Rocketbox Avatar Library (Male_Adult_04), © 20
 Kıyafet renkleri, kart askısı ve güneş gözlüğü bu projede uyarlandı.
 
 <b>Assetler</b>
+Araçlar, bina cepheleri, Boğaz köprüsü ve kaza sesleri bu projede kodla üretildi (CC0).
+Hoca karakteri (varsa): MetaPerson Creator (Avatar SDK) ile, kişinin onayıyla; animasyonlar Adobe Mixamo.
 Karakter dışındaki tüm geometri, dokular, müzik ve ses efektleri bu proje içinde kodla üretildi (CC0).
 Müzik: "Galata Sunset", "Station Zero", "Machine City", "Wake the City" — prosedürel sentez.
 Font: LiberationSans (SIL OFL). Ayrıntı: Docs/ASSET_CREDITS.md
