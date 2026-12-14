@@ -9,7 +9,7 @@ SRC="$ROOT/Assets/_BelowTheCity"; OUT="${OUT:-$HERE/out}"; mkdir -p "$OUT"
 SDK=$(ls -d /usr/lib/dotnet/sdk/*/ | tail -1)
 CSC="dotnet ${SDK}Roslyn/bincore/csc.dll -nologo -langversion:9 -nostdlib -noconfig -nowarn:CS0649,CS0414,CS0169,CS0067,CS8632 -debug-"
 M=/usr/lib/mono/4.5
-BASE="-r:$M/mscorlib.dll -r:$M/System.dll -r:$M/System.Core.dll -r:$M/Microsoft.CSharp.dll"
+BASE="-r:$M/mscorlib.dll -r:$M/System.dll -r:$M/System.Core.dll -r:$M/Microsoft.CSharp.dll -r:$M/System.Xml.dll"
 run() { local name=$1; shift; "$@" > "$OUT/$name.log" 2>&1; local rc=$?; echo "$name: rc=$rc errors=$(grep -c 'error CS' "$OUT/$name.log")"; return $rc; }
 run Engine $CSC -langversion:latest $BASE -t:library -out:"$OUT/UnityEngine.dll" -recurse:"$HERE/stubs/Engine/*.cs" || exit 1
 run EditorStubs $CSC -langversion:latest $BASE -r:"$OUT/UnityEngine.dll" -t:library -out:"$OUT/UnityEditor.dll" -recurse:"$HERE/stubs/Editor/*.cs" || exit 1

@@ -10,10 +10,11 @@ CSE 4213 Game Programming final projesi. Track: **3D**. Motor: Unity **6.3 LTS**
 - Enerji hatları onarılınca ışıklar geri gelir.
 - Çekirdek uyanınca Boğaz'da havai fişekler patlar.
 
-## Durum: PART 6
+## Durum: PART 7
 Oyun baştan sona oynanabilir: 5 görev, 3 NPC türü, 4 sahne, kazanma ve kaybetme. Ses, VFX, kalite ayarları ve build araçları dahil.
-- Kod Unity dışında gerçek C# derleyicisiyle derlendi. **69/69 test geçti.** Kullanılan 1.170 Unity API sembolü Unity kaynağıyla doğrulandı (`Docs/TEST_REPORT.md`).
+- Kod Unity dışında gerçek C# derleyicisiyle derlendi. **80/80 test geçti.** Kullanılan 1.228 Unity API sembolü Unity kaynağıyla doğrulandı (`Docs/TEST_REPORT.md`).
 - **Henüz Unity'de oynanarak test edilmedi ve standalone build alınmadı.** Build tek menü komutuyla alınır: `Docs/BUILD.md`.
+- **PART 7** (`Docs/SETUP_PART7.md`): **gerçek İstanbul haritası** (OpenStreetMap). Gerçek sokaklar, bina tabanları, kıyı, tepeler, Galata ve 15 Temmuz köprüleri, camiler, Kız Kulesi. Görev mekânları gerçek yerlerine taşınıyor.
 - **PART 6** (`Docs/SETUP_PART6.md`):
   - Özgün **lüks araçlar**: vernikli boya, LED şeritler, neon alt ışık.
   - **Kaza hasarı**: göçük, kıvılcım, kırık far, duman ve kaza sesleri.
@@ -28,7 +29,7 @@ Oyun baştan sona oynanabilir: 5 görev, 3 NPC türü, 4 sahne, kazanma ve kaybe
 3. **Below The City → Run Full Setup (All Parts)**, sonra **Below The City → Build → Validate Project**.
 4. `BTC_MainMenu` → Play. Build için: **Below The City → Build → Windows (64-bit)**.
 
-Ayrıntılı adımlar: `Docs/SETUP_PART1.md` … `Docs/SETUP_PART6.md`
+Ayrıntılı adımlar: `Docs/SETUP_PART1.md` … `Docs/SETUP_PART7.md`
 
 ## Kontroller
 | Eylem | Klavye/Fare | Gamepad |

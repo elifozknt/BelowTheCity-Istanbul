@@ -1,5 +1,37 @@
 # PROGRESS
 
+## PART 7 — Gerçek İstanbul haritası (OpenStreetMap) · 15 Aralık 2026 · ✅ Kod teslim edildi / ⏳ Unity'de gerçek veriyle doğrulanacak
+
+### Eklenenler
+- **Veri okuma:** `OsmData`, `.osm` / `.osm.gz` dosyasını satır satır okur (XML). Multipolygon halkalarını birleştirir.
+- **Arazi ve deniz:**
+  - `RealMapWorld`: kıyı ızgarası ve deniz dolgusu (sızıntı korumalı).
+  - Kıyıya uzaklıktan tepeler; görev mekânları için düzleştirme.
+- **Sahneyi kuran `RealMapBuilder`:**
+  - Unity Terrain (kaldırım, park çimi, kıyı taşı katmanları), deniz, rıhtım duvarları.
+  - Gerçek sokaklar (genişlik, yüzey, şerit), yaya alanları.
+  - Gerçek bina tabanları (yükseklik ve kat, PART 6 cepheleri), vitrinler, neon taç ve tabelalar.
+  - Sürülebilir köprüler (eğimli rampalar, korkuluk, güvenlik duvarı, ayaklar); boğaz köprüsünde kule, LED halat ve askılar.
+  - Camiler, ağaçlar, sokak lambaları, tramvay rayları, harita kenarı silueti.
+- **`RealMapScene`:**
+  - Garaj, Karaköy İskelesi, Galata ve Taksim gerçek yerlerine taşınır ve döndürülür.
+  - Tüm görev nesneleri onlarla birlikte taşınır.
+  - Tramvay gerçek T1 hattında, vapur Karaköy–Üsküdar arasında; su kurtarma, Üsküdar doğma noktası.
+- **Menü:** Gerçek Harita (PART 7) → klasör/ayar, tarayıcıdan indirme, kontrol + kuşbakışı önizleme, sahneyi kurma, aç/kapa.
+- Dosya yoksa eski harita aynen kurulur.
+
+### Gerçek testler
+- Derleme 0 hata. NUnit: **80/80** (11 yeni harita testi).
+- Unity API: 1.228 sembol; yenilerin hepsi (Terrain, TerrainData, TerrainLayer, ImageConversion…) kaynakla doğrulandı.
+- **Sentetik İstanbul kıyısıyla uçtan uca deneme** (Haliç, Boğaz, Tarihi Yarımada, Asya kıyısı, 7 × 5 km):
+  - Deniz %36, tek dolgu, sızıntı yok, 1 sn.
+  - Karaköy iskelesi kıyıda; Galata ~40 m, Taksim ~57 m yükseklikte; Kız Kulesi denizde.
+
+### Bilinen sınırlar
+- Bu ortamdan OpenStreetMap'e erişim yok, bu yüzden **gerçek veriyle kurulum henüz denenmedi**. İlk kurulumda `import_report.txt` ve `map_preview.png` dosyaları kontrol edilmeli.
+- Tepeler gerçek yükseklik verisinden değil, kıyıya uzaklıktan tahmin ediliyor (yaklaşık doğru).
+
+
 ## PART 6 — Hoca karakteri, lüks araçlar, hasar, Boğaz köprüsü, gerçekçi cepheler · 8 Aralık 2026 · ✅ Kod teslim edildi / ⏳ Unity'de doğrulanacak
 
 ### Eklenenler

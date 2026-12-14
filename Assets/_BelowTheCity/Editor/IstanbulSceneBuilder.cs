@@ -36,6 +36,7 @@ namespace BelowTheCity.EditorTools
 
         public static void Build(BTCAssets a)
         {
+            if (RealMap.RealMapScene.TryBuild(a)) return;   // PART 7: real OpenStreetMap Istanbul when Map/istanbul.osm exists
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var rng = new System.Random(1453);
             SceneCommon.ResetBudgets(neonLights: 22);
@@ -150,7 +151,7 @@ namespace BelowTheCity.EditorTools
                 EditorUtil.Box("TramRail", root, new Vector3(rx, 0.03f, -44f), new Vector3(0.08f, 0.03f, 116f), a.M("Metal_Dark"), false);
         }
 
-        private static void Slab(BTCAssets a, Transform parent, float x0, float x1, float z0, float z1, string mat = "Sidewalk")
+        internal static void Slab(BTCAssets a, Transform parent, float x0, float x1, float z0, float z1, string mat = "Sidewalk")
         {
             EditorUtil.Box("Slab", parent, new Vector3((x0 + x1) * 0.5f, 0.075f, (z0 + z1) * 0.5f),
                 new Vector3(x1 - x0, 0.15f, z1 - z0), a.M(mat));
@@ -206,7 +207,7 @@ namespace BelowTheCity.EditorTools
 
         // ================================================================ Galata hill (slopes + steps)
 
-        private static void GalataHill(BTCAssets a, Transform env, System.Random rng)
+        internal static void GalataHill(BTCAssets a, Transform env, System.Random rng)
         {
             var root = EditorUtil.Empty("Galata_Hill", env).transform;
             Slab(a, root, -54f, 4f, -34f, 14f);
@@ -251,7 +252,7 @@ namespace BelowTheCity.EditorTools
 
         // ================================================================ Taksim
 
-        private static void TaksimSquare(BTCAssets a, Transform env, System.Random rng)
+        internal static void TaksimSquare(BTCAssets a, Transform env, System.Random rng)
         {
             var root = EditorUtil.Empty("Taksim_Square", env).transform;
             Slab(a, root, 16f, 64f, -105f, -46f, "Cobblestone");
@@ -294,7 +295,7 @@ namespace BelowTheCity.EditorTools
 
         // ================================================================ garage (spawn)
 
-        private static (Transform spawn, (Vector3 pos, Quaternion rot) van, (Vector3 pos, Quaternion rot) taxi)
+        internal static (Transform spawn, (Vector3 pos, Quaternion rot) van, (Vector3 pos, Quaternion rot) taxi)
             Garage(BTCAssets a, Transform env, Transform gameplay)
         {
             var root = EditorUtil.Empty("Karakoy_Garage", env).transform;

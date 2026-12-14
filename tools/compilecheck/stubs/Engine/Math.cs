@@ -289,6 +289,7 @@ namespace UnityEngine
         public float x, y, width, height;
         public Rect(float x, float y, float w, float h) { this.x = x; this.y = y; width = w; height = h; }
         public Rect(Vector2 p, Vector2 s) { x = p.x; y = p.y; width = s.x; height = s.y; }
+        public static Rect MinMaxRect(float xmin, float ymin, float xmax, float ymax) => new Rect(xmin, ymin, xmax - xmin, ymax - ymin);
         public Vector2 center => new Vector2(x + width / 2, y + height / 2);
         public Vector2 size => new Vector2(width, height);
         public Vector2 position => new Vector2(x, y);
@@ -308,7 +309,7 @@ namespace UnityEngine
         public void Encapsulate(Bounds b) { }
         public bool Contains(Vector3 p) => false;
         public Vector3 ClosestPoint(Vector3 p) => p;
-        public void Expand(float a) { }
+        public void Expand(float a) { } public void Expand(Vector3 a) { }
     }
 
     public struct Matrix4x4

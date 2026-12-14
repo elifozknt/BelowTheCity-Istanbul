@@ -1,0 +1,13 @@
+Gerçek İstanbul haritası (PART 7)
+=================================
+OpenStreetMap dosyasını bu klasöre "istanbul.osm" adıyla koy (.osm.gz de olur).
+
+İndirme (tarayıcıya yapıştır):
+  Büyük alan (Eminönü-Sultanahmet, Karaköy, Galata, Taksim, Beşiktaş, 15 Temmuz Köprüsü, Üsküdar):
+  https://overpass-api.de/api/map?bbox=28.958,41.003,29.042,41.048
+  Küçük alan (hata verirse): https://overpass-api.de/api/map?bbox=28.962,41.012,29.022,41.040
+
+Sonra Unity: Below The City > Gerçek Harita (PART 7) > 3 - OSM dosyasını kontrol et
+             Below The City > Gerçek Harita (PART 7) > 4 - İstanbul sahnesini gerçek haritayla kur
+
+Harita verisi © OpenStreetMap katkıcıları (ODbL). Ayrıntı: Docs/SETUP_PART7.md

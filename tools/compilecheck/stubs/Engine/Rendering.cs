@@ -224,11 +224,11 @@ namespace UnityEngine
     public class LightProbeGroup : Behaviour { public Vector3[] probePositions { get; set; } }
     public sealed class LightProbes : Object { public static void Tetrahedralize() { } }
 
-    public enum ReflectionProbeMode { Baked, Realtime, Custom }
+
     public enum ReflectionProbeRefreshMode { OnAwake, EveryFrame, ViaScripting }
     public sealed class ReflectionProbe : Behaviour
     {
-        public ReflectionProbeMode mode { get; set; } public Vector3 size { get; set; } public Vector3 center { get; set; }
+        public UnityEngine.Rendering.ReflectionProbeMode mode { get; set; } public Vector3 size { get; set; } public Vector3 center { get; set; }
         public bool boxProjection { get; set; } public int resolution { get; set; } public float intensity { get; set; }
         public ReflectionProbeRefreshMode refreshMode { get; set; } public float blendDistance { get; set; } public int importance { get; set; }
         public int RenderProbe() => 0;
@@ -342,13 +342,14 @@ namespace UnityEngine
 
 namespace UnityEngine.Rendering
 {
+    public enum ReflectionProbeMode { Baked, Realtime, Custom }
     public enum ShadowCastingMode { Off, On, TwoSided, ShadowsOnly }
     public enum LightProbeUsage { Off = 0, BlendProbes = 1, UseProxyVolume = 2, CustomProvided = 4 }
     public enum ReflectionProbeUsage { Off, BlendProbes, BlendProbesAndSkybox, Simple }
     public enum AmbientMode { Skybox = 0, Trilight = 1, Flat = 3, Custom = 4 }
     public enum DefaultReflectionMode { Skybox, Custom }
     public enum IndexFormat { UInt16, UInt32 }
-    public abstract class RenderPipelineAsset : ScriptableObject { public virtual Material defaultParticleMaterial => null; public virtual Material defaultMaterial => null; public virtual Material defaultUIMaterial => null; }
+    public abstract class RenderPipelineAsset : ScriptableObject { public virtual Material defaultTerrainMaterial => null; public virtual Material defaultParticleMaterial => null; public virtual Material defaultMaterial => null; public virtual Material defaultUIMaterial => null; }
     public static class GraphicsSettings
     {
         public static RenderPipelineAsset currentRenderPipeline => null;

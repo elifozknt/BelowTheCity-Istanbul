@@ -73,6 +73,7 @@ namespace BelowTheCity.EditorTools
             a.Mat["Mosque_Stone"] = Lit("Mosque_Stone", new Color(0.82f, 0.78f, 0.72f), 0.2f, 0f, null);
             a.Mat["Mosque_Dome"] = Lit("Mosque_Dome", new Color(0.36f, 0.4f, 0.46f), 0.55f, 0.6f, null);
             a.Mat["Minaret_Light"] = Lit("Minaret_Light", new Color(0.3f, 0.25f, 0.15f), 0.5f, 0f, new Color(3.5f, 2.6f, 1.3f));
+            a.Mat["Tree_Leaves"] = Lit("Tree_Leaves", new Color(0.13f, 0.27f, 0.11f), 0.15f, 0f, null);   // PART 7: OSM trees
             a.Mat["Water_Tank"] = Lit("Water_Tank", new Color(0.78f, 0.78f, 0.76f), 0.5f, 0.3f, null);
             var stone = a.M("Mosque_Stone");
             var plaster = LoadTexture("T_Plaster_A", false);

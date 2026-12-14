@@ -12,6 +12,9 @@ Unity 6.3 LTS • Universal Render Pipeline • Input System • Cinemachine •
 Model ve animasyonlar: Microsoft Rocketbox Avatar Library (Male_Adult_04), © 2020 Microsoft, MIT lisansı.
 Kıyafet renkleri, kart askısı ve güneş gözlüğü bu projede uyarlandı.
 
+<b>Harita</b>
+Gerçek İstanbul haritası: Harita verisi © OpenStreetMap katkıcıları, ODbL lisansı (openstreetmap.org/copyright).
+
 <b>Assetler</b>
 Araçlar, bina cepheleri, Boğaz köprüsü ve kaza sesleri bu projede kodla üretildi (CC0).
 Hoca karakteri (varsa): MetaPerson Creator (Avatar SDK) ile, kişinin onayıyla; animasyonlar Adobe Mixamo.

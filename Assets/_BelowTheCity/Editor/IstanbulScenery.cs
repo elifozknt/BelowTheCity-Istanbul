@@ -316,8 +316,20 @@ namespace BelowTheCity.EditorTools
         {
             var root = EditorUtil.Empty("Landmarks (PART 6)", staticRoot).transform;
 
+            IsletTower(a, root, new Vector3(-150f, 0f, 380f));
+
+            // Mosque silhouettes on the skyline (no colliders, far away).
+            Mosque(a, root, new Vector3(-320f, 0f, 700f), 1.5f, rng, false, 4);
+            Mosque(a, root, new Vector3(-80f, 6f, 760f), 1.2f, rng, false, 2);
+            Mosque(a, root, new Vector3(-260f, 4f, -260f), 1.6f, rng, false, 4);
+            Mosque(a, root, new Vector3(250f, 0f, -230f), 1.3f, rng, false, 2);
+        }
+
+        /// <summary>Islet with a small tower and lantern (original design inspired by the city's sea-tower silhouette).</summary>
+        public static void IsletTower(BTCAssets a, Transform parent, Vector3 pos)
+        {
             // Islet tower in the strait (original design inspired by the city's sea-tower silhouettes).
-            var islet = EditorUtil.Empty("IsletTower", root, new Vector3(-150f, 0f, 380f)).transform;
+            var islet = EditorUtil.Empty("IsletTower", parent, pos).transform;
             EditorUtil.Prim(PrimitiveType.Sphere, "Rock", islet, new Vector3(0f, -2.2f, 0f), new Vector3(30f, 4f, 22f), a.M("Hill_Dark"), false);
             EditorUtil.Box("Base", islet, new Vector3(0f, 1.5f, 0f), new Vector3(18f, 3f, 12f), a.M("Facade_Stone"), false);
             EditorUtil.Box("Wing", islet, new Vector3(-4f, 4.5f, 0f), new Vector3(9f, 3f, 8f), a.M("Facade_Cream"), false);
@@ -331,11 +343,6 @@ namespace BelowTheCity.EditorTools
             beam.color = new Color(1f, 0.75f, 0.45f);
             beam.shadows = LightShadows.None;
 
-            // Mosque silhouettes on the skyline (no colliders, far away).
-            Mosque(a, root, new Vector3(-320f, 0f, 700f), 1.5f, rng, false, 4);
-            Mosque(a, root, new Vector3(-80f, 6f, 760f), 1.2f, rng, false, 2);
-            Mosque(a, root, new Vector3(-260f, 4f, -260f), 1.6f, rng, false, 4);
-            Mosque(a, root, new Vector3(250f, 0f, -230f), 1.3f, rng, false, 2);
         }
 
         // ================================================================ building dressing

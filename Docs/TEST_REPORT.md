@@ -1,5 +1,26 @@
 # TEST_REPORT
 
+## PART 7 — 15 Aralık 2026
+| # | Test | Sonuç |
+|---|---|---|
+| 1 | Derleme: Scripts ×2, Editor, Tests | ✅ 0 hata |
+| 2 | NUnit EditMode | ✅ **80/80**. 11 yeni test: OSM okuma, multipolygon, birimler, projeksiyon (Karaköy→Galata 460 m, →Taksim 1,83 km), çapraz sızıntısız kıyı dolgusu, mesafe alanı, tepeler, poligon üçgenleme, yol ofsetleri, yol stilleri, köprü profili |
+| 3 | Unity API doğrulaması | ✅ 1.228 sembol. Terrain API'leri Unity kaynağıyla elle karşılaştırıldı (otomatik araç çok boyutlu dizilerde sayıyı yanlış okuyor) |
+| 4 | Uçtan uca harita analizi, sentetik İstanbul kıyısı ile (mono, editör kodunun kendisi) | ✅ 3533×2499 ızgara 1 sn'de. Deniz %36, Karaköy kıyıda, Galata 41 m, Taksim 57 m, Kız Kulesi denizde, Üsküdar kıyısı bulundu |
+| 5 | Lint | ✅ yeni bulgu yok |
+
+### Manuel test (PART 7)
+| # | Adım | Beklenen | ☐ |
+|---|---|---|---|
+| 1 | 3 - OSM dosyasını kontrol et | Deniz %25–45; önizlemede Haliç, Boğaz ve iki yaka doğru | ☐ |
+| 2 | 4 - Sahneyi kur → Play | Garajdan çıkınca gerçek Tophane sokakları; aşağıda Boğaz, karşıda Üsküdar | ☐ |
+| 3 | Karaköy İskelesi'ne sür | İskele kıyıda, denize bakıyor; Kemal Usta orada | ☐ |
+| 4 | Galata'ya çık | Yokuş; kule meydanda, sinyaller yerinde | ☐ |
+| 5 | Taksim'e çık | Meydan ve metro girişi; metroya iniş çalışıyor | ☐ |
+| 6 | Galata Köprüsü'nden geç | Sürülebilir, korkuluklar engelliyor, tramvay geçiyor | ☐ |
+| 7 | Elektrik kesintisi (Bölüm 2) | Lambalar, neon, pencereler ve vitrinler kararıyor | ☐ |
+
+
 ## PART 6 — 8 Aralık 2026
 | # | Test | Sonuç |
 |---|---|---|
