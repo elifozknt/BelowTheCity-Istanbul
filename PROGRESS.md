@@ -1,5 +1,39 @@
 # PROGRESS
 
+## PART 8 — Bütün araçlar, gerçek insanlar, yan işler, silahlı çatışma · 15 Aralık 2026 · ✅ Kod teslim edildi / ⏳ Unity'de oynanarak doğrulanacak
+
+### Eklenenler
+- **Araçlar:**
+  - 8 yeni sürülebilir park aracı prefab'ı (6 sedan rengi, 2 minibüs).
+  - El yapımı haritada 11 park yeri, gerçek haritada sokak kenarlarında en fazla 32 araç. Bina çakışması kontrol ediliyor.
+  - `HeadlightsWhenDriven`: park hâlindeki arabanın farları sadece sürülürken yanıyor.
+- **İnsanlar:**
+  - 8 Rocketbox sivil, 3 düşman modeli (URP materyalleri, saç kartları cutout).
+  - Kadın animasyon kontrolcüsü `AC_PersonFemale`.
+  - Siviller sırayla farklı modelleri kullanıyor; Kemal Usta = `Male_Adult_10`.
+- **Çatışma (`Scripts/Combat`):**
+  - `PlayerWeapon`: nişan, ateş, şarjör, kafa çarpanı, hasar düşüşü, kamera sarsıntısı, gürültü.
+  - `ArmAim`: omurga eğimi, iki kemik kol IK'sı, iki elle tutuş. Rocketbox Generic ve Humanoid hoca modelinde çalışıyor.
+  - `EnemyBrain`: nöbet → alarm → çatışma (mesafe koru, yana kay, seri atış, arkadaşları çağır) → ölüm; araçtaki oyuncuya azaltılmış hasar.
+  - Diğerleri: `Health`, `DamageZone`, `ShotEffects` (havuzlu iz, namlu ışığı, kıvılcım), `Pickup` (mermi, ilk yardım, paket).
+- **Yan işler (`Scripts/SideJobs`):**
+  - `SideJob` verisi, `SideJobManager` (hikâyeden bağımsız; süre, başarısızlık, sıfırlama, itibar, GPS devralma), `SideJobStarter`, `ChaseTarget` (kaçan kamyonet).
+  - `SideJobsBuilder` 6 işi kuruyor; gerçek haritada her nesne kendi mekânıyla taşınıyor.
+- **HUD:** `CombatHUD` (nişangâh, isabet işareti, mermi, yan iş paneli ve süresi, itibar).
+- **Girdi:** Fire / Aim / Reload eylemleri (fare + gamepad).
+- **Ses:** 13 yeni efekt (`tools/gen_audio.py --part8`).
+
+### Gerçek testler
+- Derleme 0 hata. NUnit: **90/90** (10 yeni test).
+- Unity API: 1.256 sembol doğrulandı (16 bilinen istisna, PART 7 ile aynı).
+- Lint temiz.
+
+### Bilinen sınırlar
+- Henüz Unity'de oynanarak test edilmedi.
+- Düşmanlarda ragdoll yok: prosedürel düşme var.
+- Tramvay ve vapur sürülemiyor.
+
+
 ## PART 7 — Gerçek İstanbul haritası (OpenStreetMap) · 15 Aralık 2026 · ✅ Kod teslim edildi / ⏳ Unity'de gerçek veriyle doğrulanacak
 
 ### Eklenenler

@@ -79,6 +79,14 @@ namespace BelowTheCity.EditorTools
             return true;
         }
 
+        public static bool SetInt(Object target, string field, int value, bool warn = true)
+        {
+            if (target == null || !Find(target, field, out var so, out var p, warn)) return false;
+            p.intValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return true;
+        }
+
         public static bool SetBool(Object target, string field, bool value, bool warn = true)
         {
             if (target == null || !Find(target, field, out var so, out var p, warn)) return false;

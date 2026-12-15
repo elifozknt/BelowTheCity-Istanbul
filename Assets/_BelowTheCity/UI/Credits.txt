@@ -12,6 +12,10 @@ Unity 6.3 LTS • Universal Render Pipeline • Input System • Cinemachine •
 Model ve animasyonlar: Microsoft Rocketbox Avatar Library (Male_Adult_04), © 2020 Microsoft, MIT lisansı.
 Kıyafet renkleri, kart askısı ve güneş gözlüğü bu projede uyarlandı.
 
+<b>Şehir halkı ve düşmanlar</b>
+Microsoft Rocketbox Avatar Library: Male_Adult_02/06/10, Female_Adult_01/05/09, Business_Male_02, Business_Female_01,
+Security_Male_01, Security_Female_01, Military_Male_01 ve kadın animasyonları. © 2020 Microsoft, MIT lisansı.
+
 <b>Harita</b>
 Gerçek İstanbul haritası: Harita verisi © OpenStreetMap katkıcıları, ODbL lisansı (openstreetmap.org/copyright).
 

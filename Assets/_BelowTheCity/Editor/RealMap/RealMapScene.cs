@@ -162,6 +162,7 @@ namespace BelowTheCity.EditorTools.RealMap
             MoveGameplay(gameplay, modules, skip, res, world);
 
             // ---- real-map only gameplay
+            RealParkedCars(a, gameplay, res, modules);   // PART 8: drivable cars along the real kerbs
             RealFerry(a, gameplay, world, modules.First(m => m.Name == "Pier"));
             var usk = world.Local(UskudarPier.lat, UskudarPier.lon);
             if (world.NearestShore(usk, 400f, out var uskShore, out var uskSea))
@@ -334,6 +335,35 @@ namespace BelowTheCity.EditorTools.RealMap
                 var p = spots[rng.Next(spots.Count)];
                 t.SetPositionAndRotation(p, Quaternion.Euler(0f, rng.Next(360), 0f));
             }
+        }
+
+        /// <summary>PART 8: drivable parked cars on real streets near the set pieces (spaced out, capped for performance).</summary>
+        private static void RealParkedCars(BTCAssets a, Transform gameplay, RealMapBuilder.Result res, List<Module> modules)
+        {
+            if (a.ParkedCars == null || a.ParkedCars.Length == 0 || res.ParkingSpots.Count == 0) return;
+            var root = EditorUtil.Empty("ParkedCars_Drivable", gameplay, new Vector3(0f, 0.001f, 0f)).transform;
+            var rng = new System.Random(34);
+            var placed = new List<Vector3>();
+            const int Max = 32;
+            Physics.SyncTransforms();   // freshly built colliders must be visible to the overlap test
+            // nearest to the set pieces first, so every module gets cars around it
+            var spots = res.ParkingSpots
+                .Select(s => (s.pos, s.yaw, d: modules.Min(m => Vector3.Distance(s.pos, m.NewAnchor))))
+                .Where(s => s.d < 420f && s.d > 18f)
+                .OrderBy(s => s.d)
+                .ToList();
+            foreach (var s in spots)
+            {
+                if (placed.Count >= Max) break;
+                if (placed.Any(p => (p - s.pos).sqrMagnitude < 28f * 28f)) continue;
+                // keep clear of buildings: a car-sized box must be free (static env colliders)
+                var rot = Quaternion.Euler(0f, s.yaw, 0f);
+                if (Physics.CheckBox(s.pos + Vector3.up * 1.1f, new Vector3(1.1f, 0.7f, 2.6f), rot, ~((1 << EditorUtil.Layer("Ground")) | (1 << EditorUtil.Layer("Water")) | (1 << 2)), QueryTriggerInteraction.Ignore))
+                    continue;
+                BTCAssetFactory.SpawnParkedCar(a, root, s.pos + Vector3.up * 0.15f, s.yaw + (rng.Next(2) == 0 ? 0f : 180f), rng);
+                placed.Add(s.pos);
+            }
+            Debug.Log($"[BTC Map] PART 8: {placed.Count} sürülebilir park hâlinde araç yerleştirildi.");
         }
 
         private static Bounds? NavVolume(List<Module> modules)

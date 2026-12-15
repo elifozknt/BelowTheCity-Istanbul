@@ -63,7 +63,7 @@ namespace BelowTheCity.EditorTools
             Block(a, env, rng, 76f, 105f, -34f, 14f, Style.Modern);
 
             StreetLamps(a, env);
-            ParkedCars(a, env, rng);   // PART 6: luxury, physics-enabled (outside the static env root)
+            ParkedCars(a, env, gameplay, rng);   // PART 8: real drivable cars (PART 6: luxury, physics-enabled)
             SceneCommon.Backdrop(a, env, 7, true, distantBridge: false, keepClearX0: 10f, keepClearX1: 190f);
             // PART 6: drivable bridge to the Asian shore, landmarks
             var dynamicWorld = EditorUtil.Empty("--- WORLD (dynamic, PART 6) ---", null).transform;
@@ -443,7 +443,7 @@ namespace BelowTheCity.EditorTools
             for (float z = -96f; z <= 8f; z += 20f) SceneCommon.StreetLamp(a, root, new Vector3(16.8f, 0.15f, z), Vector3.left);
         }
 
-        private static void ParkedCars(BTCAssets a, Transform env, System.Random rng)
+        private static void ParkedCars(BTCAssets a, Transform env, Transform gameplay, System.Random rng)
         {
             var spots = new[]
             {
@@ -452,6 +452,18 @@ namespace BelowTheCity.EditorTools
                 new Vector3(55f, 0f, 16.5f), new Vector3(-35f, 0f, -43.5f), new Vector3(-40f, 0f, 16.5f),
                 new Vector3(-55.5f, 0f, -90f), new Vector3(74.5f, 0f, 2f)
             };
+            if (a.ParkedCars != null && a.ParkedCars.Length > 0)
+            {
+                // PART 8: every parked car is a real vehicle - walk up, press F, drive away
+                var drivable = EditorUtil.Empty("ParkedCars_Drivable", gameplay).transform;
+                foreach (var s in spots)
+                {
+                    bool alongX = Mathf.Abs(s.z - 16.5f) < 0.1f || Mathf.Abs(s.z + 43.5f) < 0.1f;
+                    float yaw = (alongX ? 90f : 0f) + (rng.Next(2) == 0 ? 0f : 180f);
+                    BTCAssetFactory.SpawnParkedCar(a, drivable, s + Vector3.up * 0.15f, yaw, rng);
+                }
+                return;
+            }
             if (BTCAssetFactory.HasLuxCars)
             {
                 // Not under env: env gets marked static, these get pushed around and dented.

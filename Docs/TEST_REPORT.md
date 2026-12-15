@@ -1,5 +1,19 @@
 # TEST_REPORT
 
+## PART 8 — 15 Aralık 2026
+| # | Test | Sonuç |
+|---|---|---|
+| 1 | Derleme: Scripts ×2, Editor, Tests | ✅ 0 hata |
+| 2 | NUnit EditMode | ✅ **90/90**. 10 yeni test: şarjör hesabı, düşman isabet olasılığı (mesafe, koşma, ilk mermi), mesafeyle hasar düşüşü, iki kemik kol IK'sı (kemik boyları korunuyor), dik vektör, sağlık, yan iş adım eşleşmesi (araç / taksi kuralı), rota süresi, itibar yıldızları, SoundId sırası |
+| 3 | Unity API doğrulaması | ✅ 1.256 sembol doğrulandı. Kalan 16 madde PART 7'deki bilinen durumlar (`#if` arkasındaki URP üyeleri, çok boyutlu dizi sayımı, `EncodeToPNG` uzantısı) |
+| 4 | Animasyon bağlama | ✅ kadın klipleri (f_*) 4 kadın modelin iskeletini sürüyor (F05: 178 kemik). Erkek klipleri güvenlik görevlisini sürüyor. Bütün modellerde IK kemikleri bulundu (`Bip01 R UpperArm/Forearm/Hand`, `Spine2`, `Head`) |
+| 5 | Yeni sesler | ✅ 13 efekt üretildi; tepe ≤ 0,9, NaN yok |
+| 6 | Lint | ✅ yeni bulgu yok (iki sahte-null bulgusu düzeltildi; HUD'daki kare başı string üretimi kaldırıldı) |
+
+### Manuel test (PART 8)
+`Docs/SETUP_PART8.md` → "Hızlı test listesi" (10 adım). **Henüz Unity'de oynanarak test edilmedi.**
+
+
 ## PART 7 — 15 Aralık 2026
 | # | Test | Sonuç |
 |---|---|---|

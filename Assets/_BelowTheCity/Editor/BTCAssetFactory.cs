@@ -59,6 +59,15 @@ namespace BelowTheCity.EditorTools
         public GameObject TeacherModel;                 // PART 6
         public AnimatorController TeacherController;
         public BelowTheCity.Missions.ChapterDatabase Chapters;
+
+        // PART 8
+        public BelowTheCity.Combat.WeaponDefinition PlayerPistol, GuardPistol, Rifle;
+        public AnimatorController FemaleController;
+        public GameObject[] CivilianVariants = new GameObject[0];
+        public readonly Dictionary<string, GameObject> PeopleModels = new Dictionary<string, GameObject>();
+        public GameObject EnemyGuardMale, EnemyGuardFemale, EnemySoldier;
+        public GameObject AmmoPickup, HealthPickup, PackagePickup;
+        public GameObject[] ParkedCars = new GameObject[0];
         public readonly Dictionary<string, Material> Mat = new Dictionary<string, Material>();
 
         public Material M(string name) => Mat.TryGetValue(name, out var m) ? m : null;
@@ -97,6 +106,7 @@ namespace BelowTheCity.EditorTools
             ChapterBuilder.ApplyMissionTimers(a);
 
             a.Bootstrap = CreateBootstrapPrefab(a);
+            CreateWeapons(a);                    // PART 8: before the player (pistol)
             a.Player = CreatePlayerPrefab(a);
             CreateLuxVehicleAssets(a);   // PART 6: luxury models + paints (BTCAssetFactory.Part6.cs)
             bool lux = HasLuxCars;
@@ -108,6 +118,7 @@ namespace BelowTheCity.EditorTools
                 a.M("Neon_Cyan"), false, "executive", a.M("Car_Underglow"));
             CreatePart2Prefabs(a);
             CreatePart3Prefabs(a);
+            CreatePart8Prefabs(a);               // PART 8: people, enemies, pickups, drivable parked cars
 
             AssetDatabase.SaveAssets();
             return a;
@@ -499,13 +510,14 @@ namespace BelowTheCity.EditorTools
             if (!InstallTeacherVisual(a, visual, bridge, new DriverModeSwitchSettings(switcher, bridge)))   // PART 6: the teacher, if imported
                 InstallCourierVisual(a, visual, bridge, new DriverModeSwitchSettings(switcher, bridge));     // PART 5: Rocketbox courier
             AddPlayerPart2(a, root, pc, input);
+            AddPlayerWeapon(a, root, pc, input, visual);   // PART 8: pistol (aim RMB, fire LMB, reload R)
             EditorUtil.SetLayerRecursive(root, EditorUtil.Layer("Player"));
             AddMapIcon(a, root.transform, "Icon_Player", 7f, a.Arrow, true);   // after the layer pass
             return SavePrefab(root, BTCPaths.Prefabs + "/Player.prefab");
         }
 
         private static GameObject CreateCarPrefab(BTCAssets a, string name, VehicleSettings settings, Material body,
-            Material accent, bool van, string vehicleId, Material underglow = null)
+            Material accent, bool van, string vehicleId, Material underglow = null, bool mapIcon = true)
         {
             var root = new GameObject(name) { tag = "Vehicle" };
             var rb = root.AddComponent<Rigidbody>();
@@ -675,7 +687,9 @@ namespace BelowTheCity.EditorTools
             else root.AddComponent<VehicleFlipRecovery>();
 
             EditorUtil.SetLayerRecursive(root, EditorUtil.Layer("Vehicle"));
-            AddMapIcon(a, root.transform, "Icon_Vehicle", 6f, a.Arrow, true);
+            if (mapIcon) AddMapIcon(a, root.transform, "Icon_Vehicle", 6f, a.Arrow, true);
+            else if (beamL != null || beamR != null)   // PART 8: parked, drivable cars: lights on only while driven
+                EditorUtil.SetRefs(root.AddComponent<HeadlightsWhenDriven>(), "lights", new[] { beamL, beamR }.Where(l => l != null).ToList());
             return SavePrefab(root, $"{BTCPaths.Prefabs}/{name}.prefab");
         }
     }

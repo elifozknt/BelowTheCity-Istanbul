@@ -380,7 +380,7 @@ namespace UnityEditor
     public sealed class TextureImporter : AssetImporter
     {
         public TextureImporterType textureType { get; set; } public TextureWrapMode wrapMode { get; set; } public int anisoLevel { get; set; }
-        public bool mipmapEnabled { get; set; } public bool sRGBTexture { get; set; } public int maxTextureSize { get; set; }
+        public bool mipmapEnabled { get; set; } public bool sRGBTexture { get; set; } public int maxTextureSize { get; set; } public bool alphaIsTransparency { get; set; }
         public TextureImporterCompression textureCompression { get; set; } public bool isReadable { get; set; } public FilterMode filterMode { get; set; }
     }
     public enum AudioSampleRateSetting { PreserveSampleRate, OptimizeSampleRate, OverrideSampleRate }

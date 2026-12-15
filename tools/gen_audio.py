@@ -6,11 +6,12 @@ effects are 16-bit WAV.
 
 Run: python3 tools/gen_audio.py <Assets/_BelowTheCity/Audio>
 """
-import os, sys, subprocess, wave
+import os
+import sys, subprocess, wave
 import numpy as np
 from scipy import signal
 
-ROOT = sys.argv[1] if len(sys.argv) > 1 else "Assets/_BelowTheCity/Audio"
+ROOT = next((a for a in sys.argv[1:] if not a.startswith("--")), "Assets/_BelowTheCity/Audio")
 SR = 44100
 MSR = 32000            # music / ambience sample rate (smaller files, still clean)
 rng = np.random.default_rng(1923)
@@ -371,12 +372,52 @@ def build_sfx():
     sfx("car_scrape", bp(noise(n), 900, 4200, SR) * (0.6 + 0.4 * np.sin(2 * np.pi * 13 * tt)) * np.sin(np.pi * tt / 1.0) ** 0.5, -20.0)
 
 
+def build_sfx_part8():
+    """PART 8: gunfight and side-job sounds (own RNG so the older effects stay byte-identical)."""
+    r8 = np.random.default_rng(808)
+    nz = lambda n: r8.standard_normal(n)
+    for i, (body, crack, tail, name) in enumerate(((95, 0.004, 0.28, "gunshot_1"), (82, 0.005, 0.32, "gunshot_2"))):
+        tt = t_axis(0.9); n = len(tt)
+        snap = hp(nz(n), 1500, SR) * env_exp(n, SR, crack) * 3.0
+        boom = lp(nz(n), 900, SR) * env_exp(n, SR, 0.035) * 2.2 + np.sin(2 * np.pi * np.cumsum(body * np.exp(-tt * 18) + 45) / SR) * env_exp(n, SR, 0.07) * 1.6
+        x = reverb(snap + boom, SR, 1.2, 0.22, 80 + i)[:n] * env_exp(n, SR, tail)
+        sfx(name, x, -12.0)
+    for i in range(2):          # enemy guns: a bit darker and further away
+        tt = t_axis(0.9); n = len(tt)
+        x = lp(hp(nz(n), 300, SR) * env_exp(n, SR, 0.01) * 2 + lp(nz(n), 600, SR) * env_exp(n, SR, 0.05) * 2, 3500 - 600 * i, SR)
+        sfx(f"gunshot_enemy_{i + 1}", reverb(x, SR, 1.5, 0.35, 90 + i)[:n], -15.0)
+    def click(at, n, f, amp):
+        out = np.zeros(n); m = int(0.025 * SR)
+        c = (np.sin(2 * np.pi * f * t_axis(0.025)) + hp(nz(m), 3000, SR) * 0.6) * env_exp(m, SR, 0.004) * amp
+        place(out, c, int(at * SR)); return out
+    n = int(1.3 * SR)
+    sfx("reload", click(0.05, n, 1400, 1) + click(0.12, n, 900, 0.6) + bp(nz(n), 600, 3000, SR) * env_exp(n, SR, 0.08) * 0.15
+        + click(0.85, n, 1700, 1.2) + click(1.0, n, 2200, 1.1), -19.0)
+    n = int(0.12 * SR); sfx("empty_click", click(0.0, n, 2500, 1) + click(0.03, n, 1200, 0.4), -22.0)
+    for i in range(2):
+        n = int(0.35 * SR)
+        x = bp(nz(n), 1200 + 800 * i, 7000, SR) * env_exp(n, SR, 0.02) + np.sin(2 * np.pi * (1800 + 700 * i) * t_axis(0.35)) * env_exp(n, SR, 0.05) * 0.3
+        sfx(f"bullet_impact_{i + 1}", x, -20.0)
+    tt = t_axis(0.09); sfx("hit_marker", np.sin(2 * np.pi * 2400 * tt) * env_exp(len(tt), SR, 0.03) + np.sin(2 * np.pi * 3600 * tt) * env_exp(len(tt), SR, 0.02) * 0.5, -20.0)
+    tt = t_axis(0.45); n = len(tt)
+    sfx("bullet_whiz", bp(nz(n), 1500, 6000, SR) * np.exp(-((tt - 0.12) / 0.06) ** 2) * (1 + 0.5 * np.sin(2 * np.pi * 60 * tt)), -22.0)
+    tt = t_axis(0.9)
+    sfx("job_start", sum(np.sin(2 * np.pi * midi(m) * tt) * env_exp(len(tt), SR, 0.25) * (tt >= k * 0.11) for k, m in enumerate((69, 74, 78))) * 0.5, -18.0)
+    tt = t_axis(1.6)
+    sfx("job_complete", reverb(sum(np.sin(2 * np.pi * midi(m) * tt) * env_exp(len(tt), SR, 0.5) * (tt >= k * 0.12) for k, m in enumerate((72, 76, 79, 84))) * 0.5, SR, 1.4, 0.25, 95)[:len(tt)], -16.0)
+    tt = t_axis(1.1)
+    sfx("job_fail", sum(np.sin(2 * np.pi * midi(m) * tt) * env_exp(len(tt), SR, 0.35) * (tt >= k * 0.2) for k, m in enumerate((67, 63, 58))) * 0.5, -18.0)
+
+
 def main():
+    if "--part8" in sys.argv:
+        build_sfx_part8(); print("PART 8 sfx done"); return
     for name, fn in (("music_istanbul", music_istanbul), ("music_metro", music_metro), ("music_district", music_district), ("music_finale", music_finale)):
         x = fn(); write_ogg(os.path.join(ROOT, "Music", name + ".ogg"), x, MSR, 5); print(name, round(len(x) / MSR, 1), "s")
     for name, fn in (("amb_city", amb_city), ("amb_sea", amb_sea), ("amb_metro", amb_metro), ("amb_district", amb_district)):
         x = fn(); write_ogg(os.path.join(ROOT, "Ambience", name + ".ogg"), x, MSR, 3); print(name, round(len(x) / MSR, 1), "s")
     build_sfx()
+    build_sfx_part8()
     print("sfx:", sorted(os.listdir(os.path.join(ROOT, "SFX"))))
 
 

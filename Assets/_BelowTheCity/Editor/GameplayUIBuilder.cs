@@ -37,7 +37,7 @@ namespace BelowTheCity.EditorTools
             // ---- Controls hint (bottom left)
             var hint = UIFactory.Text("ControlsHint", t,
                 "<b>WASD</b> yürü • <b>Shift</b> koş • <b>Space</b> zıpla • <b>Fare/Touchpad/Oklar</b> kamera • <b>Tekerlek</b> yakınlaş • <b>E</b> etkileşim • <b>F</b> araç\n" +
-                "<b>Q</b> tara • <b>Sol tık</b> fırlat • <b>Tab</b> telefon • <b>M</b> harita • <b>Esc</b> duraklat • Araçta: <b>W/S</b> gaz/fren • <b>A/D</b> yön • <b>Space</b> el freni • <b>H</b> korna • <b>R</b> devrilen aracı düzelt",
+                "<b>Sağ tık</b> nişan • <b>Sol tık</b> ateş/fırlat • <b>R</b> şarjör • <b>Q</b> tara • <b>Tab</b> telefon • <b>M</b> harita • <b>Esc</b> duraklat • Araçta: <b>W/S</b> gaz/fren • <b>A/D</b> yön • <b>Space</b> el freni • <b>H</b> korna • <b>R</b> devrilen aracı düzelt",
                 20f, new Color(1f, 1f, 1f, 0.75f), TextAlignmentOptions.BottomLeft);
             Anchor(hint.rectTransform, new Vector2(0f, 0f), new Vector2(0.75f, 0f), new Vector2(40f, 24f), new Vector2(0f, 84f));
             hint.fontSize = 17f;
@@ -45,6 +45,7 @@ namespace BelowTheCity.EditorTools
 
             // ---- PART 2 HUD (mission, minimap, GPS, phone, prompts...)
             GameplayHUDBuilder.Build(a, canvas, player, mapCenter, mapSize);
+            CombatHUDBuilder.Build(canvas, player);   // PART 8: crosshair, ammo, side jobs, reputation
             ChapterBuilder.BuildGameplayHUD(a, canvas);   // PART 5: chapter card, step list, sat-nav, countdown
 
             // ---- Pause menu

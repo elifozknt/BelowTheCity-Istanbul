@@ -35,6 +35,12 @@ namespace BelowTheCity.Combat
         private void Awake()
         {
             instance = this;
+            if (tracerMaterial == null)
+            {
+                // scenes without a placed ShotEffects (metro, District Zero): a built-in shader that is always in builds
+                var sh = Shader.Find("Sprites/Default");
+                if (sh != null) tracerMaterial = new Material(sh) { color = new Color(1f, 0.85f, 0.55f) };
+            }
             for (int i = 0; i < tracerPool; i++)
             {
                 var go = new GameObject("Tracer");

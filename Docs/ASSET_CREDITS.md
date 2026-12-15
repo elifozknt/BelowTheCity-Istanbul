@@ -8,11 +8,13 @@ Tek üçüncü taraf asset ana karakterdir (**Microsoft Rocketbox, MIT**, aşağ
 | Asset | Nasıl üretildi | Projede yolu | Lisans |
 |---|---|---|---|
 | **Ana karakter (kurye)**: model + 10 animasyon | Microsoft Rocketbox Avatar Library — `Male_Adult_04` ve `m_*` animasyonları. https://github.com/microsoft/Microsoft-Rocketbox · Albedo dokusu `tools/recolor_courier.py` ile yeniden renklendirildi (beyaz tişört, siyah kot, beyaz ayakkabı); kart askısı ve güneş gözlüğü kodla eklendi | `Art/Characters/Courier`, `Art/Animations/Rocketbox` | **MIT** (© 2020 Microsoft). Lisans metni klasörlerde: `LICENSE_Microsoft_Rocketbox_MIT.md` |
+| **Siviller ve düşmanlar (PART 8)**: 11 model + 8 kadın animasyonu | Microsoft Rocketbox Avatar Library — `Male_Adult_02/06/10`, `Female_Adult_01/05/09`, `Business_Male_02`, `Business_Female_01`, `Security_Male_01`, `Security_Female_01`, `Military_Male_01` ve `f_*` animasyonları. Dokular 1024 px'e küçültüldü | `Art/Characters/People`, `Art/Animations/Rocketbox/RB_f_*` | **MIT** (© 2020 Microsoft). Lisans metni: `Art/Characters/People/LICENSE_Microsoft_Rocketbox_MIT.md` |
+| Silahlar, mermi/ilk yardım/paket kutuları, yarış kapıları (PART 8) | Editör kodu (`BTCAssetFactory.Part8.cs`, `SideJobsBuilder.cs`) | prefab'lar | CC0 (proje) |
 | Tüm geometri (şehir, metro, District Zero, araçlar, NPC gövdeleri) | Editör kodu (`Editor/*Builder*.cs`, `BTCAssetFactory*.cs`). Küpler dünya ölçülü UV ile (`BoxMeshLibrary`) | sahneler, `Models/Generated` | CC0 (proje) |
 | 11 doku seti: albedo, normal, emission | `tools/gen_textures.py`: numpy ile prosedürel gürültü, Voronoi ve tuğla desenleri | `Art/Textures/T_*.png` | CC0 (proje) |
 | 4 müzik döngüsü | `tools/gen_audio.py`: Karplus-Strong telli, sentez pad, davul. Hicaz makamı esinli melodi | `Audio/Music/*.ogg` | CC0 (proje) |
 | 4 ambiyans döngüsü | `tools/gen_audio.py`: filtrelenmiş gürültü + sentez olaylar | `Audio/Ambience/*.ogg` | CC0 (proje) |
-| 35 ses efekti | `tools/gen_audio.py` | `Audio/SFX/*.wav` | CC0 (proje) |
+| 48 ses efekti (PART 8: silah, şarjör, isabet, mermi vızıltısı, iş başlangıç/bitiş) | `tools/gen_audio.py` | `Audio/SFX/*.wav` | CC0 (proje) |
 | Skybox, post-process profilleri, materyaller | Editör kodu | `Materials/Generated`, `Settings/Rendering` | CC0 (proje) |
 | Font: LiberationSans SDF | TextMeshPro ile gelir | Unity paketi | SIL OFL 1.1 |
 | Unity paketleri (URP, Input System, Cinemachine, AI Navigation, TMP) | Unity Package Manager | `Packages/` | Unity Companion License |
@@ -53,6 +55,7 @@ Tek üçüncü taraf asset ana karakterdir (**Microsoft Rocketbox, MIT**, aşağ
 | Asset | Yazar | Bağlantı | Lisans | Projede yolu | Değişiklik |
 |---|---|---|---|---|---|
 | Male_Adult_04 + 10 animasyon | Microsoft (Rocketbox) | https://github.com/microsoft/Microsoft-Rocketbox | MIT | `Art/Characters/Courier`, `Art/Animations/Rocketbox` | Renk düzenlemesi, aksesuar, Generic rig içe aktarma |
+| 11 karakter + 8 kadın animasyonu (PART 8) | Microsoft (Rocketbox) | https://github.com/microsoft/Microsoft-Rocketbox | MIT | `Art/Characters/People`, `Art/Animations/Rocketbox/RB_f_*` | Doku küçültme, Generic rig içe aktarma, URP materyalleri |
 | Lüks sedan, VIP minibüs, 21" tekerlek (LOD0/LOD1) | Bu proje | `tools/gen_cars_blender.py` | CC0 (projede üretildi) | `Art/Vehicles` | — |
 | Bina cephe dokuları (4 stil, albedo/normal/emission) | Bu proje | `tools/gen_facades.py` | CC0 (projede üretildi) | `Art/Textures/T_Facade*` | — |
 | Kaza, sürtme ve cam sesleri | Bu proje | `tools/gen_audio.py` | CC0 (projede üretildi) | `Audio/SFX/car_*`, `glass_break` | — |

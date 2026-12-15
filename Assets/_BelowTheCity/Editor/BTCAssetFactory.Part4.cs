@@ -202,7 +202,19 @@ namespace BelowTheCity.EditorTools
                 S(SoundId.CarBump, 0.85f, 1f, 40f, "car_bump_1", "car_bump_2"),
                 S(SoundId.GlassBreak, 0.9f, 1f, 35f, "glass_break"),
                 S(SoundId.CarScrape, 0.7f, 1f, 30f, "car_scrape"),
+                // PART 8: gunfights + side jobs
+                S(SoundId.Gunshot, 1f, 0.7f, 90f, "gunshot_1", "gunshot_2"),
+                S(SoundId.GunshotEnemy, 0.9f, 1f, 110f, "gunshot_enemy_1", "gunshot_enemy_2"),
+                S(SoundId.Reload, 0.8f, 0.8f, 15f, "reload"),
+                S(SoundId.EmptyClick, 0.8f, 0.8f, 10f, "empty_click"),
+                S(SoundId.BulletImpact, 0.7f, 1f, 30f, "bullet_impact_1", "bullet_impact_2"),
+                S(SoundId.HitMarker, 0.6f, 0f, 10f, "hit_marker"),
+                S(SoundId.BulletWhiz, 0.8f, 1f, 15f, "bullet_whiz"),
+                S(SoundId.JobStart, 0.8f, 0f, 10f, "job_start"),
+                S(SoundId.JobComplete, 0.9f, 0f, 10f, "job_complete"),
+                S(SoundId.JobFail, 0.9f, 0f, 10f, "job_fail"),
             };
+            foreach (var s in lib.sounds) if (s.id == SoundId.Gunshot || s.id == SoundId.GunshotEnemy || s.id == SoundId.BulletImpact) s.cooldown = 0.03f;
             foreach (var s in lib.sounds) if (s.id == SoundId.Firework || s.id == SoundId.Footstep) s.cooldown = 0.08f;
             foreach (var s in lib.sounds) if (s.id == SoundId.CarCrash || s.id == SoundId.CarBump) s.cooldown = 0.12f;
             foreach (var s in lib.sounds) if (s.id == SoundId.UIClick || s.id == SoundId.Notify || s.id == SoundId.Capture) s.pitch = Vector2.one;

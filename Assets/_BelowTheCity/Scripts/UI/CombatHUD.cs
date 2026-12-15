@@ -16,7 +16,7 @@ namespace BelowTheCity.UI
         [SerializeField] private PlayerWeapon weapon;
         [SerializeField] private RectTransform crosshair;
         [SerializeField] private Image[] crosshairBars = new Image[0];
-        [SerializeField] private Image hitMarker;
+        [SerializeField] private Graphic hitMarker;
         [SerializeField] private TMP_Text ammo;
         [SerializeField] private GameObject jobRoot;
         [SerializeField] private TMP_Text jobTitle;
@@ -27,6 +27,9 @@ namespace BelowTheCity.UI
         private float hitUntil;
         private bool lastKill;
         private int lastRep = -1;
+        private int lastMag = -1, lastReserve = -1, lastProgress = -1, lastSecond = -1;
+        private bool lastReloading;
+        private JobStep lastStep;
 
         private void OnEnable()
         {
@@ -75,24 +78,34 @@ namespace BelowTheCity.UI
             if (ammo != null)
             {
                 ammo.gameObject.SetActive(weapon != null && !driving);
-                if (weapon != null)
-                    ammo.text = weapon.IsReloading ? "DOLDURULUYOR…" : $"{weapon.Magazine} <size=70%>/ {weapon.Reserve}</size>";
+                if (weapon != null && (weapon.Magazine != lastMag || weapon.Reserve != lastReserve || weapon.IsReloading != lastReloading))
+                {
+                    lastMag = weapon.Magazine; lastReserve = weapon.Reserve; lastReloading = weapon.IsReloading;
+                    ammo.text = lastReloading ? "DOLDURULUYOR…" : $"{lastMag} <size=70%>/ {lastReserve}</size>";
+                }
             }
 
             var jm = SideJobManager.Instance;
             bool job = jm != null && jm.Active != null;
             if (jobRoot != null && jobRoot.activeSelf != job) jobRoot.SetActive(job);
+            if (!job) { lastStep = null; lastProgress = -1; lastSecond = -1; }
             if (job)
             {
                 var s = jm.CurrentStep;
-                if (jobTitle != null) jobTitle.text = "YAN İŞ · " + jm.Active.title;
-                if (jobStep != null && s != null)
-                    jobStep.text = s.count > 1 ? $"{s.text}  <color=#5CF2E0>{jm.Progress}/{s.count}</color>" : s.text;
+                if (s != lastStep || jm.Progress != lastProgress)
+                {
+                    lastStep = s; lastProgress = jm.Progress;
+                    if (jobTitle != null) jobTitle.text = "YAN İŞ · " + jm.Active.title;
+                    if (jobStep != null && s != null)
+                        jobStep.text = s.count > 1 ? $"{s.text}  <color=#5CF2E0>{jm.Progress}/{s.count}</color>" : s.text;
+                }
                 if (jobTimer != null)
                 {
                     jobTimer.gameObject.SetActive(jm.Remaining >= 0f);
-                    if (jm.Remaining >= 0f)
+                    int sec = Mathf.CeilToInt(jm.Remaining);
+                    if (jm.Remaining >= 0f && sec != lastSecond)
                     {
+                        lastSecond = sec;
                         jobTimer.text = ObjectiveTimerHUD.Format(jm.Remaining);
                         jobTimer.color = jm.Remaining < 15f ? new Color(1f, 0.3f, 0.25f) : new Color(1f, 0.85f, 0.35f);
                     }

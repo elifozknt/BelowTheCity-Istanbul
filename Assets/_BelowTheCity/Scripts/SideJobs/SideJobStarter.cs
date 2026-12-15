@@ -17,7 +17,11 @@ namespace BelowTheCity.SideJobs
         public bool CanInteract(GameObject interactor) =>
             job != null && SideJobManager.Instance != null && SideJobManager.Instance.Active == null;
 
-        public void Interact(GameObject interactor) => SideJobManager.Instance?.StartJob(job);
+        public void Interact(GameObject interactor)
+        {
+            var m = SideJobManager.Instance;
+            if (m != null) m.StartJob(job);
+        }
 
         public void SetVisible(bool on)
         {

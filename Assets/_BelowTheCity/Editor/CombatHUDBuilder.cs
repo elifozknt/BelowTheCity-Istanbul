@@ -1,0 +1,82 @@
+using BelowTheCity.Combat;
+using BelowTheCity.UI;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace BelowTheCity.EditorTools
+{
+    /// <summary>PART 8 HUD: crosshair + hit marker (centre), ammo (bottom-right, where the speedometer shows while driving),
+    /// side-job panel (left) and reputation stars.</summary>
+    internal static class CombatHUDBuilder
+    {
+        public static void Build(Canvas canvas, GameObject player)
+        {
+            var t = canvas.transform;
+            var weapon = player.GetComponent<PlayerWeapon>();
+
+            // ---- crosshair: 4 bars around the centre, gap = current spread
+            var cross = UIFactory.Rect("Crosshair", t, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-40f, -40f), new Vector2(40f, 40f));
+            var bars = new Image[4];
+            for (int i = 0; i < 4; i++)
+            {
+                bool vertical = i < 2;
+                var bar = UIFactory.Panel("Bar" + i, cross, Color.white, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                    vertical ? new Vector2(-1.5f, -7f) : new Vector2(-7f, -1.5f), vertical ? new Vector2(1.5f, 7f) : new Vector2(7f, 1.5f));
+                bar.raycastTarget = false;
+                bars[i] = bar;
+            }
+            var dot = UIFactory.Panel("Dot", cross, new Color(1f, 1f, 1f, 0.9f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-1.5f, -1.5f), new Vector2(1.5f, 1.5f));
+            dot.raycastTarget = false;
+
+            var hitRt = UIFactory.Rect("HitMarker", t, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-14f, -14f), new Vector2(14f, 14f));
+            var hit = UIFactory.Text("X", hitRt, "X", 30f, Color.white, TextAlignmentOptions.Center, FontStyles.Bold);
+            Stretch(hit.rectTransform);
+            hit.raycastTarget = false;
+            hit.enabled = false;   // CombatHUD flashes it on a hit
+
+            // ---- ammo
+            var ammo = UIFactory.Text("Ammo", t, "12 / 60", 54f, UIFactory.TextMain, TextAlignmentOptions.BottomRight, FontStyles.Bold);
+            ammo.rectTransform.anchorMin = ammo.rectTransform.anchorMax = new Vector2(1f, 0f);
+            ammo.rectTransform.offsetMin = new Vector2(-380f, 40f);
+            ammo.rectTransform.offsetMax = new Vector2(-40f, 120f);
+            ammo.raycastTarget = false;
+
+            var rep = UIFactory.Text("Reputation", t, "", 22f, new Color(1f, 0.82f, 0.3f), TextAlignmentOptions.BottomRight, FontStyles.Bold);
+            rep.rectTransform.anchorMin = rep.rectTransform.anchorMax = new Vector2(1f, 0f);
+            rep.rectTransform.offsetMin = new Vector2(-460f, 196f);
+            rep.rectTransform.offsetMax = new Vector2(-40f, 230f);
+            rep.raycastTarget = false;
+
+            // ---- side-job panel (left, mid-height)
+            var job = UIFactory.Panel("SideJobPanel", t, new Color(0.08f, 0.05f, 0.0f, 0.72f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
+                new Vector2(30f, 10f), new Vector2(580f, 150f));
+            job.raycastTarget = false;
+            var title = UIFactory.Text("Title", job.transform, "YAN İŞ", 22f, new Color(1f, 0.8f, 0.25f), TextAlignmentOptions.TopLeft, FontStyles.Bold);
+            Stretch(title.rectTransform, new Vector2(0f, 0.62f), Vector2.one, new Vector2(18f, 0f), new Vector2(-110f, -8f));
+            var step = UIFactory.Text("Step", job.transform, "", 21f, UIFactory.TextMain, TextAlignmentOptions.TopLeft);
+            Stretch(step.rectTransform, Vector2.zero, new Vector2(1f, 0.64f), new Vector2(18f, 8f), new Vector2(-18f, 0f));
+            var timer = UIFactory.Text("Timer", job.transform, "", 30f, new Color(1f, 0.85f, 0.35f), TextAlignmentOptions.TopRight, FontStyles.Bold);
+            Stretch(timer.rectTransform, new Vector2(0.7f, 0.6f), Vector2.one, Vector2.zero, new Vector2(-16f, -6f));
+            job.gameObject.SetActive(false);
+
+            var hud = canvas.gameObject.AddComponent<CombatHUD>();
+            EditorUtil.SetRef(hud, "weapon", weapon);
+            EditorUtil.SetRef(hud, "crosshair", cross);
+            EditorUtil.SetRefs(hud, "crosshairBars", bars);
+            EditorUtil.SetRef(hud, "hitMarker", hit);
+            EditorUtil.SetRef(hud, "ammo", ammo);
+            EditorUtil.SetRef(hud, "jobRoot", job.gameObject);
+            EditorUtil.SetRef(hud, "jobTitle", title);
+            EditorUtil.SetRef(hud, "jobStep", step);
+            EditorUtil.SetRef(hud, "jobTimer", timer);
+            EditorUtil.SetRef(hud, "reputation", rep);
+        }
+
+        private static void Stretch(RectTransform rt) => Stretch(rt, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        private static void Stretch(RectTransform rt, Vector2 min, Vector2 max, Vector2 offMin, Vector2 offMax)
+        {
+            rt.anchorMin = min; rt.anchorMax = max; rt.offsetMin = offMin; rt.offsetMax = offMax;
+        }
+    }
+}

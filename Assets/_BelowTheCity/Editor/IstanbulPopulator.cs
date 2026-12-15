@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using BelowTheCity.AI;
 using BelowTheCity.Core;
 using BelowTheCity.Interaction;
@@ -26,6 +27,7 @@ namespace BelowTheCity.EditorTools
             Checkpoints(gameplay);
             Throwables(a, gameplay);
             DualWorld(a, env, gameplay);
+            SideJobsBuilder.Build(a, gameplay);   // PART 8: side jobs, gunfights, chases, races, deliveries
         }
 
         // ================================================================ PART 3: Dual World reactions on the surface
@@ -146,7 +148,10 @@ namespace BelowTheCity.EditorTools
             for (int i = 0; i < 16; i++)
             {
                 var p = points[rng.Next(points.Count)];
-                var npc = Spawn(a.Civilian, root, p + new Vector3((float)rng.NextDouble() - 0.5f, 0f, (float)rng.NextDouble() - 0.5f),
+                var prefab = a.CivilianVariants != null && a.CivilianVariants.Length > 0
+                    ? a.CivilianVariants[i % a.CivilianVariants.Length]   // PART 8: real people, every model in turn
+                    : a.Civilian;
+                var npc = Spawn(prefab, root, p + new Vector3((float)rng.NextDouble() - 0.5f, 0f, (float)rng.NextDouble() - 0.5f),
                     Quaternion.Euler(0f, rng.Next(360), 0f));
                 npc.name = "Civilian_" + names[i];
                 var brain = npc.GetComponent<CivilianBrain>();
@@ -157,7 +162,9 @@ namespace BelowTheCity.EditorTools
             }
 
             // Mission NPC: Kemal Usta waits at the pier
-            var kemal = Spawn(a.Civilian, root, new Vector3(-27f, 0.15f, 39.2f), Quaternion.Euler(0f, 90f, 0f));
+            var kemalPrefab = a.CivilianVariants != null ? a.CivilianVariants.FirstOrDefault(v => v != null && v.name.EndsWith("Male_Adult_10")) : null;   // PART 8: older man
+            if (kemalPrefab == null) kemalPrefab = a.Civilian;
+            var kemal = Spawn(kemalPrefab, root, new Vector3(-27f, 0.15f, 39.2f), Quaternion.Euler(0f, 90f, 0f));
             kemal.name = "Civilian_KemalUsta (receiver)";
             var kb = kemal.GetComponent<CivilianBrain>();
             EditorUtil.SetRef(kb, "profile", a.ShopkeeperProfile);
