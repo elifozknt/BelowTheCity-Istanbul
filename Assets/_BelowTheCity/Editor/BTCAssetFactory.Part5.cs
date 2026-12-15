@@ -28,6 +28,9 @@ namespace BelowTheCity.EditorTools
             ("m_idle_neutral_01", true), ("m_idle_look_around_01", true), ("m_walk_neutral_01", true), ("m_walk_fast_01", true),
             ("m_run_slow_01", true), ("m_run_fast_01", true), ("m_sit_chair_idle_neutral_01", true),
             ("m_cell_phone_textmessage", true), ("m_cheer_01", true), ("m_crouch_in", false),
+            // PART 8: female set for the women civilians / guards
+            ("f_idle_neutral_01", true), ("f_walk_neutral_01", true), ("f_walk_fast_01", true), ("f_run_slow_01", true),
+            ("f_run_fast_01", true), ("f_sit_chair_idle_neutral_01", true), ("f_cell_phone_textmessage", true), ("f_cheer_01", true),
         };
 
         // ---------------------------------------------------------------- import
@@ -140,9 +143,11 @@ namespace BelowTheCity.EditorTools
 
         // ---------------------------------------------------------------- animator
 
-        private static AnimatorController CreateCourierController()
+        private static AnimatorController CreateCourierController() => CreateRocketboxController(BTCPaths.Animations + "/AC_Courier.controller", "m");
+
+        /// <summary>PART 8: same graph for male ("m_") and female ("f_") Rocketbox clips.</summary>
+        internal static AnimatorController CreateRocketboxController(string path, string g)
         {
-            string path = BTCPaths.Animations + "/AC_Courier.controller";
             AssetDatabase.DeleteAsset(path);   // generated: rebuilt every setup run
             var ac = AnimatorController.CreateAnimatorControllerAtPath(path);
             ac.AddParameter("Speed", AnimatorControllerParameterType.Float);
@@ -168,15 +173,15 @@ namespace BelowTheCity.EditorTools
                 children[children.Length - 1].timeScale = timeScale;
                 tree.children = children;
             }
-            Child("m_idle_neutral_01", 0f, 1f);
-            Child("m_walk_neutral_01", 1.0f, 1f);
-            Child("m_walk_fast_01", 1.5f, 1f);
-            Child("m_run_slow_01", 2.2f, 2.2f / 2.41f);    // player walk speed (2.2 m/s) = light jog
-            Child("m_run_fast_01", 5.5f, 5.5f / 5.84f);    // player run speed
+            Child(g + "_idle_neutral_01", 0f, 1f);
+            Child(g + "_walk_neutral_01", 1.0f, 1f);
+            Child(g + "_walk_fast_01", 1.5f, 1f);
+            Child(g + "_run_slow_01", 2.2f, 2.2f / 2.41f);    // player walk speed (2.2 m/s) = light jog
+            Child(g + "_run_fast_01", 5.5f, 5.5f / 5.84f);    // player run speed
             sm.defaultState = loco;
 
             var air = sm.AddState("Airborne", new Vector3(320f, 60f, 0f));
-            air.motion = Clip("m_run_fast_01");
+            air.motion = Clip(g + "_run_fast_01");
             air.speed = 0.25f;
             var toAir = sm.AddAnyStateTransition(air);
             toAir.AddCondition(AnimatorConditionMode.If, 0f, "Jump");
@@ -188,7 +193,7 @@ namespace BelowTheCity.EditorTools
             land.AddCondition(AnimatorConditionMode.If, 0f, "Grounded");
 
             var drive = sm.AddState("Driving", new Vector3(320f, 160f, 0f));
-            drive.motion = Clip("m_sit_chair_idle_neutral_01");
+            drive.motion = Clip(g + "_sit_chair_idle_neutral_01");
             var toDrive = sm.AddAnyStateTransition(drive);
             toDrive.AddCondition(AnimatorConditionMode.If, 0f, "Driving");
             toDrive.duration = 0.25f;
@@ -198,7 +203,7 @@ namespace BelowTheCity.EditorTools
             leave.duration = 0.2f;
 
             var phone = sm.AddState("Phone", new Vector3(320f, 260f, 0f));
-            phone.motion = Clip("m_cell_phone_textmessage");
+            phone.motion = Clip(g + "_cell_phone_textmessage");
             var toPhone = loco.AddTransition(phone);
             toPhone.AddCondition(AnimatorConditionMode.If, 0f, "Phone");
             toPhone.AddCondition(AnimatorConditionMode.Less, 0.2f, "Speed");
@@ -211,7 +216,7 @@ namespace BelowTheCity.EditorTools
             walkAway.duration = 0.2f;
 
             var cheer = sm.AddState("Cheer", new Vector3(320f, 360f, 0f));
-            cheer.motion = Clip("m_cheer_01");
+            cheer.motion = Clip(g + "_cheer_01");
             var toCheer = sm.AddAnyStateTransition(cheer);
             toCheer.AddCondition(AnimatorConditionMode.If, 0f, "Cheer");
             toCheer.duration = 0.3f;

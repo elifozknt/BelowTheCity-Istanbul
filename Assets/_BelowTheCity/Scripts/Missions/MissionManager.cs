@@ -37,6 +37,9 @@ namespace BelowTheCity.Missions
 
         private ObjectiveDefinition timedFor;
 
+        /// <summary>PART 8: SideJobManager points the GPS at its own targets while a job runs.</summary>
+        public static Func<Vector3?> MarkerOverride;
+
         private WorldStateManager World => WorldStateManager.Instance;
 
         private void OnEnable()
@@ -184,6 +187,9 @@ namespace BelowTheCity.Missions
         public bool TryGetMarkerPosition(out Vector3 position)
         {
             position = default;
+            // PART 8: a running side job (Yan İş) owns the GPS, the marker and the beacon
+            var over = MarkerOverride != null ? MarkerOverride() : null;
+            if (over.HasValue) { position = over.Value; return true; }
             var objective = CurrentObjective;
             if (objective == null || !MissionTarget.TryGet(objective.MarkerId, out var target)) return false;
             position = target.MarkerPosition;

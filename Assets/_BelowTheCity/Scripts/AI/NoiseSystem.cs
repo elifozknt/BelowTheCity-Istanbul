@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace BelowTheCity.AI
 {
-    public enum NoiseType { Footstep, Landing, Distraction, Vehicle, Horn, Scanner }
+    public enum NoiseType { Footstep, Landing, Distraction, Vehicle, Horn, Scanner, Gunshot }
 
     public readonly struct NoiseEvent
     {
@@ -21,7 +21,7 @@ namespace BelowTheCity.AI
         }
 
         /// <summary>Loud, alarming sounds (civilians flee from these).</summary>
-        public bool IsAlarming => Type == NoiseType.Horn || Type == NoiseType.Distraction || Type == NoiseType.Scanner;
+        public bool IsAlarming => Type == NoiseType.Horn || Type == NoiseType.Distraction || Type == NoiseType.Scanner || Type == NoiseType.Gunshot;
     }
 
     /// <summary>

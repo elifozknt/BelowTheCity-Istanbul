@@ -12,7 +12,8 @@ namespace BelowTheCity.Audio
         MenderBeep, NodeRepaired, CellInsert, BarrierDown, CoreAwake,
         Firework, Checkpoint, MissionComplete, GameOver, Victory,
         Horn, Damage,
-        CarCrash, CarBump, GlassBreak, CarScrape   // PART 6 (appended: serialized as ints)
+        CarCrash, CarBump, GlassBreak, CarScrape,  // PART 6 (appended: serialized as ints)
+        Gunshot, GunshotEnemy, Reload, EmptyClick, BulletImpact, HitMarker, JobStart, JobComplete, JobFail, BulletWhiz   // PART 8
     }
 
     public enum MusicId { None, Istanbul, Metro, DistrictZero, Finale }

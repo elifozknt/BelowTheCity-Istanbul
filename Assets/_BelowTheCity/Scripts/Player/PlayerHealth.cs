@@ -84,5 +84,16 @@ namespace BelowTheCity.Player
             Died?.Invoke();
             if (diedChannel != null) diedChannel.Raise();
         }
+
+        /// <summary>PART 8: first-aid kit.</summary>
+        public void Heal(float amount)
+        {
+            if (!IsAlive || amount <= 0f) return;
+            current = Mathf.Min(maxHealth, current + amount);
+            HealthChanged?.Invoke(current, maxHealth);
+        }
+
+        /// <summary>PART 8: the last damage came from a gun / NPC (for the damage-direction HUD).</summary>
+        public float LastDamageTime => lastDamageTime;
     }
 }

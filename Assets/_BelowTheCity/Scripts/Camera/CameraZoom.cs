@@ -15,6 +15,9 @@ namespace BelowTheCity.CameraSystem
         [SerializeField, Min(0.1f)] private float smoothing = 10f;
 
         private float targetDistance;
+        [Tooltip("PART 8: camera distance while aiming a gun (over the shoulder).")]
+        [SerializeField, Min(0.5f)] private float aimDistance = 1.7f;
+        public bool Aiming { get; set; }
 
         private void Start()
         {
@@ -33,7 +36,8 @@ namespace BelowTheCity.CameraSystem
                 targetDistance = Mathf.Clamp(targetDistance - notches * step, distanceRange.x, distanceRange.y);
             }
 
-            follow.CameraDistance = Mathf.Lerp(follow.CameraDistance, targetDistance, 1f - Mathf.Exp(-smoothing * Time.deltaTime));
+            float goal = Aiming ? Mathf.Min(aimDistance, targetDistance) : targetDistance;
+            follow.CameraDistance = Mathf.Lerp(follow.CameraDistance, goal, 1f - Mathf.Exp(-smoothing * 1.5f * Time.deltaTime));
         }
     }
 }

@@ -42,6 +42,8 @@ namespace BelowTheCity.Player
         public float PlanarSpeed => planarVelocity.magnitude;
         public bool IsGrounded => isGrounded;
         public bool IsSprinting { get; private set; }
+        /// <summary>PART 8: while aiming, the body faces the camera (strafe) instead of the walking direction.</summary>
+        public float? AimYaw { get; set; }
         public PlayerMotorSettings Settings => settings;
 
         /// <summary>Zıplama başladığında (animasyon/ses dinler).</summary>
@@ -145,6 +147,12 @@ namespace BelowTheCity.Player
         // ---------------------------------------------------------------------
         private void RotateTowards(Vector3 desired)
         {
+            if (AimYaw.HasValue)
+            {
+                float aimed = Mathf.SmoothDampAngle(transform.eulerAngles.y, AimYaw.Value, ref turnVelocity, 0.04f);
+                transform.rotation = Quaternion.Euler(0f, aimed, 0f);
+                return;
+            }
             // Hareket yoksa dönme (yoksa karakter durunca kuzeye döner)
             if (desired.sqrMagnitude < 0.01f) return;
 

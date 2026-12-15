@@ -19,7 +19,7 @@ namespace BelowTheCity.Input
         [SerializeField] private InputActionAsset actions;
 
         private InputActionMap playerMap, vehicleMap;
-        private InputAction move, look, lookKeys, zoom, sprint, jump, interact, enterVehicle, scan, map, phone, throwAction;
+        private InputAction move, look, lookKeys, zoom, sprint, jump, interact, enterVehicle, scan, map, phone, throwAction, fire, aim, reload;
         private InputAction throttle, steer, handbrake, exitVehicle, vehicleLook, horn, vehicleMapToggle, resetVehicle;
         private ControlMode mode = ControlMode.OnFoot;
 
@@ -68,6 +68,10 @@ namespace BelowTheCity.Input
         public event Action MapPressed;
         public event Action PhonePressed;
         public event Action ThrowPressed;
+        /// <summary>PART 8: gunplay.</summary>
+        public event Action FirePressed, ReloadPressed;
+        public bool FireHeld => fire != null && fire.IsPressed();
+        public bool AimHeld => aim != null && aim.IsPressed();
         public event Action HornPressed;
         public event Action ResetVehiclePressed;   // PART 6: R / D-pad down puts a flipped car back on its wheels
 
@@ -95,6 +99,9 @@ namespace BelowTheCity.Input
             map = playerMap.FindAction("Map", true);
             phone = playerMap.FindAction("Phone", true);
             throwAction = playerMap.FindAction("Throw", true);
+            fire = playerMap.FindAction("Fire", false);
+            aim = playerMap.FindAction("Aim", false);
+            reload = playerMap.FindAction("Reload", false);
 
             throttle = vehicleMap.FindAction("Throttle", true);
             steer = vehicleMap.FindAction("Steer", true);
@@ -117,6 +124,8 @@ namespace BelowTheCity.Input
             vehicleMapToggle.performed += OnMap;
             phone.performed += OnPhone;
             throwAction.performed += OnThrow;
+            if (fire != null) fire.performed += OnFire;
+            if (reload != null) reload.performed += OnReload;
             horn.performed += OnHorn;
             if (resetVehicle != null) resetVehicle.performed += OnResetVehicle;
             if (GameManager.Instance != null) GameManager.Instance.StateChanged += OnGameStateChanged;
@@ -134,6 +143,8 @@ namespace BelowTheCity.Input
             vehicleMapToggle.performed -= OnMap;
             phone.performed -= OnPhone;
             throwAction.performed -= OnThrow;
+            if (fire != null) fire.performed -= OnFire;
+            if (reload != null) reload.performed -= OnReload;
             horn.performed -= OnHorn;
             if (resetVehicle != null) resetVehicle.performed -= OnResetVehicle;
             if (GameManager.Instance != null) GameManager.Instance.StateChanged -= OnGameStateChanged;
@@ -165,6 +176,8 @@ namespace BelowTheCity.Input
         private void OnMap(InputAction.CallbackContext _) => MapPressed?.Invoke();
         private void OnPhone(InputAction.CallbackContext _) => PhonePressed?.Invoke();
         private void OnThrow(InputAction.CallbackContext _) => ThrowPressed?.Invoke();
+        private void OnFire(InputAction.CallbackContext _) => FirePressed?.Invoke();
+        private void OnReload(InputAction.CallbackContext _) => ReloadPressed?.Invoke();
         private void OnHorn(InputAction.CallbackContext _) => HornPressed?.Invoke();
         private void OnResetVehicle(InputAction.CallbackContext _) => ResetVehiclePressed?.Invoke();
     }

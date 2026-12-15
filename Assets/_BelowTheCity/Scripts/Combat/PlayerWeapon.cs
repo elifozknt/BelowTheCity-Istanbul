@@ -1,0 +1,232 @@
+using System;
+using BelowTheCity.AI;
+using BelowTheCity.Audio;
+using BelowTheCity.Core;
+using BelowTheCity.Input;
+using BelowTheCity.Interaction;
+using BelowTheCity.Interfaces;
+using BelowTheCity.Player;
+using UnityEngine;
+
+namespace BelowTheCity.Combat
+{
+    /// <summary>
+    /// PART 8: the courier's pistol. Right mouse / LT = aim over the shoulder (body turns with the camera),
+    /// left mouse / RT = fire (also from the hip), R / B = reload.
+    /// Shots go where the crosshair points: a camera ray finds the target point, then a ray from the muzzle
+    /// checks what is really hit (no shooting through the corner you hide behind).
+    /// </summary>
+    public sealed class PlayerWeapon : MonoBehaviour
+    {
+        [SerializeField] private WeaponDefinition weapon;
+        [SerializeField] private PlayerInputReader input;
+        [SerializeField] private PlayerController controller;
+        [SerializeField] private PlayerInteractor interactor;
+        [SerializeField] private ArmAim arms;
+        [SerializeField] private Transform muzzle;
+        [SerializeField] private BelowTheCity.CameraSystem.CameraZoom cameraZoom;
+        [SerializeField] private LayerMask hitMask = ~0;
+        [Tooltip("Seconds the gun stays raised after a hip shot.")]
+        [SerializeField, Min(0f)] private float raisedAfterShot = 1.2f;
+
+        private Camera cam;
+        private float nextShot, reloadEnd = -1f, lastShot = -10f;
+        private bool heldLastFrame;   // the click that throws a held can must not also fire
+
+        public int Magazine { get; private set; }
+        public int Reserve { get; private set; }
+        public bool IsReloading => reloadEnd > 0f;
+        public bool IsAiming { get; private set; }
+        public WeaponDefinition Weapon => weapon;
+
+        /// <summary>Current cone in degrees (aim/hip, x1.5 while running) - also drives the crosshair gap.</summary>
+        public float CurrentSpread
+        {
+            get
+            {
+                if (weapon == null) return 0f;
+                float s = input != null && input.AimHeld ? weapon.aimSpread : weapon.hipSpread;
+                if (controller != null && controller.PlanarSpeed > 3f) s *= 1.5f;
+                return s;
+            }
+        }
+
+        public event Action<int, int> AmmoChanged;
+        /// <summary>(killed, headshot)</summary>
+        public event Action<bool, bool> HitConfirmed;
+        public event Action Fired;
+
+        private void Awake()
+        {
+            if (weapon != null) { Magazine = weapon.magazine; Reserve = weapon.startReserve; }
+        }
+
+        private void OnEnable()
+        {
+            if (input == null) return;
+            input.FirePressed += OnFirePressed;
+            input.ReloadPressed += StartReload;
+        }
+
+        private void OnDisable()
+        {
+            if (input != null)
+            {
+                input.FirePressed -= OnFirePressed;
+                input.ReloadPressed -= StartReload;
+            }
+            SetAim(false);
+        }
+
+        private void Start()
+        {
+            if (cameraZoom == null) cameraZoom = FindFirstObjectByType<BelowTheCity.CameraSystem.CameraZoom>();   // lives in the scene's camera rig
+            AmmoChanged?.Invoke(Magazine, Reserve);
+        }
+
+        private bool CanUse =>
+            weapon != null && !PlayerLocator.IsDriving && (interactor == null || interactor.Held == null) &&
+            (GameManager.Instance == null || GameManager.Instance.State == GameState.Playing) &&
+            (controller == null || controller.enabled);
+
+        private void Update()
+        {
+            if (cam == null) cam = Camera.main;
+            bool holding = interactor != null && interactor.Held != null;
+            bool justThrew = heldLastFrame && !holding;
+            heldLastFrame = holding;
+            if (justThrew) nextShot = Mathf.Max(nextShot, Time.time + 0.25f);
+            if (!CanUse) { SetAim(false); return; }
+
+            bool aimHeld = input != null && input.AimHeld;
+            SetAim(aimHeld || Time.time - lastShot < raisedAfterShot);
+
+            if (IsAiming && cam != null)
+            {
+                Vector3 point = CrosshairPoint(out _);
+                if (arms != null) arms.AimPoint = point;
+                if (controller != null) controller.AimYaw = cam.transform.eulerAngles.y;
+            }
+
+            if (IsReloading && Time.time >= reloadEnd)
+            {
+                (int m, int r) = CombatMath.Reload(Magazine, Reserve, weapon.magazine);
+                Magazine = m; Reserve = r;
+                reloadEnd = -1f;
+                AmmoChanged?.Invoke(Magazine, Reserve);
+            }
+
+            if (weapon.automatic && input != null && input.FireHeld) TryFire();
+        }
+
+        private void SetAim(bool on)
+        {
+            IsAiming = on;
+            if (arms != null) arms.Aiming = on;
+            if (cameraZoom != null) cameraZoom.Aiming = on && input != null && input.AimHeld;
+            if (!on && controller != null) controller.AimYaw = null;
+        }
+
+        private void OnFirePressed()
+        {
+            if (!CanUse || heldLastFrame) return;
+            TryFire();
+        }
+
+        private void TryFire()
+        {
+            if (Time.time < nextShot || IsReloading) return;
+            if (Magazine <= 0)
+            {
+                nextShot = Time.time + 0.3f;
+                Sfx.Play(SoundId.EmptyClick, transform.position, 0.7f);
+                StartReload();
+                return;
+            }
+            if (cam == null) return;
+
+            nextShot = Time.time + weapon.fireInterval;
+            lastShot = Time.time;
+            Magazine--;
+            AmmoChanged?.Invoke(Magazine, Reserve);
+            SetAim(true);
+
+            Vector3 target = CrosshairPoint(out _);
+            Vector3 origin = muzzle != null && arms != null && arms.Weight > 0.5f ? muzzle.position : cam.transform.position;
+            Vector3 dir = (target - origin).normalized;
+            float spread = CurrentSpread;
+            dir = CombatMath.Spread(dir, spread, UnityEngine.Random.value, UnityEngine.Random.value);
+
+            Vector3 end = origin + dir * weapon.range;
+            bool hitSomething = Physics.Raycast(origin, dir, out RaycastHit hit, weapon.range, hitMask, QueryTriggerInteraction.Ignore);
+            if (hitSomething)
+            {
+                end = hit.point;
+                ApplyHit(hit, origin);
+            }
+            ShotEffects.Instance.Shot(muzzle != null ? muzzle.position : origin, end, hitSomething, hitSomething ? hit.normal : Vector3.up, new Color(1f, 0.85f, 0.5f));
+            Sfx.Play(SoundId.Gunshot, origin, 1f);
+            NoiseSystem.Emit(transform.position, weapon.noiseRadius, NoiseType.Gunshot, gameObject);
+            CameraShakeKick();
+            Fired?.Invoke();
+        }
+
+        private void ApplyHit(RaycastHit hit, Vector3 origin)
+        {
+            var zone = hit.collider.GetComponent<DamageZone>();
+            float mult = zone != null ? zone.Multiplier : 1f;
+            float dmg = CombatMath.Falloff(weapon.damage, hit.distance, weapon.range) * mult;
+            var target = hit.collider.GetComponentInParent<IDamageable>();
+            if (target != null && !(target is PlayerHealth))
+            {
+                bool wasAlive = target.IsAlive;
+                target.TakeDamage(dmg, hit.point, gameObject);
+                HitConfirmed?.Invoke(wasAlive && !target.IsAlive, zone != null && zone.IsHead);
+                Sfx.Play2D(SoundId.HitMarker, 0.5f);
+            }
+            else Sfx.Play(SoundId.BulletImpact, hit.point, 0.6f);
+            if (hit.rigidbody != null && !hit.rigidbody.isKinematic)
+                hit.rigidbody.AddForceAtPosition((hit.point - origin).normalized * weapon.impactForce, hit.point, ForceMode.Impulse);
+            var dmgCar = hit.collider.GetComponentInParent<BelowTheCity.Vehicles.VehicleDamage>();
+            if (dmgCar != null) dmgCar.ApplyHit(hit.point, 0.08f);
+        }
+
+        /// <summary>World point under the crosshair (screen centre), ignoring the player.</summary>
+        public Vector3 CrosshairPoint(out bool hitSomething)
+        {
+            var ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            // start the ray at the player's depth so objects between the camera and the courier are ignored
+            float skip = Vector3.Dot(transform.position - ray.origin, ray.direction);
+            ray.origin += ray.direction * Mathf.Max(0f, skip - 0.3f);
+            hitSomething = Physics.Raycast(ray, out RaycastHit hit, weapon.range, hitMask, QueryTriggerInteraction.Ignore);
+            return hitSomething ? hit.point : ray.origin + ray.direction * weapon.range;
+        }
+
+        private void StartReload()
+        {
+            if (weapon == null || IsReloading || Magazine >= weapon.magazine || Reserve <= 0) return;
+            reloadEnd = Time.time + weapon.reloadTime;
+            Sfx.Play(SoundId.Reload, transform.position, 0.8f);
+        }
+
+        private void CameraShakeKick() => BelowTheCity.CameraSystem.CameraShake.Shake(transform.position, 0.12f, 5f);
+
+        /// <summary>Ammo pickup. Returns how much was taken.</summary>
+        public int AddAmmo(int amount)
+        {
+            if (weapon == null) return 0;
+            int take = Mathf.Clamp(weapon.maxReserve - Reserve, 0, amount);
+            Reserve += take;
+            AmmoChanged?.Invoke(Magazine, Reserve);
+            return take;
+        }
+
+        public void Refill()
+        {
+            if (weapon == null) return;
+            Magazine = weapon.magazine;
+            Reserve = Mathf.Max(Reserve, weapon.startReserve);
+            AmmoChanged?.Invoke(Magazine, Reserve);
+        }
+    }
+}

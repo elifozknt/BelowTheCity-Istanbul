@@ -23,6 +23,7 @@ namespace BelowTheCity.EditorTools.RealMap
         {
             public Terrain Terrain;
             public readonly List<Vector3> SidewalkPoints = new List<Vector3>();   // for civilians
+            public readonly List<(Vector3 pos, float yaw)> ParkingSpots = new List<(Vector3, float)>();   // PART 8: drivable parked cars
             public readonly List<List<Vector3>> TramLines = new List<List<Vector3>>();
             public List<Vector3> FerryRoute;
             public int Buildings, Roads, Bridges, Mosques, Trees, Lamps;
@@ -241,6 +242,16 @@ namespace BelowTheCity.EditorTools.RealMap
                 if (st.Priority >= 1 && st.Priority <= 3 && n % 3 == 0)
                     for (int i = 0; i < line.Count; i += 12)
                         if (!w.IsWater(line[i])) res.SidewalkPoints.Add(w.Ground(line[i] + Perp(line, i) * (st.Width * 0.5f + 1.2f), 0.2f));
+                // PART 8: kerbside parking on ordinary streets (cars you can get into)
+                float hw2 = st.Width * w.Settings.scale * 0.5f;
+                if (st.Priority >= 1 && st.Priority <= 4 && hw2 >= 3f && n % 2 == 0)
+                    for (int i = 6; i < line.Count - 6; i += 22)
+                    {
+                        Vector2 pp = line[i] + Perp(line, i) * (hw2 - 1.25f);
+                        if (w.IsWater(pp) || w.IsWater(line[i])) continue;
+                        Vector2 d = line[i + 1] - line[i];
+                        res.ParkingSpots.Add((w.Ground(pp, 0.35f), Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg));
+                    }
                 n++;
             }
             meshes.Emit(a, EditorUtil.Empty("Streets", root).transform, store, 0.006f);
