@@ -11,7 +11,8 @@ namespace BelowTheCity.Missions
         EnterVehicle,    // VehicleEnterExit
         Scan,            // SignalScanner + ScanTarget
         EnterScene,      // MissionManager on scene load
-        PowerNode        // EnergyNode repaired (District Zero)
+        PowerNode,       // EnergyNode repaired (District Zero)
+        Defeat           // PART 9: StoryEncounter reports when every enemy of its group is down
     }
 
     [Serializable]

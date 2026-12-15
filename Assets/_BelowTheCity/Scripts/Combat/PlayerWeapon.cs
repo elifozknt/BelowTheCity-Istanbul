@@ -66,6 +66,7 @@ namespace BelowTheCity.Combat
             if (input == null) return;
             input.FirePressed += OnFirePressed;
             input.ReloadPressed += StartReload;
+            input.DriveFirePressed += OnDriveFirePressed;
         }
 
         private void OnDisable()
@@ -74,6 +75,7 @@ namespace BelowTheCity.Combat
             {
                 input.FirePressed -= OnFirePressed;
                 input.ReloadPressed -= StartReload;
+                input.DriveFirePressed -= OnDriveFirePressed;
             }
             SetAim(false);
         }
@@ -84,10 +86,18 @@ namespace BelowTheCity.Combat
             AmmoChanged?.Invoke(Magazine, Reserve);
         }
 
+        private static bool Playing => GameManager.Instance == null || GameManager.Instance.State == GameState.Playing;
+
         private bool CanUse =>
             weapon != null && !PlayerLocator.IsDriving && (interactor == null || interactor.Held == null) &&
-            (GameManager.Instance == null || GameManager.Instance.State == GameState.Playing) &&
-            (controller == null || controller.enabled);
+            Playing && (controller == null || controller.enabled);
+
+        /// <summary>PART 9: shooting out of the car window (left click / RB while driving).</summary>
+        private bool CanUseDriving => weapon != null && PlayerLocator.IsDriving && Playing;
+
+        public bool DriveByReady => CanUseDriving;
+
+        private static readonly RaycastHit[] RayBuffer = new RaycastHit[16];
 
         private void Update()
         {
@@ -96,6 +106,13 @@ namespace BelowTheCity.Combat
             bool justThrew = heldLastFrame && !holding;
             heldLastFrame = holding;
             if (justThrew) nextShot = Mathf.Max(nextShot, Time.time + 0.25f);
+            if (CanUseDriving)
+            {
+                SetAim(false);
+                FinishReload();
+                if (weapon.automatic && input != null && input.DriveFireHeld) TryFire();
+                return;
+            }
             if (!CanUse) { SetAim(false); return; }
 
             bool aimHeld = input != null && input.AimHeld;
@@ -108,15 +125,23 @@ namespace BelowTheCity.Combat
                 if (controller != null) controller.AimYaw = cam.transform.eulerAngles.y;
             }
 
-            if (IsReloading && Time.time >= reloadEnd)
-            {
-                (int m, int r) = CombatMath.Reload(Magazine, Reserve, weapon.magazine);
-                Magazine = m; Reserve = r;
-                reloadEnd = -1f;
-                AmmoChanged?.Invoke(Magazine, Reserve);
-            }
+            FinishReload();
 
             if (weapon.automatic && input != null && input.FireHeld) TryFire();
+        }
+
+        private void FinishReload()
+        {
+            if (!IsReloading || Time.time < reloadEnd) return;
+            (int m, int r) = CombatMath.Reload(Magazine, Reserve, weapon.magazine);
+            Magazine = m; Reserve = r;
+            reloadEnd = -1f;
+            AmmoChanged?.Invoke(Magazine, Reserve);
+        }
+
+        private void OnDriveFirePressed()
+        {
+            if (CanUseDriving) TryFire();
         }
 
         private void SetAim(bool on)
@@ -149,22 +174,24 @@ namespace BelowTheCity.Combat
             lastShot = Time.time;
             Magazine--;
             AmmoChanged?.Invoke(Magazine, Reserve);
-            SetAim(true);
+            bool driving = PlayerLocator.IsDriving;
+            if (!driving) SetAim(true);
 
             Vector3 target = CrosshairPoint(out _);
-            Vector3 origin = muzzle != null && arms != null && arms.Weight > 0.5f ? muzzle.position : cam.transform.position;
+            Vector3 origin = driving ? WindowPoint(target)
+                : muzzle != null && arms != null && arms.Weight > 0.5f ? muzzle.position : cam.transform.position;
             Vector3 dir = (target - origin).normalized;
             float spread = CurrentSpread;
             dir = CombatMath.Spread(dir, spread, UnityEngine.Random.value, UnityEngine.Random.value);
 
             Vector3 end = origin + dir * weapon.range;
-            bool hitSomething = Physics.Raycast(origin, dir, out RaycastHit hit, weapon.range, hitMask, QueryTriggerInteraction.Ignore);
+            bool hitSomething = RaycastIgnoringPlayer(origin, dir, weapon.range, out RaycastHit hit);
             if (hitSomething)
             {
                 end = hit.point;
                 ApplyHit(hit, origin);
             }
-            ShotEffects.Instance.Shot(muzzle != null ? muzzle.position : origin, end, hitSomething, hitSomething ? hit.normal : Vector3.up, new Color(1f, 0.85f, 0.5f));
+            ShotEffects.Instance.Shot(!driving && muzzle != null ? muzzle.position : origin, end, hitSomething, hitSomething ? hit.normal : Vector3.up, new Color(1f, 0.85f, 0.5f));
             Sfx.Play(SoundId.Gunshot, origin, 1f);
             NoiseSystem.Emit(transform.position, weapon.noiseRadius, NoiseType.Gunshot, gameObject);
             CameraShakeKick();
@@ -195,11 +222,39 @@ namespace BelowTheCity.Combat
         public Vector3 CrosshairPoint(out bool hitSomething)
         {
             var ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-            // start the ray at the player's depth so objects between the camera and the courier are ignored
-            float skip = Vector3.Dot(transform.position - ray.origin, ray.direction);
+            // start the ray at the player's (or the car's) depth so objects between the camera and the courier are ignored
+            Vector3 anchor = PlayerLocator.IsDriving ? PlayerLocator.VehicleTransform.position : transform.position;
+            float skip = Vector3.Dot(anchor - ray.origin, ray.direction);
             ray.origin += ray.direction * Mathf.Max(0f, skip - 0.3f);
-            hitSomething = Physics.Raycast(ray, out RaycastHit hit, weapon.range, hitMask, QueryTriggerInteraction.Ignore);
+            hitSomething = RaycastIgnoringPlayer(ray.origin, ray.direction, weapon.range, out RaycastHit hit);
             return hitSomething ? hit.point : ray.origin + ray.direction * weapon.range;
+        }
+
+        /// <summary>From the car: a point just outside the cabin, on the side facing the target.</summary>
+        private Vector3 WindowPoint(Vector3 target)
+        {
+            var car = PlayerLocator.VehicleTransform;
+            Vector3 c = car.position + Vector3.up * 1.45f;
+            Vector3 flat = Vector3.ProjectOnPlane(target - c, Vector3.up);
+            if (flat.sqrMagnitude < 1e-4f) flat = car.forward;
+            return c + flat.normalized * 1.3f;
+        }
+
+        /// <summary>Raycast that skips the courier and the car they are driving.</summary>
+        private bool RaycastIgnoringPlayer(Vector3 origin, Vector3 dir, float range, out RaycastHit best)
+        {
+            best = default;
+            int n = Physics.RaycastNonAlloc(origin, dir, RayBuffer, range, hitMask, QueryTriggerInteraction.Ignore);
+            float d = float.MaxValue;
+            bool found = false;
+            for (int i = 0; i < n; i++)
+            {
+                if (RayBuffer[i].distance >= d || PlayerLocator.IsPlayerCollider(RayBuffer[i].collider, out _)) continue;
+                d = RayBuffer[i].distance;
+                best = RayBuffer[i];
+                found = true;
+            }
+            return found;
         }
 
         private void StartReload()

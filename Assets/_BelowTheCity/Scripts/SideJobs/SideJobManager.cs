@@ -152,6 +152,8 @@ namespace BelowTheCity.SideJobs
                 foreach (var e in g.GetComponentsInChildren<EnemyBrain>(true)) e.ResetEnemy();
                 foreach (var p in g.GetComponentsInChildren<Pickup>(true)) p.ResetPickup();
                 foreach (var c in g.GetComponentsInChildren<ChaseTarget>(true)) c.ResetChase();
+                foreach (var p in g.GetComponentsInChildren<PursuerCar>(true)) p.ResetPursuer();      // PART 9
+                foreach (var b in g.GetComponentsInChildren<ExplosiveBarrel>(true)) b.ResetBarrel();
             }
         }
 

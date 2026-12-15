@@ -178,8 +178,13 @@ namespace BelowTheCity.EditorTools
                 BelowTheCity.Core.WorldFlags.PackageDelivered,
                 Obj(ObjectiveType.EnterVehicle, "delivery_van", "Garajdaki kamyonete bin (F)"),
                 Obj(ObjectiveType.ReachLocation, "pier_dropoff", "Paketi Karaköy İskelesi'ne götür", vehicle: true),
+                // PART 9: the package is wanted - ambush at the pier, reinforcements after the hand-over
+                Obj(ObjectiveType.Defeat, "pier_ambush", "PUSU! İskeledeki silahlı adamları etkisiz hale getir (Sağ tık nişan · Sol tık ateş · R şarjör)",
+                    marker: "pier_dropoff", message: "Şef: Deniz?! Silah sesleri duyduk! İyi misin? Paketi Kemal Usta'ya ver, hemen!"),
                 Obj(ObjectiveType.Interact, "receiver", "Kemal Usta'ya paketi teslim et (E)",
-                    message: "Kemal Usta: Bu paket bana değil evlat… Bak, titriyor. İçinden bir sinyal geliyor."));
+                    message: "Kemal Usta: Bu paket bana değil evlat… Bak, titriyor. İçinden bir sinyal geliyor."),
+                Obj(ObjectiveType.Defeat, "pier_reinforcements", "Takviye geldi! Kemal Usta'yı koru — kırmızı varilleri vur!",
+                    marker: "receiver", message: "Kemal Usta: Allah razı olsun evlat. Bunlar sıradan hırsız değil… O paket önemli bir şey."));
 
             var m2 = Mission("MS_02_UnknownSignal", "m2_unknown_signal", "Bilinmeyen Sinyal", "Bilinmeyen Numara",
                 "Paketteki cihaz Galata'dan gelen bir sinyale cevap veriyor. Tarayıcıyla (Q) izini sür.",

@@ -213,6 +213,9 @@ namespace BelowTheCity.EditorTools
                 S(SoundId.JobStart, 0.8f, 0f, 10f, "job_start"),
                 S(SoundId.JobComplete, 0.9f, 0f, 10f, "job_complete"),
                 S(SoundId.JobFail, 0.9f, 0f, 10f, "job_fail"),
+                // PART 9
+                S(SoundId.Explosion, 1f, 0.85f, 260f, "explosion_1", "explosion_2"),
+                S(SoundId.SlowMoWhoosh, 0.8f, 0f, 10f, "slowmo_whoosh"),
             };
             foreach (var s in lib.sounds) if (s.id == SoundId.Gunshot || s.id == SoundId.GunshotEnemy || s.id == SoundId.BulletImpact) s.cooldown = 0.03f;
             foreach (var s in lib.sounds) if (s.id == SoundId.Firework || s.id == SoundId.Footstep) s.cooldown = 0.08f;

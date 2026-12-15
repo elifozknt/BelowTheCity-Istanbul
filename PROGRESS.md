@@ -1,5 +1,24 @@
 # PROGRESS
 
+## PART 9 — 1. bölüme aksiyon · 15 Aralık 2026 · ✅ Kod teslim edildi / ⏳ Unity'de oynanarak doğrulanacak
+
+### Eklenenler
+- **Hikâye:**
+  - Görev 1'e iki çatışma hedefi eklendi: `ObjectiveType.Defeat` (sona eklendi, kayıtlar bozulmaz).
+  - `StoryEncounter`: hikâye belirli bir hedefteyken içeriği açar ve her seferinde sıfırdan başlatır. Herkes düşünce hedefi tamamlar.
+  - Bölüm 1 sırası: SUV kovalamacası → iskele pususu → teslim → takviye.
+- **Araçlar ve silah:**
+  - `PursuerCar`: NavMesh ile takip eden SUV; sunroof'ta tüfekli adam (`PursuerGunmanAim`). Çarpma ve kurşunla hasar alıyor; patlayıp fizikle duruyor.
+  - Araçtan ateş: araç haritasına `Shoot` eylemi eklendi. `PlayerWeapon` oyuncuyu ve aracını yok sayan ışın kullanıyor.
+- **Patlama ve efektler:**
+  - `ExplosiveBarrel` (sızıntı → fitil → patlama), `Explosion` (alan hasarı, itme, araç göçüğü, zincirleme, ateş topu, ışık, sarsıntı).
+  - `SlowMotion` (duraklatma menüsüyle çakışmıyor), `DamageIndicatorHUD`, `NpcGun` (yaya ve araçtaki düşmanlar için ortak atış).
+- **Yan işlere ekler:** variller (Galata, İskele) ve SUV eskortu (Kaçak Kamyonet).
+
+### Gerçek testler
+- Derleme 0 hata. NUnit **95/95**. API 1.268 sembol. Lint temiz.
+
+
 ## PART 8 — Bütün araçlar, gerçek insanlar, yan işler, silahlı çatışma · 15 Aralık 2026 · ✅ Kod teslim edildi / ⏳ Unity'de oynanarak doğrulanacak
 
 ### Eklenenler

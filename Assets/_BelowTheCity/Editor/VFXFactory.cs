@@ -6,7 +6,7 @@ namespace BelowTheCity.EditorTools
     /// <summary>Code-built particle effects (sparks, bursts, fireworks) using URP's default particle material.</summary>
     internal static class VFXFactory
     {
-        private static Material ParticleMaterial()
+        internal static Material ParticleMaterial()
         {
             var rp = GraphicsSettings.currentRenderPipeline;
             return rp != null ? rp.defaultParticleMaterial : null;

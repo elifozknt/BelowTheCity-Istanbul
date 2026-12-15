@@ -11,6 +11,8 @@ namespace BelowTheCity.Combat
     {
         [SerializeField] private Material tracerMaterial;
         [SerializeField] private ParticleSystem impactSparks;
+        [Tooltip("PART 9: particle material for explosions (URP default particle material).")]
+        [SerializeField] private Material explosionMaterial;
         [SerializeField, Min(1)] private int tracerPool = 24;
         [SerializeField, Min(1)] private int flashPool = 6;
 
@@ -35,6 +37,7 @@ namespace BelowTheCity.Combat
         private void Awake()
         {
             instance = this;
+            if (explosionMaterial != null) Explosion.sharedFireMaterial = explosionMaterial;
             if (tracerMaterial == null)
             {
                 // scenes without a placed ShotEffects (metro, District Zero): a built-in shader that is always in builds

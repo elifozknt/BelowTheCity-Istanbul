@@ -47,6 +47,8 @@ namespace BelowTheCity.EditorTools
             var em = sparks.emission;
             em.rateOverTime = 0f;   // ShotEffects emits bursts by hand
             EditorUtil.SetRef(fx, "impactSparks", sparks);
+            var particleMat = VFXFactory.ParticleMaterial();
+            if (particleMat != null) EditorUtil.SetRef(fx, "explosionMaterial", particleMat);   // PART 9
         }
 
         // ================================================================ jobs

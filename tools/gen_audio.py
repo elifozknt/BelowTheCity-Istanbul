@@ -409,15 +409,40 @@ def build_sfx_part8():
     sfx("job_fail", sum(np.sin(2 * np.pi * midi(m) * tt) * env_exp(len(tt), SR, 0.35) * (tt >= k * 0.2) for k, m in enumerate((67, 63, 58))) * 0.5, -18.0)
 
 
+def build_sfx_part9():
+    """PART 9: explosions and the slow-motion whoosh (own RNG)."""
+    r9 = np.random.default_rng(909)
+    nz = lambda n: r9.standard_normal(n)
+    for i, (low, dur) in enumerate(((42, 3.2), (36, 3.6))):
+        tt = t_axis(dur); n = len(tt)
+        crack = hp(nz(n), 900, SR) * env_exp(n, SR, 0.012) * 2.5
+        body = lp(nz(n), 420, SR) * env_exp(n, SR, 0.35) * 3.0
+        sub = np.sin(2 * np.pi * np.cumsum(low + 60 * np.exp(-tt * 9)) / SR) * env_exp(n, SR, 0.5) * 2.2
+        debris = np.zeros(n)
+        for _ in range(40):
+            m = int(r9.uniform(0.01, 0.05) * SR)
+            place(debris, bp(nz(m), 1500, 6000, SR) * env_exp(m, SR, 0.01) * r9.uniform(0.1, 0.5), int(r9.uniform(0.15, dur - 0.1) * SR))
+        rumble = lp(nz(n), 160, SR) * np.minimum(1, tt / 0.1) * env_exp(n, SR, 1.1) * 1.5
+        x = reverb(crack + body + sub + debris * 0.6 + rumble, SR, 2.2, 0.3, 120 + i)[:n]
+        sfx(f"explosion_{i + 1}", x, -11.0)
+    tt = t_axis(1.2); n = len(tt)
+    sweep = np.sin(2 * np.pi * np.cumsum(900 * np.exp(-tt * 2.5) + 80) / SR) * 0.25
+    air = bp(nz(n), 300, 2500, SR) * np.sin(np.pi * tt / 1.2) ** 2
+    sfx("slowmo_whoosh", reverb(sweep * env_exp(n, SR, 0.5) + air, SR, 1.8, 0.4, 130)[:n], -20.0)
+
+
 def main():
     if "--part8" in sys.argv:
         build_sfx_part8(); print("PART 8 sfx done"); return
+    if "--part9" in sys.argv:
+        build_sfx_part9(); print("PART 9 sfx done"); return
     for name, fn in (("music_istanbul", music_istanbul), ("music_metro", music_metro), ("music_district", music_district), ("music_finale", music_finale)):
         x = fn(); write_ogg(os.path.join(ROOT, "Music", name + ".ogg"), x, MSR, 5); print(name, round(len(x) / MSR, 1), "s")
     for name, fn in (("amb_city", amb_city), ("amb_sea", amb_sea), ("amb_metro", amb_metro), ("amb_district", amb_district)):
         x = fn(); write_ogg(os.path.join(ROOT, "Ambience", name + ".ogg"), x, MSR, 3); print(name, round(len(x) / MSR, 1), "s")
     build_sfx()
     build_sfx_part8()
+    build_sfx_part9()
     print("sfx:", sorted(os.listdir(os.path.join(ROOT, "SFX"))))
 
 

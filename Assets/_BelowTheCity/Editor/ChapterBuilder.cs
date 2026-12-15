@@ -56,7 +56,7 @@ namespace BelowTheCity.EditorTools
                 EditorUtility.SetDirty(m);
             }
             Timed("m1_last_delivery", 1, 300f, "Teslimat gecikti. Kemal Usta paketi alamadı.",
-                "Paketi 5 dakika içinde Karaköy İskelesi'ne götür (yön tarifini izle)");
+                "Paketi 5 dakika içinde Karaköy İskelesi'ne götür — siyah SUV'lar peşinde! (Araçta Sol tık: camdan ateş)");
             Timed("m5_wake_the_city", 1, 150f, "Çekirdek patladı. District Zero'dan çıkamadın.",
                 "ÇEKİRDEK KARARSIZ! Yüzey asansörüne koş");
         }

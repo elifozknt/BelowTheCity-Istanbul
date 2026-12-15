@@ -68,6 +68,7 @@ namespace BelowTheCity.EditorTools
         public GameObject EnemyGuardMale, EnemyGuardFemale, EnemySoldier;
         public GameObject AmmoPickup, HealthPickup, PackagePickup;
         public GameObject[] ParkedCars = new GameObject[0];
+        public GameObject Barrel, Pursuer;              // PART 9
         public readonly Dictionary<string, Material> Mat = new Dictionary<string, Material>();
 
         public Material M(string name) => Mat.TryGetValue(name, out var m) ? m : null;
@@ -119,6 +120,7 @@ namespace BelowTheCity.EditorTools
             CreatePart2Prefabs(a);
             CreatePart3Prefabs(a);
             CreatePart8Prefabs(a);               // PART 8: people, enemies, pickups, drivable parked cars
+            CreatePart9Prefabs(a);               // PART 9: explosive barrels, pursuit SUV
 
             AssetDatabase.SaveAssets();
             return a;

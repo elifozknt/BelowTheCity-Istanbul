@@ -60,6 +60,24 @@ namespace BelowTheCity.EditorTools
             Stretch(timer.rectTransform, new Vector2(0.7f, 0.6f), Vector2.one, Vector2.zero, new Vector2(-16f, -6f));
             job.gameObject.SetActive(false);
 
+            // ---- PART 9: damage direction (4 red marks that turn towards the shooter)
+            var dmgRoot = UIFactory.Rect("DamageIndicator", t, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-1f, -1f), new Vector2(1f, 1f));
+            var pivots = new RectTransform[4];
+            var marks = new Graphic[4];
+            for (int i = 0; i < 4; i++)
+            {
+                pivots[i] = UIFactory.Rect("Pivot" + i, dmgRoot, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+                var bar = UIFactory.Panel("Mark", pivots[i], new Color(1f, 0.12f, 0.1f, 0.85f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                    new Vector2(-46f, 150f), new Vector2(46f, 162f));
+                bar.raycastTarget = false;
+                bar.enabled = false;
+                marks[i] = bar;
+            }
+            var indicator = canvas.gameObject.AddComponent<DamageIndicatorHUD>();
+            EditorUtil.SetRef(indicator, "health", player.GetComponent<BelowTheCity.Player.PlayerHealth>());
+            EditorUtil.SetRefs(indicator, "pivots", pivots);
+            EditorUtil.SetRefs(indicator, "bars", marks);
+
             var hud = canvas.gameObject.AddComponent<CombatHUD>();
             EditorUtil.SetRef(hud, "weapon", weapon);
             EditorUtil.SetRef(hud, "crosshair", cross);

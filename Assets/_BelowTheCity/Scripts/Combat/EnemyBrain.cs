@@ -241,37 +241,7 @@ namespace BelowTheCity.Combat
         private void Shoot(Vector3 target, float dist)
         {
             Vector3 from = muzzle != null && muzzle.gameObject.activeInHierarchy ? muzzle.position : transform.position + Vector3.up * 1.4f;
-            float speed = 0f;
-            var pc = PlayerLocator.Player != null ? PlayerLocator.Player.GetComponent<PlayerController>() : null;
-            if (pc != null) speed = pc.PlanarSpeed;
-            bool hit = UnityEngine.Random.value < CombatMath.NpcHitChance(dist, speed, accuracy, shotsThisBurst);
-            Vector3 end = target + (hit ? Vector3.zero : UnityEngine.Random.insideUnitSphere * 1.4f + Vector3.up * 0.3f);
-
-            // something in the way? the bullet stops there
-            Vector3 dir = end - from;
-            if (Physics.Raycast(from, dir.normalized, out var block, dir.magnitude, sightMask, QueryTriggerInteraction.Ignore) &&
-                !PlayerLocator.IsPlayerCollider(block.collider, out _))
-            {
-                end = block.point;
-                hit = false;
-            }
-            ShotEffects.Instance.Shot(from, end, !hit, -dir.normalized, new Color(1f, 0.45f, 0.35f));
-            Sfx.Play(SoundId.GunshotEnemy, from, 0.9f);
-            NoiseSystem.Emit(transform.position, weapon.noiseRadius, NoiseType.Gunshot, gameObject);
-
-            if (hit)
-            {
-                float dmg = CombatMath.Falloff(weapon.damage, dist, weapon.range);
-                if (PlayerLocator.IsDriving)
-                {
-                    var car = PlayerLocator.VehicleTransform.GetComponent<BelowTheCity.Vehicles.VehicleDamage>();
-                    if (car != null) car.ApplyHit(end, 0.05f);
-                    dmg *= 0.35f;   // the car body stops most of it
-                }
-                var ph = PlayerLocator.Player.GetComponent<PlayerHealth>();
-                if (ph != null) ph.TakeDamage(dmg, end, gameObject);
-            }
-            else if ((end - PlayerLocator.Position).sqrMagnitude < 9f) Sfx.Play(SoundId.BulletWhiz, end, 0.6f);
+            NpcGun.Fire(gameObject, from, target, dist, accuracy, shotsThisBurst, weapon, sightMask);
         }
 
         private void Move(Vector3 to, float speed)

@@ -29,6 +29,7 @@ namespace BelowTheCity.UI
         private int lastRep = -1;
         private int lastMag = -1, lastReserve = -1, lastProgress = -1, lastSecond = -1;
         private bool lastReloading;
+        private (Vector2 min, Vector2 max)? ammoBase;
         private JobStep lastStep;
 
         private void OnEnable()
@@ -50,7 +51,7 @@ namespace BelowTheCity.UI
         private void Update()
         {
             bool driving = PlayerLocator.IsDriving;
-            bool armed = weapon != null && weapon.isActiveAndEnabled && !driving;
+            bool armed = weapon != null && weapon.isActiveAndEnabled && (!driving || weapon.DriveByReady);   // PART 9: drive-by
 
             if (crosshair != null)
             {
@@ -77,7 +78,11 @@ namespace BelowTheCity.UI
 
             if (ammo != null)
             {
-                ammo.gameObject.SetActive(weapon != null && !driving);
+                ammo.gameObject.SetActive(weapon != null);
+                if (ammoBase == null) ammoBase = (ammo.rectTransform.offsetMin, ammo.rectTransform.offsetMax);
+                Vector2 lift = driving ? new Vector2(0f, 160f) : Vector2.zero;   // above the speedometer while driving
+                ammo.rectTransform.offsetMin = ammoBase.Value.min + lift;
+                ammo.rectTransform.offsetMax = ammoBase.Value.max + lift;
                 if (weapon != null && (weapon.Magazine != lastMag || weapon.Reserve != lastReserve || weapon.IsReloading != lastReloading))
                 {
                     lastMag = weapon.Magazine; lastReserve = weapon.Reserve; lastReloading = weapon.IsReloading;

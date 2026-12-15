@@ -79,11 +79,15 @@ namespace BelowTheCity.Player
             current = Mathf.Max(0f, current - amount);
             lastDamageTime = Time.time;
             HealthChanged?.Invoke(current, maxHealth);
+            if (source != null) DamagedFrom?.Invoke(source.transform.position);   // PART 9: damage direction HUD
             if (IsAlive) return;
 
             Died?.Invoke();
             if (diedChannel != null) diedChannel.Raise();
         }
+
+        /// <summary>PART 9: world position of whoever hurt the player.</summary>
+        public event System.Action<Vector3> DamagedFrom;
 
         /// <summary>PART 8: first-aid kit.</summary>
         public void Heal(float amount)

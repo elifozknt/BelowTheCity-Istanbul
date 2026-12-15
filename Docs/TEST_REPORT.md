@@ -1,5 +1,18 @@
 # TEST_REPORT
 
+## PART 9 — 15 Aralık 2026
+| # | Test | Sonuç |
+|---|---|---|
+| 1 | Derleme: Scripts ×2, Editor, Tests | ✅ 0 hata |
+| 2 | NUnit EditMode | ✅ **95/95**. 5 yeni test: patlama hasarı ve düşüşü; hikâye çatışmasının hangi hedefte açık olduğu; Defeat hedefi eşleşmesi ve enum sırası; hasar yönü açısı; SoundId sırası |
+| 3 | Unity API doğrulaması | ✅ 1.268 sembol (AddExplosionForce, ParticleSystem modülleri, RaycastNonAlloc…). Kalan 16 madde bilinen istisnalar |
+| 4 | Yeni sesler | ✅ 2 patlama + ağır çekim sesi; tepe ≤ 0,9 |
+| 5 | Lint | ✅ yeni bulgu yok |
+
+### Manuel test (PART 9)
+`Docs/SETUP_PART9.md` → "Hızlı test" (9 adım). **Henüz Unity'de oynanarak test edilmedi.**
+
+
 ## PART 8 — 15 Aralık 2026
 | # | Test | Sonuç |
 |---|---|---|
