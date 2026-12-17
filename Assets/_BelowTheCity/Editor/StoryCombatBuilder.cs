@@ -42,16 +42,16 @@ namespace BelowTheCity.EditorTools
             Enemy(gunmen, A.EnemyGuardFemale, new Vector3(-2f, 0.2f, 24f), -90f);
             Enemy(gunmen, A.EnemyGuardMale, new Vector3(-34f, 0.2f, 18f), 45f);
             Enemy(gunmen, A.EnemySoldier, new Vector3(8f, 0.2f, 20f), -60f);
-            Enemy(gunmen, A.EnemyGuardMale, new Vector3(-16f, 0.2f, 16f), 0f);
             var props = Container(ambush, "Props");
             Barrel(props, new Vector3(-38f, 0.2f, 21f));
             Barrel(props, new Vector3(-37.2f, 0.2f, 21.6f));
             Barrel(props, new Vector3(-12f, 0.2f, 19f));
             Barrel(props, new Vector3(5f, 0.2f, 23f));
             Spawn(props, A.HealthPickup, new Vector3(-20f, 0.2f, 30f));
+            Spawn(props, A.HealthPickup, new Vector3(-36f, 0.2f, 30f));
             Spawn(props, A.AmmoPickup, new Vector3(-24f, 0.2f, 30f));
             Encounter(ambush, "ambush", new Vector3(-20f, 0.2f, 28f), new[] { "pier_ambush" }, "pier_ambush",
-                "PUSU! İskelede silahlı adamlar var! Arabadan in, siper al (Sağ tık nişan, Sol tık ateş). Kırmızı varilleri vurursan patlar!",
+                "PUSU! İskelede 4 silahlı adam var! Arabadan in, siper al (Sağ tık nişan, Sol tık ateş). Kırmızı varilleri vurursan patlar!",
                 new GameObject[] { gunmen.gameObject, props.gameObject }, "Kemal Usta");
 
             // ---- 3. reinforcements after the hand-over
@@ -61,7 +61,6 @@ namespace BelowTheCity.EditorTools
             Enemy(men, A.EnemySoldier, new Vector3(10f, 0.2f, 17f), -90f);
             Enemy(men, A.EnemyGuardFemale, new Vector3(-24f, 0.2f, 16f), 0f);
             Enemy(men, A.EnemyGuardMale, new Vector3(14f, 0.2f, 28f), -90f);
-            Enemy(men, A.EnemySoldier, new Vector3(-8f, 0.2f, 16f), 0f);
             var suv3 = Container(wave, "PursuitSUV");
             Pursuer(suv3, new Vector3(14f, 0.3f, 17f), -90f);
             var props2 = Container(wave, "Props");
@@ -69,6 +68,7 @@ namespace BelowTheCity.EditorTools
             Barrel(props2, new Vector3(8f, 0.2f, 26f));
             Barrel(props2, new Vector3(8.8f, 0.2f, 26.5f));
             Spawn(props2, A.AmmoPickup, new Vector3(-16f, 0.2f, 28f));
+            Spawn(props2, A.HealthPickup, new Vector3(-6f, 0.2f, 30f));
             Spawn(props2, A.HealthPickup, new Vector3(-30f, 0.2f, 32f));
             Encounter(wave, "reinforcements", new Vector3(-20f, 0.2f, 27f), new[] { "pier_reinforcements" }, "pier_reinforcements",
                 "Onlar paketin peşinde! Dükkânın arkasına saklanıyorum, durdur onları evlat!",

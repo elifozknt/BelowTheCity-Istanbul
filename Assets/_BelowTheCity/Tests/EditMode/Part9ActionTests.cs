@@ -55,6 +55,19 @@ namespace BelowTheCity.Tests
         }
 
         [Test]
+        public void AttackTokens_OnlyTwoShootersAtOnce()
+        {
+            var owners = new object[NpcGun.MaxShooters];
+            var until = new float[NpcGun.MaxShooters];
+            object a = "a", b = "b", c = "c";
+            Assert.IsTrue(NpcGun.RequestBurst(a, 1f, 0f, owners, until));
+            Assert.IsTrue(NpcGun.RequestBurst(b, 1f, 0f, owners, until));
+            Assert.IsFalse(NpcGun.RequestBurst(c, 1f, 0.5f, owners, until), "third gunman waits");
+            Assert.IsTrue(NpcGun.RequestBurst(a, 1f, 0.5f, owners, until), "a holder may extend its burst");
+            Assert.IsTrue(NpcGun.RequestBurst(c, 1f, 1.2f, owners, until), "b's slot expired at t=1");
+        }
+
+        [Test]
         public void SoundIds_Part9AppendedAfterPart8()
         {
             Assert.AreEqual((int)BelowTheCity.Audio.SoundId.BulletWhiz + 1, (int)BelowTheCity.Audio.SoundId.Explosion);

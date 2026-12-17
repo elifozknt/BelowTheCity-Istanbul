@@ -1,5 +1,14 @@
 # PROGRESS
 
+## PART 9.1 — Çatışma dengesi · 17 Aralık 2026
+- **Oyuncu:** can 150; yenilenme 3,5 sn sonra başlıyor, saniyede 15.
+- **Düşmanlar:**
+  - Saldırı jetonu sistemi: aynı anda en fazla 2 düşman ateş ediyor (`NpcGun.RequestBurst`).
+  - Hasar azaldı (tabanca 6, tüfek 5); isabet ~%25 düştü.
+- **1. bölüm:** pusuda 4, takviyede 4 düşman; +2 ilk yardım kutusu.
+- **Arayüz:** ölüm ekranında VURULDUN / AĞIR YARALANDIN; MissionHUD'daki geçersiz `</alpha>` etiketi düzeltildi.
+- **Testler:** 96/96.
+
 ## PART 9 — 1. bölüme aksiyon · 15 Aralık 2026 · ✅ Kod teslim edildi / ⏳ Unity'de oynanarak doğrulanacak
 
 ### Eklenenler

@@ -11,6 +11,36 @@ namespace BelowTheCity.Combat
     {
         private static readonly RaycastHit[] Buffer = new RaycastHit[16];
 
+        // PART 9.1: "attack tokens" - only a couple of gunmen may fire at the courier at once, the rest reposition
+        public const int MaxShooters = 2;
+        private static readonly GameObject[] slotOwner = new GameObject[MaxShooters];
+        private static readonly float[] slotUntil = new float[MaxShooters];
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            for (int i = 0; i < MaxShooters; i++) { slotOwner[i] = null; slotUntil[i] = 0f; }
+        }
+
+        /// <summary>Ask for a firing slot for <paramref name="seconds"/>. True if granted (or already held).</summary>
+        public static bool RequestBurst(GameObject shooter, float seconds) => RequestBurst(shooter, seconds, Time.time, slotOwner, slotUntil);
+
+        /// <summary>Pure version (EditMode-tested).</summary>
+        public static bool RequestBurst(object shooter, float seconds, float now, object[] owners, float[] until)
+        {
+            int free = -1;
+            for (int i = 0; i < owners.Length; i++)
+            {
+                bool live = owners[i] != null && !(owners[i] is Object o && o == null) && until[i] > now;
+                if (live && ReferenceEquals(owners[i], shooter)) { until[i] = now + seconds; return true; }
+                if (!live && free < 0) free = i;
+            }
+            if (free < 0) return false;
+            owners[free] = shooter;
+            until[free] = now + seconds;
+            return true;
+        }
+
         public static void Fire(GameObject shooter, Vector3 from, Vector3 target, float dist, float accuracy, int shotsThisBurst,
             WeaponDefinition weapon, LayerMask sightMask)
         {

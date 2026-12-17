@@ -45,8 +45,8 @@ namespace BelowTheCity.EditorTools
         {
             EditorUtil.EnsureFolder(CombatFolder);
             a.PlayerPistol = Weapon("WPN_Pistol", "Tabanca", 34f, 0.22f, false, 12, 60, 180, 1.3f, 120f, 3.5f, 0.8f, 45f);
-            a.GuardPistol = Weapon("WPN_Guard", "Güvenlik tabancası", 9f, 0.32f, false, 12, 999, 999, 1.6f, 60f, 4f, 2f, 40f);
-            a.Rifle = Weapon("WPN_Rifle", "Tüfek", 7f, 0.14f, true, 30, 999, 999, 2f, 90f, 5f, 2f, 60f);
+            a.GuardPistol = Weapon("WPN_Guard", "Güvenlik tabancası", 6f, 0.32f, false, 12, 999, 999, 1.6f, 60f, 4f, 2f, 40f);
+            a.Rifle = Weapon("WPN_Rifle", "Tüfek", 5f, 0.14f, true, 30, 999, 999, 2f, 90f, 5f, 2f, 60f);
 
             a.Mat["Tracer"] = Unlit("Tracer", new Color(1f, 0.85f, 0.55f));
             a.Mat["Gun_Metal"] = Lit("Gun_Metal", new Color(0.09f, 0.09f, 0.1f), 0.55f, 0.85f, null);
@@ -338,9 +338,9 @@ namespace BelowTheCity.EditorTools
             }
             a.CivilianVariants = civs.ToArray();
 
-            a.EnemyGuardMale = CreateEnemyPrefab(a, "Security_Male_01", "Enemy_Guard_M", a.GuardPistol, false, 100f, 0.45f);
-            a.EnemyGuardFemale = CreateEnemyPrefab(a, "Security_Female_01", "Enemy_Guard_F", a.GuardPistol, false, 90f, 0.5f);
-            a.EnemySoldier = CreateEnemyPrefab(a, "Military_Male_01", "Enemy_Mercenary", a.Rifle, true, 140f, 0.4f);
+            a.EnemyGuardMale = CreateEnemyPrefab(a, "Security_Male_01", "Enemy_Guard_M", a.GuardPistol, false, 100f, 0.32f);
+            a.EnemyGuardFemale = CreateEnemyPrefab(a, "Security_Female_01", "Enemy_Guard_F", a.GuardPistol, false, 90f, 0.36f);
+            a.EnemySoldier = CreateEnemyPrefab(a, "Military_Male_01", "Enemy_Mercenary", a.Rifle, true, 140f, 0.28f);
 
             a.ParkedCars = CreateParkedDrivableCars(a);
         }

@@ -99,6 +99,7 @@ namespace BelowTheCity.EditorTools
 
             var p = root.AddComponent<PursuerCar>();
             EditorUtil.SetRef(p, "weapon", a.Rifle);
+            EditorUtil.SetFloat(p, "accuracy", 0.25f);
             EditorUtil.SetRef(p, "gunPoint", gunPoint.transform);
             EditorUtil.SetLayerMask(p, "sightMask", SightMask());
             EditorUtil.SetLayerRecursive(root, EditorUtil.Layer("Vehicle"));

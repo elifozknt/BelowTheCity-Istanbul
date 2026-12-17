@@ -227,7 +227,13 @@ namespace BelowTheCity.Combat
             if (burstLeft <= 0)
             {
                 if (Time.time < burstPause) return;
-                burstLeft = UnityEngine.Random.Range(2, 5);
+                int shots = UnityEngine.Random.Range(2, 5);
+                if (!NpcGun.RequestBurst(gameObject, shots * weapon.fireInterval * 1.7f + 0.6f))
+                {
+                    burstPause = Time.time + UnityEngine.Random.Range(0.4f, 0.9f);   // someone else is shooting: wait, keep moving
+                    return;
+                }
+                burstLeft = shots;
                 shotsThisBurst = 0;
             }
             if (Time.time < nextShot) return;

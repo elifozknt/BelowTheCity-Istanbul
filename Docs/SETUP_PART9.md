@@ -56,3 +56,12 @@ Araçta **R** hâlâ devrilen aracı düzeltir. Şarjör boşalınca kendiliğin
 | 7 | Teslim et | Takviye dalgası + SUV; yenince bölüm bitiyor, 2. bölüm başlıyor | ☐ |
 | 8 | Vurulurken etrafına bak | Kırmızı işaret ateşin geldiği yönü gösteriyor | ☐ |
 | 9 | Çatışmada öl | Kontrol noktasından yeniden başlıyorsun, düşmanlar baştan geliyor | ☐ |
+
+## PART 9.1 — Denge ayarı (oyuncu geri bildirimi: "2 adamdan sonra hemen ölüyorum")
+- **Can:** 100 → **150**. Hasar almadan 3,5 sn geçince saniyede 15 can yenileniyor (siper alınca çabuk toparlanırsın).
+- **Aynı anda en fazla 2 düşman ateş ediyor.** Diğerleri yer değiştirip sırasını bekliyor.
+- **Düşman hasarı:** tabanca 9 → 6, tüfek 7 → 5.
+- **Düşman isabeti:** yaklaşık %25 düşük.
+- **1. bölümdeki düşman sayısı:** pusu 5 → **4**, takviye 5 → **4**. İskeleye 2 ilk yardım kutusu daha eklendi.
+- **Ölüm ekranı:** vurulunca **VURULDUN**, düşünce ya da çarpışmada **AĞIR YARALANDIN** yazıyor. Robotlar yakalarsa **YAKALANDIN** kalıyor.
+- **Düzeltme:** görev listesinde görünen `</alpha>` yazıları kaldırıldı.

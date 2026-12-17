@@ -38,6 +38,18 @@ namespace BelowTheCity.UI
             if (GameManager.Instance != null) GameManager.Instance.StateChanged -= OnStateChanged;
         }
 
+        /// <summary>PART 9.1: shot -> VURULDUN, other injuries -> AĞIR YARALANDIN, caught -> YAKALANDIN.</summary>
+        private string DefeatTitle()
+        {
+            var ph = BelowTheCity.Core.PlayerLocator.Player != null ? BelowTheCity.Core.PlayerLocator.Player.GetComponent<BelowTheCity.Player.PlayerHealth>() : null;
+            if (ph == null || ph.IsAlive) return gameOverTitle;
+            var src = ph.LastSource;
+            bool gunfire = src != null && (src.GetComponentInParent<BelowTheCity.Combat.EnemyBrain>() != null ||
+                                           src.GetComponentInParent<BelowTheCity.Combat.PursuerCar>() != null ||
+                                           src.GetComponentInParent<BelowTheCity.Combat.ExplosiveBarrel>() != null);
+            return gunfire ? "VURULDUN" : "AĞIR YARALANDIN";
+        }
+
         private void OnStateChanged(GameState previous, GameState next)
         {
             bool over = next == GameState.GameOver;
@@ -45,7 +57,7 @@ namespace BelowTheCity.UI
             root.SetActive(over || won);
             if (!over && !won) return;
 
-            title.text = over ? gameOverTitle : victoryTitle;
+            title.text = over ? DefeatTitle() : victoryTitle;
             subtitle.text = over ? gameOverSubtitle : victorySubtitle;
             if (over && !string.IsNullOrEmpty(GameManager.LastDefeatReason)) subtitle.text = GameManager.LastDefeatReason + "\n" + gameOverSubtitle;
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(restartButton.gameObject);

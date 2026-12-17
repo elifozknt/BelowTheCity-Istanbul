@@ -15,7 +15,7 @@ namespace BelowTheCity.Combat
     public sealed class PursuerCar : MonoBehaviour
     {
         [SerializeField] private WeaponDefinition weapon;
-        [SerializeField, Range(0f, 1f)] private float accuracy = 0.35f;
+        [SerializeField, Range(0f, 1f)] private float accuracy = 0.25f;
         [SerializeField] private Transform gunPoint;
         [SerializeField] private LayerMask sightMask = ~0;
         [SerializeField, Min(1f)] private float speed = 16f;
@@ -114,7 +114,13 @@ namespace BelowTheCity.Combat
             if (burstLeft <= 0)
             {
                 if (Time.time < burstPause) return;
-                burstLeft = UnityEngine.Random.Range(3, 6);
+                int shots = UnityEngine.Random.Range(3, 6);
+                if (!NpcGun.RequestBurst(gameObject, shots * weapon.fireInterval * 1.4f + 0.6f))
+                {
+                    burstPause = Time.time + UnityEngine.Random.Range(0.4f, 0.9f);
+                    return;
+                }
+                burstLeft = shots;
                 shotsThisBurst = 0;
             }
             if (Time.time < nextShot) return;

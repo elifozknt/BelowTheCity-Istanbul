@@ -51,16 +51,16 @@ namespace BelowTheCity.UI
             int n = mission.objectives.Count;
             int start = Mathf.Clamp(current - 1, 0, Mathf.Max(0, n - window));
             int end = Mathf.Min(n, start + window);
-            if (start > 0) sb.Append($"<alpha=#66>  … {start} adım tamam</alpha>\n");
+            if (start > 0) sb.Append($"<alpha=#66>  … {start} adım tamam<alpha=#FF>\n");
             for (int i = start; i < end; i++)
             {
                 string d = mission.objectives[i].description;
-                if (i < current) sb.Append($"<alpha=#77><s>• {d}</s></alpha>");
+                if (i < current) sb.Append($"<alpha=#77><s>• {d}</s><alpha=#FF>");
                 else if (i == current) sb.Append($"<color=#5FF0F5>›</color> <b>{d}</b>");
-                else sb.Append($"<alpha=#88>• {d}</alpha>");
+                else sb.Append($"<alpha=#88>• {d}<alpha=#FF>");
                 if (i < end - 1) sb.Append('\n');
             }
-            sb.Append($"\n<alpha=#66><size=80%>Adım {Mathf.Min(current + 1, n)}/{n}</size></alpha>");
+            sb.Append($"\n<alpha=#66><size=80%>Adım {Mathf.Min(current + 1, n)}/{n}</size><alpha=#FF>");
             return sb.ToString();
         }
 

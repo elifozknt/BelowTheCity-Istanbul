@@ -11,9 +11,9 @@ namespace BelowTheCity.Player
     /// </summary>
     public sealed class PlayerHealth : MonoBehaviour, IDamageable
     {
-        [SerializeField, Min(1f)] private float maxHealth = 100f;
-        [SerializeField, Min(0f)] private float regenDelay = 5f;
-        [SerializeField, Min(0f)] private float regenPerSecond = 8f;
+        [SerializeField, Min(1f)] private float maxHealth = 150f;   // PART 9.1: gunfights need more room
+        [SerializeField, Min(0f)] private float regenDelay = 3.5f;
+        [SerializeField, Min(0f)] private float regenPerSecond = 15f;
         [SerializeField] private VoidEventChannelSO diedChannel;
         [SerializeField] private PlayerController controller;
 
@@ -79,6 +79,7 @@ namespace BelowTheCity.Player
             current = Mathf.Max(0f, current - amount);
             lastDamageTime = Time.time;
             HealthChanged?.Invoke(current, maxHealth);
+            LastSource = source;
             if (source != null) DamagedFrom?.Invoke(source.transform.position);   // PART 9: damage direction HUD
             if (IsAlive) return;
 
@@ -88,6 +89,9 @@ namespace BelowTheCity.Player
 
         /// <summary>PART 9: world position of whoever hurt the player.</summary>
         public event System.Action<Vector3> DamagedFrom;
+
+        /// <summary>PART 9.1: who hurt the player last (end screen: "VURULDUN").</summary>
+        public GameObject LastSource { get; private set; }
 
         /// <summary>PART 8: first-aid kit.</summary>
         public void Heal(float amount)
