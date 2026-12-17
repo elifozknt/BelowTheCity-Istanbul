@@ -76,6 +76,7 @@ namespace UnityEngine
 
     public class Renderer : Component
     {
+        public Matrix4x4 localToWorldMatrix => default;
         public bool enabled { get; set; }
         public bool isVisible => true;
         public Material material { get; set; }
@@ -131,6 +132,7 @@ namespace UnityEngine
     public enum MeshTopology { Triangles = 0, Quads = 2, Lines = 3, LineStrip = 4, Points = 5 }
     public sealed class Mesh : Object
     {
+        public int[] GetTriangles(int submesh) => new int[0];
         public bool isReadable => true;
         public Vector3[] vertices { get; set; }
         public Vector3[] normals { get; set; }

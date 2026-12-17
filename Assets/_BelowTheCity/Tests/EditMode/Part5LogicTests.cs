@@ -134,10 +134,12 @@ namespace BelowTheCity.Tests
                 new ObjectiveDefinition { description = "A" }, new ObjectiveDefinition { description = "B" }, new ObjectiveDefinition { description = "C" }
             };
             string s = MissionHUD.Checklist(m, 1);
-            StringAssert.Contains("<s>• A</s>", s);
-            StringAssert.Contains("<b>B</b>", s);
+            StringAssert.Contains("A</size>", s);                       // done: soft green, no strike-through
+            StringAssert.DoesNotContain("<s>", s);
+            StringAssert.Contains("<b><size=108%>B</size></b>", s);     // current: big and bold
             StringAssert.Contains("• C", s);
-            StringAssert.Contains("Adım 2/3", s);
+            StringAssert.Contains("ADIM 2/3", s);
+            StringAssert.DoesNotContain("alpha", s);
             Object.DestroyImmediate(m);
         }
 

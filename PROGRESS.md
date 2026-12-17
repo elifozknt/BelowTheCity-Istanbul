@@ -1,5 +1,15 @@
 # PROGRESS
 
+## PART 10 — Yetenekler, sandıklar, harita, okunabilirlik · 17 Aralık 2026
+- **`PlayerAbilities`:** kaçış (dokunulmazlık anı), odak (`SlowMotion.Hold`), el bombası (`Grenade` → `Explosion`), adrenalin.
+- **`PlayerHealth`:** zırh (%70 emme) ve dokunulmazlık.
+- **`PlayerWeapon`:** 2 silah yuvası (tabanca / tüfek), yuva başına cephane, kalıcı hasar bonusu.
+- **Sandıklar:** `SupplyCrate` ve altın sandık; `CrateRewards` (ağırlıklı çekiliş, ikinci sandıkta tüfek garantisi), `CrateRewardUI` (dönen şerit). Şehre 11 + 2 sandık yerleştirildi.
+- **`MinimapBaker`:** statik sahne yukarıdan rasterize edilip sokak haritası PNG'si üretiliyor. `MinimapController` bu resmi kamerayla döndürüyor; kamera yalnızca ikonları çiziyor (HDR kapalı, alfa korunuyor). Kuzey işareti, kenarda hedef oku, mesafe; araçta otomatik uzaklaşma.
+- **`MissionHUD`:** yüksek kontrastlı liste, büyük yazı, koyu panel. `HintFader` (F1).
+- **Girdi:** Dodge, Focus, Grenade, Weapon1, Weapon2, NextWeapon eylemleri.
+- **Testler:** 103/103.
+
 ## PART 9.1 — Çatışma dengesi · 17 Aralık 2026
 - **Oyuncu:** can 150; yenilenme 3,5 sn sonra başlıyor, saniyede 15.
 - **Düşmanlar:**

@@ -69,6 +69,8 @@ namespace BelowTheCity.EditorTools
         public GameObject AmmoPickup, HealthPickup, PackagePickup;
         public GameObject[] ParkedCars = new GameObject[0];
         public GameObject Barrel, Pursuer;              // PART 9
+        public BelowTheCity.Combat.WeaponDefinition PlayerRifle;   // PART 10
+        public GameObject Grenade, Crate, GoldenCrate;
         public readonly Dictionary<string, Material> Mat = new Dictionary<string, Material>();
 
         public Material M(string name) => Mat.TryGetValue(name, out var m) ? m : null;

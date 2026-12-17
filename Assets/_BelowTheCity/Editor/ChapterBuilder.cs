@@ -71,16 +71,25 @@ namespace BelowTheCity.EditorTools
             var mission = t.Find("MissionPanel") as RectTransform;
             if (mission != null)
             {
-                mission.offsetMin = new Vector2(30f, -290f);
-                mission.offsetMax = new Vector2(700f, -30f);
+                mission.offsetMin = new Vector2(24f, -318f);   // PART 10: wider + taller, darker, bigger text
+                mission.offsetMax = new Vector2(760f, -24f);
+                var bg = mission.GetComponent<UnityEngine.UI.Image>();
+                if (bg != null) bg.color = new Color(0.02f, 0.02f, 0.05f, 0.86f);
+                var accent = UIFactory.Panel("AccentBar", mission, UIFactory.Accent, Vector2.zero, new Vector2(0f, 1f), Vector2.zero, new Vector2(6f, 0f));
+                accent.raycastTarget = false;
                 var title = mission.Find("Title") as RectTransform;
-                if (title != null) { title.anchorMin = new Vector2(0f, 0.82f); title.anchorMax = Vector2.one; }
+                if (title != null)
+                {
+                    title.anchorMin = new Vector2(0f, 0.84f); title.anchorMax = Vector2.one;
+                    var tt = title.GetComponent<TMPro.TMP_Text>();
+                    if (tt != null) { tt.fontSize = 26f; tt.characterSpacing = 3f; }
+                }
                 var obj = mission.Find("Objective") as RectTransform;
                 if (obj != null)
                 {
                     obj.anchorMin = Vector2.zero; obj.anchorMax = new Vector2(1f, 0.84f);
                     var text = obj.GetComponent<TMP_Text>();
-                    if (text != null) { text.fontSize = 20f; text.lineSpacing = 6f; text.richText = true; }
+                    if (text != null) { text.fontSize = 23f; text.lineSpacing = 10f; text.richText = true; text.color = Color.white; text.characterSpacing = 0.5f; }
                 }
             }
 

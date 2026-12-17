@@ -14,7 +14,8 @@ namespace BelowTheCity.Audio
         Horn, Damage,
         CarCrash, CarBump, GlassBreak, CarScrape,  // PART 6 (appended: serialized as ints)
         Gunshot, GunshotEnemy, Reload, EmptyClick, BulletImpact, HitMarker, JobStart, JobComplete, JobFail, BulletWhiz,   // PART 8
-        Explosion, SlowMoWhoosh   // PART 9
+        Explosion, SlowMoWhoosh,   // PART 9
+        CrateOpen, ReelTick   // PART 10
     }
 
     public enum MusicId { None, Istanbul, Metro, DistrictZero, Finale }

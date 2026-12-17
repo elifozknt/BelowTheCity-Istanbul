@@ -431,9 +431,24 @@ def build_sfx_part9():
     sfx("slowmo_whoosh", reverb(sweep * env_exp(n, SR, 0.5) + air, SR, 1.8, 0.4, 130)[:n], -20.0)
 
 
+def build_sfx_part10():
+    """PART 10: crate opening + reel tick (own RNG)."""
+    r10 = np.random.default_rng(1010)
+    nz = lambda n: r10.standard_normal(n)
+    tt = t_axis(1.2); n = len(tt)
+    clunk = lp(nz(n), 900, SR) * env_exp(n, SR, 0.05) * 2
+    creak = np.sin(2 * np.pi * np.cumsum(180 + 120 * np.sin(2 * np.pi * 3 * tt)) / SR) * env_exp(n, SR, 0.25) * 0.3 * (tt > 0.05)
+    shimmer = sum(np.sin(2 * np.pi * midi(m) * tt) * env_exp(n, SR, 0.5) * (tt >= 0.15 + k * 0.07) for k, m in enumerate((84, 88, 91, 96))) * 0.18
+    sfx("crate_open", reverb(clunk + creak + shimmer, SR, 1.4, 0.25, 140)[:n], -15.0)
+    tt = t_axis(0.05); n = len(tt)
+    sfx("reel_tick", (np.sin(2 * np.pi * 1900 * tt) + hp(nz(n), 3000, SR) * 0.4) * env_exp(n, SR, 0.006), -20.0)
+
+
 def main():
     if "--part8" in sys.argv:
         build_sfx_part8(); print("PART 8 sfx done"); return
+    if "--part10" in sys.argv:
+        build_sfx_part10(); print("PART 10 sfx done"); return
     if "--part9" in sys.argv:
         build_sfx_part9(); print("PART 9 sfx done"); return
     for name, fn in (("music_istanbul", music_istanbul), ("music_metro", music_metro), ("music_district", music_district), ("music_finale", music_finale)):
@@ -443,6 +458,7 @@ def main():
     build_sfx()
     build_sfx_part8()
     build_sfx_part9()
+    build_sfx_part10()
     print("sfx:", sorted(os.listdir(os.path.join(ROOT, "SFX"))))
 
 

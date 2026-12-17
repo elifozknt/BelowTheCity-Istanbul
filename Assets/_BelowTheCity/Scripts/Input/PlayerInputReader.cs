@@ -75,6 +75,17 @@ namespace BelowTheCity.Input
         public event Action DriveFirePressed;
         public bool DriveFireHeld => driveFire != null && driveFire.IsPressed();
         public bool AimHeld => aim != null && aim.IsPressed();
+        // PART 10: character abilities + weapon slots (optional actions: older assets lack them)
+        public event Action DodgePressed, FocusPressed, GrenadePressed, Weapon1Pressed, Weapon2Pressed, NextWeaponPressed;
+        private readonly System.Collections.Generic.List<(InputAction action, Action<InputAction.CallbackContext> handler)> extra =
+            new System.Collections.Generic.List<(InputAction, Action<InputAction.CallbackContext>)>();
+
+        private void BindExtra(string name, Action raise)
+        {
+            var a = playerMap.FindAction(name, false);
+            if (a != null) extra.Add((a, _ => raise()));
+        }
+
         public event Action HornPressed;
         public event Action ResetVehiclePressed;   // PART 6: R / D-pad down puts a flipped car back on its wheels
 
@@ -115,6 +126,12 @@ namespace BelowTheCity.Input
             vehicleMapToggle = vehicleMap.FindAction("Map", true);
             resetVehicle = vehicleMap.FindAction("ResetVehicle", false);
             driveFire = vehicleMap.FindAction("Shoot", false);   // PART 9   // optional: older action assets lack it
+            BindExtra("Dodge", () => DodgePressed?.Invoke());
+            BindExtra("Focus", () => FocusPressed?.Invoke());
+            BindExtra("Grenade", () => GrenadePressed?.Invoke());
+            BindExtra("Weapon1", () => Weapon1Pressed?.Invoke());
+            BindExtra("Weapon2", () => Weapon2Pressed?.Invoke());
+            BindExtra("NextWeapon", () => NextWeaponPressed?.Invoke());
         }
 
         private void OnEnable()
@@ -133,6 +150,7 @@ namespace BelowTheCity.Input
             if (reload != null) reload.performed += OnReload;
             horn.performed += OnHorn;
             if (resetVehicle != null) resetVehicle.performed += OnResetVehicle;
+            foreach (var (action, handler) in extra) action.performed += handler;
             if (GameManager.Instance != null) GameManager.Instance.StateChanged += OnGameStateChanged;
             ApplyMaps();
         }
@@ -153,6 +171,7 @@ namespace BelowTheCity.Input
             if (reload != null) reload.performed -= OnReload;
             horn.performed -= OnHorn;
             if (resetVehicle != null) resetVehicle.performed -= OnResetVehicle;
+            foreach (var (action, handler) in extra) action.performed -= handler;
             if (GameManager.Instance != null) GameManager.Instance.StateChanged -= OnGameStateChanged;
             playerMap.Disable();
             vehicleMap.Disable();

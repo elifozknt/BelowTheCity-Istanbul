@@ -193,6 +193,7 @@ namespace BelowTheCity.EditorTools.RealMap
             EditorUtil.SetRef(dev, "player", player.transform);
 
             ScenePolish.Apply(a);
+            MinimapBaker.BakeActiveScene("Minimap_RealIstanbul");   // PART 10: readable street map
             EditorSceneManager.SaveScene(scene, BTCPaths.IstanbulScene);
 
             world.Log.Insert(0, $"Dosya: {file}  •  Alan: {(world.Max - world.Min).x / 1000f:F1} × {(world.Max - world.Min).y / 1000f:F1} km  •  Ölçek: {settings.scale:P0}");

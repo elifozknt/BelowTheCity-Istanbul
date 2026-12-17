@@ -1,5 +1,18 @@
 # TEST_REPORT
 
+## PART 10 — 17 Aralık 2026
+| # | Test | Sonuç |
+|---|---|---|
+| 1 | Derleme (4 derleme) | ✅ 0 hata |
+| 2 | NUnit | ✅ **103/103**. 7 yeni test: sandık nadirlik dilimleri ve tüfek kuralı, her nadirlikte ödül var, zırh %70 emiyor, kaçış eğrisi tam mesafe, ödül şeridi yavaşlaması, mini harita UV penceresi, kameraya göre döndürme. Checklist testi yeni biçime göre güncellendi |
+| 3 | Harita çizici (MinimapBaker) | ✅ Unity dışında mono ile çalıştırıldı (sentetik sahne): zemin, yol (aynı yükseklikte boyalı yol dahil), bina çatısı ve deniz doğru sınıflandı; isim/materyal sınıflandırması doğru |
+| 4 | Unity API | ✅ 1.313 sembol. Yeni bulgu yalnızca `Mathf.Max(params float[])` (gerçek imza; doğrulayıcı params'ı saymıyor). `enableWordWrapping` → `textWrappingMode` olarak düzeltildi |
+| 5 | Yeni sesler | ✅ sandık açılışı + şerit tıkırtısı |
+
+### Manuel test
+`Docs/SETUP_PART10.md` → 8 adım. **Henüz Unity'de oynanarak test edilmedi.**
+
+
 ## PART 9 — 15 Aralık 2026
 | # | Test | Sonuç |
 |---|---|---|

@@ -9,6 +9,8 @@ namespace UnityEngine
     }
     public sealed class TerrainData : Object
     {
+        public int alphamapLayers => 0; public int alphamapWidth => 0; public int alphamapHeight => 0;
+        public float[,,] GetAlphamaps(int x, int y, int w, int h) => new float[0,0,0];
         public int heightmapResolution { get; set; }
         public Vector3 size { get; set; }
         public int alphamapResolution { get; set; }
@@ -18,6 +20,7 @@ namespace UnityEngine
     }
     public sealed class Terrain : Behaviour
     {
+        public static Terrain activeTerrain => null;
         public static GameObject CreateTerrainGameObject(TerrainData assignTerrain) => null;
         public Material materialTemplate { get; set; }
         public float heightmapPixelError { get; set; }

@@ -10,10 +10,15 @@ CSE 4213 Game Programming final projesi. Track: **3D**. Motor: Unity **6.3 LTS**
 - Enerji hatları onarılınca ışıklar geri gelir.
 - Çekirdek uyanınca Boğaz'da havai fişekler patlar.
 
-## Durum: PART 9
+## Durum: PART 10
 Oyun baştan sona oynanabilir: 5 görev, 3 NPC türü, 4 sahne, kazanma ve kaybetme. Ses, VFX, kalite ayarları ve build araçları dahil.
-- Kod Unity dışında gerçek C# derleyicisiyle derlendi. **95/95 test geçti.** Kullanılan 1.268 Unity API sembolü Unity kaynağıyla doğrulandı (`Docs/TEST_REPORT.md`).
+- Kod Unity dışında gerçek C# derleyicisiyle derlendi. **103/103 test geçti.** Kullanılan 1.313 Unity API sembolü Unity kaynağıyla doğrulandı (`Docs/TEST_REPORT.md`).
 - **Henüz Unity'de oynanarak test edilmedi ve standalone build alınmadı.** Build tek menü komutuyla alınır: `Docs/BUILD.md`.
+- **PART 10** (`Docs/SETUP_PART10.md`):
+  - Yetenekler: kaçış (C), odak / ağır çekim (V), el bombası (G), silah değiştirme (1/2), adrenalin, zırh.
+  - **Erzak sandıkları:** ödül şeridi dönen kutu açılımı (sıradan / nadir / efsanevi).
+  - Sahneden çizilen **okunaklı mini harita**.
+  - Büyük yazılı **görev paneli**.
 - **PART 9** (`Docs/SETUP_PART9.md`): **1. bölüm artık aksiyonlu.**
   - SUV kovalamacası; araçtan ateş edebiliyorsun.
   - İskelede pusu ve takviye dalgası.
@@ -39,7 +44,7 @@ Oyun baştan sona oynanabilir: 5 görev, 3 NPC türü, 4 sahne, kazanma ve kaybe
 3. **Below The City → Run Full Setup (All Parts)**, sonra **Below The City → Build → Validate Project**.
 4. `BTC_MainMenu` → Play. Build için: **Below The City → Build → Windows (64-bit)**.
 
-Ayrıntılı adımlar: `Docs/SETUP_PART1.md` … `Docs/SETUP_PART9.md`
+Ayrıntılı adımlar: `Docs/SETUP_PART1.md` … `Docs/SETUP_PART10.md`
 
 ## Kontroller
 | Eylem | Klavye/Fare | Gamepad |
@@ -50,6 +55,9 @@ Ayrıntılı adımlar: `Docs/SETUP_PART1.md` … `Docs/SETUP_PART9.md`
 | Araca bin–in | F | Y |
 | Nişan al / ateş et / şarjör | Sağ tık / Sol tık / R | LT / RT / B |
 | Araçtan ateş | Sol tık | RB |
+| Kaçış / Odak / El bombası | C / V / G | R3 / D-pad sol / LB |
+| Silah 1-2 | 1 / 2 | D-pad sağ |
+| Kontrol yardımı | F1 | — |
 | Gaz / fren–geri / direksiyon | W / S / A–D | RT / LT / sol çubuk |
 | El freni / korna | Space / H | B / sol çubuk bas |
 | Devrilen aracı düzelt | R | D-pad ↓ |

@@ -16,6 +16,38 @@ namespace BelowTheCity.Combat
         private static float slowScale = -1f;
 
         public static bool Active => slowScale > 0f;
+        public static bool Holding { get; private set; }
+
+        /// <summary>PART 10 Focus: slow time until <see cref="Release"/>. Re-applies after the pause menu resumes.</summary>
+        public static bool Hold(float scale)
+        {
+            if (GameManager.Instance != null && GameManager.Instance.State != GameState.Playing) return false;
+            if (Active && !Holding) return false;
+            if (baseFixed < 0f) baseFixed = Time.fixedDeltaTime;
+            Holding = true;
+            slowScale = Mathf.Clamp(scale, 0.05f, 1f);
+            Time.timeScale = slowScale;
+            Time.fixedDeltaTime = baseFixed * slowScale;
+            return true;
+        }
+
+        /// <summary>Called every frame while holding: the pause menu sets timeScale back to 1 on resume.</summary>
+        public static void KeepHolding()
+        {
+            if (!Holding) return;
+            if (GameManager.Instance != null && GameManager.Instance.State != GameState.Playing) return;
+            if (!Mathf.Approximately(Time.timeScale, slowScale)) { Time.timeScale = slowScale; Time.fixedDeltaTime = baseFixed * slowScale; }
+        }
+
+        public static void Release()
+        {
+            if (!Holding) return;
+            Holding = false;
+            bool playing = GameManager.Instance == null || GameManager.Instance.State == GameState.Playing;
+            if (playing && Mathf.Approximately(Time.timeScale, slowScale)) Time.timeScale = 1f;
+            if (baseFixed > 0f) Time.fixedDeltaTime = baseFixed;
+            slowScale = -1f;
+        }
 
         public static void Trigger(float scale, float realSeconds)
         {
@@ -48,6 +80,6 @@ namespace BelowTheCity.Combat
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() { runner = null; slowScale = -1f; baseFixed = -1f; }
+        private static void ResetStatics() { runner = null; slowScale = -1f; baseFixed = -1f; Holding = false; }
     }
 }

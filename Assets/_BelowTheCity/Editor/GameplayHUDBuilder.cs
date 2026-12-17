@@ -89,6 +89,8 @@ namespace BelowTheCity.EditorTools
             mapData.renderPostProcessing = false;
             mapData.renderShadows = false;
             mapData.antialiasing = AntialiasingMode.None;
+            mapCam.allowHDR = false;        // PART 10: keep the alpha channel so the baked street map shows through
+            mapCam.allowMSAA = false;
 
             var miniRoot = UIFactory.Rect("Minimap", t, Vector2.one, Vector2.one, new Vector2(-330f, -330f), new Vector2(-30f, -30f));
             var ring = miniRoot.gameObject.AddComponent<Image>();
@@ -100,21 +102,49 @@ namespace BelowTheCity.EditorTools
             maskImg.sprite = Sprite("UI/Skin/Knob.psd");
             maskImg.raycastTarget = false;
             maskRt.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+            // PART 10: baked street map under the icon layer, 1.42x larger so the rotation never shows its corners
+            var bakedMini = UIFactory.Rect("StreetMap", maskRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-205f, -205f), new Vector2(205f, 205f))
+                .gameObject.AddComponent<RawImage>();
+            bakedMini.raycastTarget = false;
+            bakedMini.enabled = false;
             var miniImage = UIFactory.Rect("MapImage", maskRt, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject.AddComponent<RawImage>();
             miniImage.texture = a.MinimapTexture;
             miniImage.raycastTarget = false;
-            var north = UIFactory.Text("Label", miniRoot, "M: Harita", 16f, new Color(1f, 1f, 1f, 0.7f), TextAlignmentOptions.Center);
-            Stretch(north.rectTransform, new Vector2(0f, -0.12f), new Vector2(1f, 0f), Vector2.zero, Vector2.zero);
+            var north = UIFactory.Text("Label", miniRoot, "M: büyük harita", 15f, new Color(1f, 1f, 1f, 0.65f), TextAlignmentOptions.Center);
+            Stretch(north.rectTransform, new Vector2(0f, -0.1f), new Vector2(1f, -0.02f), Vector2.zero, Vector2.zero);
             north.raycastTarget = false;
+
+            // PART 10: north marker on the rim, objective arrow on the rim when it is off the map, distance pill
+            var nMark = UIFactory.Panel("North", miniRoot, new Color(0.05f, 0.05f, 0.1f, 0.95f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-15f, -15f), new Vector2(15f, 15f));
+            nMark.sprite = Sprite("UI/Skin/Knob.psd");
+            nMark.raycastTarget = false;
+            var nText = UIFactory.Text("K", nMark.transform, "K", 18f, new Color(1f, 0.35f, 0.4f), TextAlignmentOptions.Center, FontStyles.Bold);
+            Stretch(nText.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            nText.raycastTarget = false;
+            var arrowRoot = UIFactory.Rect("ObjectiveArrow", miniRoot, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-16f, -16f), new Vector2(16f, 16f));
+            var arrowImgMini = UIFactory.Rect("Arrow", arrowRoot, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
+            arrowImgMini.sprite = Sprite("UI/Skin/DropdownArrow.psd");   // points down: flip it
+            arrowImgMini.rectTransform.localEulerAngles = new Vector3(0f, 0f, 180f);
+            arrowImgMini.color = new Color(1f, 0.82f, 0.2f);
+            arrowImgMini.raycastTarget = false;
+            arrowRoot.gameObject.SetActive(false);
+            var pill = UIFactory.Panel("DistancePill", miniRoot, new Color(0.03f, 0.03f, 0.07f, 0.88f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-82f, 10f), new Vector2(82f, 40f));
+            pill.raycastTarget = false;
+            var distText = UIFactory.Text("Distance", pill.transform, "", 18f, new Color(1f, 0.85f, 0.35f), TextAlignmentOptions.Center, FontStyles.Bold);
+            Stretch(distText.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            distText.raycastTarget = false;
 
             var fullRoot = UIFactory.Panel("FullMap", t, new Color(0.02f, 0.01f, 0.05f, 0.92f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(-470f, -500f), new Vector2(470f, 470f));
             NoRaycast(fullRoot);
+            var bakedFull = UIFactory.Rect("StreetMap", fullRoot.transform, Vector2.zero, Vector2.one, new Vector2(20f, 20f), new Vector2(-20f, -60f)).gameObject.AddComponent<RawImage>();
+            bakedFull.raycastTarget = false;
+            bakedFull.enabled = false;
             var fullImage = UIFactory.Rect("MapImage", fullRoot.transform, Vector2.zero, Vector2.one, new Vector2(20f, 20f), new Vector2(-20f, -60f)).gameObject.AddComponent<RawImage>();
             fullImage.texture = a.MinimapTexture;
             fullImage.raycastTarget = false;
             var legend = UIFactory.Text("Legend", fullRoot.transform,
-                "HARİTA   <color=#4CF2FF>• Sen</color>   <color=#FF9A26>• Araç</color>   <color=#FFD133>• Hedef</color>   <color=#FF2626>• Sentinel</color>   (M: kapat)",
+                "HARİTA   <color=#4CF2FF>• Sen</color>   <color=#FF9A26>• Araç</color>   <color=#FFD133>• Hedef / yan iş</color>   <color=#FF2626>• Düşman</color>   <color=#7690FF>• Sandık</color>   <color=#767E96>— Yol</color>   (M: kapat)",
                 20f, UIFactory.TextMain, TextAlignmentOptions.Center, FontStyles.Bold);
             Stretch(legend.rectTransform, new Vector2(0f, 1f), Vector2.one, new Vector2(0f, -55f), new Vector2(0f, -10f));
             legend.raycastTarget = false;
@@ -127,6 +157,12 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetRef(minimap, "fullMapRoot", fullRoot.gameObject);
             EditorUtil.SetVector3(minimap, "fullMapCenter", mapCenter);
             EditorUtil.SetFloat(minimap, "fullMapSize", mapSize);
+            EditorUtil.SetFloat(minimap, "minimapSize", 60f);   // PART 10: a bit more context around you
+            EditorUtil.SetRef(minimap, "bakedMini", bakedMini);
+            EditorUtil.SetRef(minimap, "bakedFull", bakedFull);
+            EditorUtil.SetRef(minimap, "northMarker", nMark.rectTransform);
+            EditorUtil.SetRef(minimap, "edgeArrow", arrowRoot);
+            EditorUtil.SetRef(minimap, "distanceText", distText);
 
             // ---------------- GPS route (map layer)
             var gpsGo = EditorUtil.Empty("GPSRoute", world);

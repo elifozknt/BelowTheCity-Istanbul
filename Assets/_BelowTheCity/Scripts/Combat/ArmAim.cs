@@ -25,6 +25,14 @@ namespace BelowTheCity.Combat
         public Vector3 AimPoint { get; set; }
         public bool Aiming { get; set; }
         public Transform Gun => gun;
+
+        /// <summary>PART 10: weapon switch - the previous gun is hidden, the new one follows the hand.</summary>
+        public void SetGun(Transform g)
+        {
+            if (gun == g) return;
+            if (gun != null) gun.gameObject.SetActive(false);
+            gun = g;
+        }
         public float Weight => weight;
 
         public void Configure(Transform spineBone, Transform ru, Transform rl, Transform rh, Transform lu, Transform ll, Transform lh, Transform gunTransform)

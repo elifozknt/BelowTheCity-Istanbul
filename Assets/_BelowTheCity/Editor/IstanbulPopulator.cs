@@ -30,6 +30,7 @@ namespace BelowTheCity.EditorTools
             SideJobsBuilder.Build(a, gameplay);   // PART 8: side jobs, gunfights, chases, races, deliveries
             StoryCombatBuilder.Build(a, gameplay);   // PART 9: chase + ambush + reinforcements in Chapter 1
             StoryCombatBuilder.DecorateSideJobs(a, gameplay.Find("SideJobs (PART 8)"));
+            CrateBuilder.Build(a, gameplay);         // PART 10: supply crates ("kutu açılımı")
         }
 
         // ================================================================ PART 3: Dual World reactions on the surface

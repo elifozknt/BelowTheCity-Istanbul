@@ -42,25 +42,26 @@ namespace BelowTheCity.UI
             if (isActiveAndEnabled) punch = StartCoroutine(Punch());
         }
 
-        /// <summary>Step-by-step list: done steps struck through, the current one highlighted, the next one dimmed.
-        /// Long missions show a window around the current step. (Pure, unit-tested.)</summary>
-        public static string Checklist(MissionDefinition mission, int current, int window = 4)
+        /// <summary>Step-by-step list, built for readability (PART 10): finished steps in soft green, the current one large,
+        /// bright and bold, the next ones light grey (no faint alpha, no strike-through). Long missions show a window
+        /// around the current step. (Pure, unit-tested.)</summary>
+        public static string Checklist(MissionDefinition mission, int current, int window = 3)
         {
             if (mission == null || mission.objectives.Count == 0) return "";
             var sb = new System.Text.StringBuilder();
             int n = mission.objectives.Count;
             int start = Mathf.Clamp(current - 1, 0, Mathf.Max(0, n - window));
             int end = Mathf.Min(n, start + window);
-            if (start > 0) sb.Append($"<alpha=#66>  … {start} adım tamam<alpha=#FF>\n");
+            if (start > 0) sb.Append($"<color=#7CF29A><size=85%>{start} adım tamam</size></color>\n");
             for (int i = start; i < end; i++)
             {
                 string d = mission.objectives[i].description;
-                if (i < current) sb.Append($"<alpha=#77><s>• {d}</s><alpha=#FF>");
-                else if (i == current) sb.Append($"<color=#5FF0F5>›</color> <b>{d}</b>");
-                else sb.Append($"<alpha=#88>• {d}<alpha=#FF>");
+                if (i < current) sb.Append($"<color=#7CF29A>• </color><color=#9FB3A6><size=88%>{d}</size></color>");
+                else if (i == current) sb.Append($"<color=#5FF0F5><b>›</b></color> <color=#FFFFFF><b><size=108%>{d}</size></b></color>");
+                else sb.Append($"<color=#C3C8D6><size=90%>• {d}</size></color>");
                 if (i < end - 1) sb.Append('\n');
             }
-            sb.Append($"\n<alpha=#66><size=80%>Adım {Mathf.Min(current + 1, n)}/{n}</size><alpha=#FF>");
+            sb.Append($"\n<color=#8F96AB><size=78%>ADIM {Mathf.Min(current + 1, n)}/{n}</size></color>");
             return sb.ToString();
         }
 

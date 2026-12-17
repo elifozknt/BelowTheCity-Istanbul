@@ -53,7 +53,7 @@ namespace BelowTheCity.Player
         {
             if (!IsAlive) return;
 
-            if (transform.position.y < killHeight) { TakeDamage(current, transform.position, null); return; }
+            if (transform.position.y < killHeight) { Invulnerable = false; armor = 0f; TakeDamage(current + 1f, transform.position, null); return; }
 
             if (controller != null && !controller.IsGrounded)
                 lowestVerticalSpeed = Mathf.Min(lowestVerticalSpeed, controller.Velocity.y);
@@ -76,6 +76,10 @@ namespace BelowTheCity.Player
         public void TakeDamage(float amount, Vector3 hitPoint, GameObject source)
         {
             if (!IsAlive || amount <= 0f) return;
+            if (Invulnerable && source != null) return;   // PART 10: dodge roll i-frames (falls still hurt)
+            amount = AbsorbWithArmor(amount, ref armor);
+            ArmorChanged?.Invoke(armor, MaxArmor);
+            if (amount <= 0f) { if (source != null) DamagedFrom?.Invoke(source.transform.position); return; }
             current = Mathf.Max(0f, current - amount);
             lastDamageTime = Time.time;
             HealthChanged?.Invoke(current, maxHealth);
@@ -92,6 +96,29 @@ namespace BelowTheCity.Player
 
         /// <summary>PART 9.1: who hurt the player last (end screen: "VURULDUN").</summary>
         public GameObject LastSource { get; private set; }
+
+        // ---------------------------------------------------------------- PART 10: armor + dodge i-frames
+        public const float MaxArmor = 100f;
+        public const float ArmorShare = 0.7f;
+        private float armor;
+        public float Armor => armor;
+        public bool Invulnerable { get; set; }
+        public event System.Action<float, float> ArmorChanged;
+
+        /// <summary>Armor takes 70 % of each hit until it is gone. Returns what reaches health. Unit-tested.</summary>
+        public static float AbsorbWithArmor(float damage, ref float armorLeft)
+        {
+            if (armorLeft <= 0f || damage <= 0f) return damage;
+            float absorbed = Mathf.Min(armorLeft, damage * ArmorShare);
+            armorLeft -= absorbed;
+            return damage - absorbed;
+        }
+
+        public void AddArmor(float amount)
+        {
+            armor = Mathf.Clamp(armor + amount, 0f, MaxArmor);
+            ArmorChanged?.Invoke(armor, MaxArmor);
+        }
 
         /// <summary>PART 8: first-aid kit.</summary>
         public void Heal(float amount)

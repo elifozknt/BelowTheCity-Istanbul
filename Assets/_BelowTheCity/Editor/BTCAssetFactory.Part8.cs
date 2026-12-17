@@ -46,6 +46,7 @@ namespace BelowTheCity.EditorTools
             EditorUtil.EnsureFolder(CombatFolder);
             a.PlayerPistol = Weapon("WPN_Pistol", "Tabanca", 34f, 0.22f, false, 12, 60, 180, 1.3f, 120f, 3.5f, 0.8f, 45f);
             a.GuardPistol = Weapon("WPN_Guard", "Güvenlik tabancası", 6f, 0.32f, false, 12, 999, 999, 1.6f, 60f, 4f, 2f, 40f);
+            a.PlayerRifle = Weapon("WPN_PlayerRifle", "Tüfek", 24f, 0.11f, true, 30, 90, 240, 1.8f, 140f, 3f, 1.1f, 60f);   // PART 10
             a.Rifle = Weapon("WPN_Rifle", "Tüfek", 5f, 0.14f, true, 30, 999, 999, 2f, 90f, 5f, 2f, 60f);
 
             a.Mat["Tracer"] = Unlit("Tracer", new Color(1f, 0.85f, 0.55f));
@@ -59,6 +60,7 @@ namespace BelowTheCity.EditorTools
             a.Mat["Gate_Neon"] = Lit("Gate_Neon", new Color(0.1f, 0.9f, 1f), 0.5f, 0f, new Color(0.4f, 4f, 5f));
             a.Mat["Icon_Job"] = Unlit("Icon_Job", new Color(1f, 0.78f, 0.1f));
             a.Mat["Icon_Enemy"] = Unlit("Icon_Enemy", new Color(1f, 0.15f, 0.12f));
+            CreatePart10Assets(a);   // grenade, supply crates (need the materials above)
         }
 
         private static WeaponDefinition Weapon(string file, string display, float damage, float interval, bool auto, int mag, int reserve,
@@ -120,20 +122,26 @@ namespace BelowTheCity.EditorTools
             if (a.PlayerPistol == null) return;
             var animator = visual.GetComponentInChildren<Animator>();
             var bones = ArmBones(animator);
-            Transform muzzle;
+            Transform muzzle, rifleMuzzle;
+            GameObject gun, rifle;
             ArmAim arms = null;
             if (bones != null)
             {
-                var gun = BuildGun(a, animator.transform, false, out muzzle);
+                gun = BuildGun(a, animator.transform, false, out muzzle);
                 gun.SetActive(false);   // shown while aiming
+                rifle = BuildGun(a, animator.transform, true, out rifleMuzzle);   // PART 10: second weapon (crates)
+                rifle.SetActive(false);
                 arms = animator.gameObject.AddComponent<ArmAim>();
                 ConfigureArms(arms, bones, gun.transform);
             }
             else
             {
                 // placeholder capsule: a gun that simply sits in front of the chest
-                var gun = BuildGun(a, visual.transform, false, out muzzle);
+                gun = BuildGun(a, visual.transform, false, out muzzle);
                 gun.transform.localPosition = new Vector3(0.22f, 1.25f, 0.35f);
+                rifle = BuildGun(a, visual.transform, true, out rifleMuzzle);
+                rifle.transform.localPosition = new Vector3(0.22f, 1.25f, 0.35f);
+                rifle.SetActive(false);
             }
 
             var w = root.AddComponent<PlayerWeapon>();
@@ -143,6 +151,19 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetRef(w, "interactor", root.GetComponent<PlayerInteractor>());
             if (arms != null) EditorUtil.SetRef(w, "arms", arms);
             EditorUtil.SetRef(w, "muzzle", muzzle);
+            EditorUtil.SetRef(w, "primaryGun", gun.transform);
+            EditorUtil.SetRef(w, "secondaryGun", rifle.transform);
+            EditorUtil.SetRef(w, "secondaryMuzzle", rifleMuzzle);
+            if (a.PlayerRifle != null) EditorUtil.SetRef(w, "secondary", a.PlayerRifle);
+
+            // PART 10: abilities (dodge, focus, grenades, adrenaline)
+            var ab = root.AddComponent<BelowTheCity.Abilities.PlayerAbilities>();
+            EditorUtil.SetRef(ab, "input", input);
+            EditorUtil.SetRef(ab, "controller", pc);
+            EditorUtil.SetRef(ab, "health", root.GetComponent<PlayerHealth>());
+            EditorUtil.SetRef(ab, "weapon", w);
+            EditorUtil.SetRef(ab, "visual", visual.transform);
+            if (a.Grenade != null) EditorUtil.SetRef(ab, "grenadePrefab", a.Grenade);
             EditorUtil.SetLayerMask(w, "hitMask",
                 ~((1 << EditorUtil.Layer("Player")) | (1 << 2) | (1 << EditorUtil.Layer("MinimapIcon")) | (1 << EditorUtil.Layer("Water"))));
         }

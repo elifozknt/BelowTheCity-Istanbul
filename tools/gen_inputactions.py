@@ -33,7 +33,8 @@ for p in ("<Keyboard>/escape", "<Keyboard>/p", "<Gamepad>/start"): g.b("Pause", 
 pl = Map("Player")
 pl.act("Move", "Value", "Vector2"); pl.act("Look", "Value", "Vector2")
 pl.act("LookKeys", "Value", "Vector2"); pl.act("Zoom", "Value", "Axis")
-for a in ("Sprint", "Jump", "Interact", "EnterVehicle", "Scan", "Map", "Phone", "Throw", "Fire", "Aim", "Reload"): pl.act(a, "Button", "Button")
+for a in ("Sprint", "Jump", "Interact", "EnterVehicle", "Scan", "Map", "Phone", "Throw", "Fire", "Aim", "Reload",
+          "Dodge", "Focus", "Grenade", "Weapon1", "Weapon2", "NextWeapon"): pl.act(a, "Button", "Button")
 pl.vec2("Move", "WASD", "<Keyboard>/w", "<Keyboard>/s", "<Keyboard>/a", "<Keyboard>/d")
 # Arrow keys rotate the camera (touchpad-friendly alternative to mouse look)
 pl.vec2("LookKeys", "Arrows", "<Keyboard>/upArrow", "<Keyboard>/downArrow", "<Keyboard>/leftArrow", "<Keyboard>/rightArrow")
@@ -52,6 +53,11 @@ pl.b("Phone", "<Keyboard>/tab"); pl.b("Phone", "<Gamepad>/dpad/up")
 pl.b("Fire", "<Mouse>/leftButton"); pl.b("Fire", "<Gamepad>/rightTrigger")
 pl.b("Aim", "<Mouse>/rightButton"); pl.b("Aim", "<Gamepad>/leftTrigger")
 pl.b("Reload", "<Keyboard>/r"); pl.b("Reload", "<Gamepad>/buttonEast")
+# PART 10: abilities + weapon slots
+pl.b("Dodge", "<Keyboard>/c"); pl.b("Dodge", "<Keyboard>/leftCtrl"); pl.b("Dodge", "<Gamepad>/rightStickPress")
+pl.b("Focus", "<Keyboard>/v"); pl.b("Focus", "<Gamepad>/dpad/left")
+pl.b("Grenade", "<Keyboard>/g"); pl.b("Grenade", "<Gamepad>/leftShoulder")
+pl.b("Weapon1", "<Keyboard>/1"); pl.b("Weapon2", "<Keyboard>/2"); pl.b("NextWeapon", "<Gamepad>/dpad/right")
 
 v = Map("Vehicle")
 v.act("Throttle", "Value", "Axis"); v.act("Steer", "Value", "Axis"); v.act("Look", "Value", "Vector2")

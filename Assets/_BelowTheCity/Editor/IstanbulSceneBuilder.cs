@@ -118,6 +118,7 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetRef(dev, "player", player.transform);
 
             ScenePolish.Apply(a);   // PART 4: audio, impulse listeners, loops, water, light budget
+            MinimapBaker.BakeActiveScene("Minimap_Istanbul");   // PART 10: readable street map
 
             EditorSceneManager.SaveScene(scene, BTCPaths.IstanbulScene);
             Debug.Log("[BTC Setup] BTC_Istanbul built. Next: bake lighting (Window > Rendering > Lighting > Generate Lighting).");

@@ -29,6 +29,24 @@ namespace BelowTheCity.Combat
         [Tooltip("Seconds the gun stays raised after a hip shot.")]
         [SerializeField, Min(0f)] private float raisedAfterShot = 1.2f;
 
+        [Header("PART 10: second weapon (rifle from supply crates)")]
+        [SerializeField] private WeaponDefinition secondary;
+        [SerializeField] private Transform primaryGun;
+        [SerializeField] private Transform secondaryGun;
+        [SerializeField] private Transform secondaryMuzzle;
+        [SerializeField] private bool secondaryUnlocked;
+
+        private WeaponDefinition primary;
+        private Transform primaryMuzzle;
+        private int slot;
+        private readonly int[] slotMag = new int[2], slotReserve = new int[2];
+
+        /// <summary>Permanent damage bonus from legendary crates ("altın mermi").</summary>
+        public float DamageBonus { get; private set; } = 1f;
+        public bool HasSecondary => secondary != null && secondaryUnlocked;
+        public int Slot => slot;
+        public event Action WeaponChanged;
+
         private Camera cam;
         private float nextShot, reloadEnd = -1f, lastShot = -10f;
         private bool heldLastFrame;   // the click that throws a held can must not also fire
@@ -58,7 +76,56 @@ namespace BelowTheCity.Combat
 
         private void Awake()
         {
+            primary = weapon;
+            primaryMuzzle = muzzle;
             if (weapon != null) { Magazine = weapon.magazine; Reserve = weapon.startReserve; }
+            if (secondary != null) { slotMag[1] = secondary.magazine; slotReserve[1] = secondary.startReserve; }
+            if (secondaryGun != null) secondaryGun.gameObject.SetActive(false);
+        }
+
+        public void UnlockSecondary()
+        {
+            if (secondary == null) return;
+            bool first = !secondaryUnlocked;
+            secondaryUnlocked = true;
+            if (!first) { AddAmmoTo(1, secondary.magazine * 2); return; }
+            SelectSlot(1);
+        }
+
+        public void AddDamageBonus(float k) => DamageBonus = Mathf.Min(2f, DamageBonus + k);
+
+        public void SelectSlot(int s)
+        {
+            if (s == slot || (s == 1 && !HasSecondary) || s < 0 || s > 1) return;
+            slotMag[slot] = Magazine; slotReserve[slot] = Reserve;
+            slot = s;
+            weapon = s == 0 ? primary : secondary;
+            muzzle = s == 0 ? primaryMuzzle : secondaryMuzzle;
+            Magazine = slotMag[s]; Reserve = slotReserve[s];
+            reloadEnd = -1f;
+            var show = s == 0 ? primaryGun : secondaryGun;
+            var hide = s == 0 ? secondaryGun : primaryGun;
+            if (hide != null) hide.gameObject.SetActive(false);
+            if (arms != null && show != null) arms.SetGun(show);
+            Sfx.Play2D(SoundId.Reload, 0.5f);
+            AmmoChanged?.Invoke(Magazine, Reserve);
+            WeaponChanged?.Invoke();
+        }
+
+        private void AddAmmoTo(int s, int amount)
+        {
+            if (s == slot) { AddAmmo(amount); return; }
+            var def = s == 0 ? primary : secondary;
+            if (def == null) return;
+            slotReserve[s] = Mathf.Clamp(slotReserve[s] + amount, 0, def.maxReserve);
+        }
+
+        /// <summary>Crates: ammo for every owned weapon.</summary>
+        public void AddAmmoAll(int amount)
+        {
+            AddAmmo(amount);
+            int other = 1 - slot;
+            if (other == 0 || HasSecondary) AddAmmoTo(other, amount);
         }
 
         private void OnEnable()
@@ -67,7 +134,18 @@ namespace BelowTheCity.Combat
             input.FirePressed += OnFirePressed;
             input.ReloadPressed += StartReload;
             input.DriveFirePressed += OnDriveFirePressed;
+            input.Weapon1Pressed += SelectPrimary;
+            input.Weapon2Pressed += SelectSecondary;
+            input.NextWeaponPressed += NextWeapon;
         }
+
+        private void SelectPrimary() => SelectSlot(0);
+        private void SelectSecondary()
+        {
+            if (!HasSecondary) { GameNotifications.Toast("Tüfek yok — erzak sandıklarında bulabilirsin."); return; }
+            SelectSlot(1);
+        }
+        private void NextWeapon() { if (slot == 0) SelectSecondary(); else SelectSlot(0); }
 
         private void OnDisable()
         {
@@ -76,6 +154,9 @@ namespace BelowTheCity.Combat
                 input.FirePressed -= OnFirePressed;
                 input.ReloadPressed -= StartReload;
                 input.DriveFirePressed -= OnDriveFirePressed;
+                input.Weapon1Pressed -= SelectPrimary;
+                input.Weapon2Pressed -= SelectSecondary;
+                input.NextWeaponPressed -= NextWeapon;
             }
             SetAim(false);
         }
@@ -202,7 +283,7 @@ namespace BelowTheCity.Combat
         {
             var zone = hit.collider.GetComponent<DamageZone>();
             float mult = zone != null ? zone.Multiplier : 1f;
-            float dmg = CombatMath.Falloff(weapon.damage, hit.distance, weapon.range) * mult;
+            float dmg = CombatMath.Falloff(weapon.damage, hit.distance, weapon.range) * mult * DamageBonus;
             var target = hit.collider.GetComponentInParent<IDamageable>();
             if (target != null && !(target is PlayerHealth))
             {

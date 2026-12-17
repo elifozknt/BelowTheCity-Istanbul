@@ -1,0 +1,58 @@
+# PART 10 — Karakter yetenekleri, erzak sandıkları, okunaklı harita ve görev paneli
+(PART 9.1 denge ayarlarını da içerir.)
+
+## Yeni yetenekler
+| Tuş | Gamepad | Yetenek | Ne yapar |
+|---|---|---|---|
+| **C** / Sol Ctrl | R3 | **Kaçış** | Gittiğin yöne hızlı atılma (tuşa basmazsan geri sıçrar). Atılma sırasında mermi işlemez. 2,2 sn bekleme süresi var. |
+| **V** | D-pad sol | **Odak** | Zaman yavaşlar (ağır çekim), dolum çubuğu bitene kadar sürer. Düşman indirmek ve kafadan vurmak çubuğu doldurur. Tekrar V'ye basınca kapanır. |
+| **G** | LB | **El bombası** | Kameranın baktığı yöne fırlatılır. 2,2 sn sonra patlar, varilleri de patlatır. Başlangıçta 2 tane var, en fazla 6 taşınır. |
+| **1 / 2** | D-pad sağ | **Silah değiştir** | 1 tabanca, 2 tüfek. Tüfek tam otomatik ve güçlü; erzak sandığından çıkar. |
+| — | — | **Adrenalin** (pasif) | Her düşman indirdiğinde 12 can geri gelir. |
+| — | — | **Zırh** | Sandıklardan gelir. Gelen hasarın %70'ini zırh karşılar, sağlık çubuğunun üstünde mavi çubuk olarak görünür. |
+
+Alt ortada yetenek çubuğu var: Kaçış doluluğu, Odak çubuğu ve el bombası sayısı.
+
+## Erzak sandıkları ("kutu açılımı")
+- Şehirde 11 mavi **erzak sandığı** ve 2 **altın sandık** var. Haritada mavi noktalarla görünüyorlar.
+- Sandığa gidip **E**'ye bas: kapak açılır, ışık patlar, ekranda **ödül şeridi** döner ve bir karta durur.
+- **Sıradan (%60):** mermi, 1 el bombası, zırh, ilk yardım.
+- **Nadir (%30):** çok mermi, 2 el bombası, büyük zırh, odak dolumu.
+- **Efsanevi (%10):** **TÜFEK**, **altın mermi** (+%25 hasar, kalıcı), **tam donanım**, +150 itibar.
+- Altın sandıktan sıradan ödül çıkmaz.
+- Açtığın **ikinci sandık tüfeği garanti** veriyor (tüfeğin yoksa).
+- Sandıklar 5 dakika sonra yeniden doluyor.
+
+## Mini harita artık okunaklı
+- Harita, kurulum sırasında sahneden **sokak haritası olarak çiziliyor**: açık gri yollar, mor kenarlı binalar, mavi deniz ve kıyı çizgisi, yeşil parklar. Gece karanlığında çamurlu görünmüyor.
+- Kenarda **K (kuzey)** işareti dönüyor.
+- Hedef harita dışındaysa kenarda **sarı ok** onu gösteriyor. Altta **"HEDEF 240 m"** yazıyor.
+- **Araçtayken harita otomatik uzaklaşıyor**, sonraki dönemeçleri görüyorsun.
+- **M** ile açılan büyük harita da aynı çizimi kullanıyor.
+
+## Görev paneli (sol üst) artık okunaklı
+- Daha koyu ve geniş bir panel, solda turkuaz şerit var.
+- Yazılar büyüdü (23 pt).
+- Şu anki adım beyaz, kalın ve büyük. Biten adımlar yeşil. Sıradakiler açık gri; artık soluk ya da üstü çizili değil.
+- Alt satırdaki uzun kontrol yazısı 35 sn sonra kayboluyor. **F1** ile yeniden görünür.
+
+## Kurulum (bir öncekiyle aynı)
+1. **Unity'yi kapat.**
+2. `BelowTheCity_PART10.zip` dosyasına sağ tıkla → **Tümünü ayıkla** → hedefe `C:\temp\part10` yaz.
+3. `Assets` içindeki `_BelowTheCity` klasörünün adını `ESKI_BelowTheCity_9` yap ve **masaüstüne** taşı.
+4. `C:\temp\part10\_BelowTheCity` klasörünü `C:\projeler\EG6-Istanbul\Assets\` içine taşı.
+5. Hocanın dosyalarını ya da haritayı eklediysen eski klasörden yenisine taşı: `Art\Characters\Teacher`, `Art\Animations\Mixamo`, `Map\istanbul.osm`.
+6. Unity'yi aç. **Input Actions** sorusu gelirse **Reimport** de (yeni tuşlar eklendi).
+7. **Below The City → Run Full Setup (All Parts)** komutunu çalıştır. Harita çizimi birkaç saniye sürer; konsolda "minimap baked" yazar.
+
+## Hızlı test
+| # | Ne yap | Ne görmelisin | ☐ |
+|---|---|---|---|
+| 1 | Oyuna gir | Sağ üstte net sokak haritası, kenarda K, altında "HEDEF … m" | ☐ |
+| 2 | Arabaya bin | Harita yavaşça uzaklaşıyor | ☐ |
+| 3 | Sol üstteki panele bak | Büyük beyaz yazı, yeşil biten adımlar, `</alpha>` yok | ☐ |
+| 4 | Garajın önündeki mavi sandıkta **E** | Kapak açılıyor, şerit dönüp bir ödülde duruyor | ☐ |
+| 5 | İkinci sandığı aç | Efsanevi **TÜFEK**; **2** ile tüfeğe geç | ☐ |
+| 6 | Çatışmada **C** | Hızlı atılma, o an mermi işlemiyor | ☐ |
+| 7 | **V** | Ağır çekim ve mavi ekran tonu; çubuk azalıyor | ☐ |
+| 8 | **G** varillerin yanına | El bombası yanıp sönüyor ve patlıyor; variller zincirleme patlıyor | ☐ |
