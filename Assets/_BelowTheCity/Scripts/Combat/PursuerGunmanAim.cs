@@ -19,7 +19,7 @@ namespace BelowTheCity.Combat
             if (arms == null) return;
             bool wrecked = car != null && car.IsWrecked;
             if (arms.gameObject.activeSelf == wrecked) arms.gameObject.SetActive(!wrecked);
-            if (wrecked || !PlayerLocator.Exists) { arms.Aiming = false; return; }
+            if (wrecked || !PlayerLocator.Exists || !car.Engaged) { arms.Aiming = false; return; }
             arms.Aiming = true;
             arms.AimPoint = (PlayerLocator.IsDriving ? PlayerLocator.VehicleTransform.position + Vector3.up * 0.9f
                                                      : PlayerLocator.Position + Vector3.up * 1.2f);

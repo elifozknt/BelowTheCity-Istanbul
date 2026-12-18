@@ -84,3 +84,8 @@ Alt ortada yetenek çubuğu var: Kaçış doluluğu, Odak çubuğu ve el bombas�
 5. **Kulenin dibindeki sinyal kaynağına git.** Bölüm 3 açılıyor.
 
 Bölüm 2 artık 5 adım. Toplam: **5 bölüm, 21 hikâye adımı** ve 6 yan iş.
+
+## PART 10.3 — SUV'lar ve sunroof'taki adamlar
+- **Sunroof'taki silahlı adam artık vurulabiliyor.** Gövdesinde vuruş alanı var ve oraya isabet SUV'a **4 kat hasar** veriyor: tabancayla 2 isabet SUV'u patlatır. Önceden adamın vuruş alanı yoktu, mermi içinden geçiyordu.
+- SUV canı 260 → 180.
+- **SUV'lar artık garajda doğmuyor.** Bölüm 1'de Galata yolunda park hâlinde bekliyorlar. Araçla 65 m'ye yaklaşınca ya da onlara ateş edince peşine düşüyorlar, en geç 25 sn sonra yola çıkıyorlar. Garajda sıkıştırılma bitti.

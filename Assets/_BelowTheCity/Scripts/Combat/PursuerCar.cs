@@ -22,6 +22,18 @@ namespace BelowTheCity.Combat
         [SerializeField, Min(1f)] private float shootRange = 38f;
         [SerializeField, Min(1f)] private float giveUpDistance = 280f;
         [SerializeField, Min(0f)] private float ramDamagePerMs = 7f;
+        [Tooltip("PART 10.3: waits parked until the courier comes this close (or shoots it) - no more ambush inside the garage.")]
+        [SerializeField, Min(5f)] private float engageDistance = 65f;
+        [Tooltip("Joins the chase anyway after this many seconds (the courier may take another road).")]
+        [SerializeField, Min(0f)] private float engageAfterSeconds = 25f;
+        private float enabledAt;
+
+        private bool engaged;
+        public bool Engaged => engaged;
+
+        /// <summary>When a parked pursuer joins the chase (pure, unit-tested).</summary>
+        public static bool ShouldEngage(bool already, float distance, float engageDistance, bool playerDriving, bool wasShot) =>
+            already || wasShot || distance <= (playerDriving ? engageDistance : engageDistance * 0.45f);
 
         private NavMeshAgent agent;
         private Rigidbody body;
@@ -55,10 +67,20 @@ namespace BelowTheCity.Combat
         {
             EnsureInit();
             health.Died += OnDied;
+            health.Damaged += OnShot;
+            enabledAt = Time.time;
             if (!IsWrecked) StartDriving();
         }
 
-        private void OnDisable() { if (health != null) health.Died -= OnDied; }
+        private void OnDisable()
+        {
+            if (health == null) return;
+            health.Died -= OnDied;
+            health.Damaged -= OnShot;
+        }
+
+        private bool shot;
+        private void OnShot(float amount, Vector3 point, GameObject source) => shot = true;
 
         private void StartDriving()
         {
@@ -80,6 +102,8 @@ namespace BelowTheCity.Combat
         {
             EnsureInit();
             IsWrecked = false;
+            engaged = false;
+            shot = false;
             health.ResetHealth();
             if (agent.enabled) agent.enabled = false;
             body.isKinematic = true;
@@ -96,6 +120,13 @@ namespace BelowTheCity.Combat
 
             Vector3 target = PlayerLocator.IsDriving ? PlayerLocator.VehicleTransform.position : PlayerLocator.Position;
             float dist = Vector3.Distance(transform.position, target);
+            if (!engaged)
+            {
+                engaged = ShouldEngage(false, dist, engageDistance, PlayerLocator.IsDriving, shot) ||
+                          (engageAfterSeconds > 0f && Time.time - enabledAt > engageAfterSeconds);
+                if (!engaged) return;   // parked, engine idling, waiting for the courier
+                GameNotifications.Toast("Siyah SUV peşine düştü!");
+            }
             if (dist > giveUpDistance) { if (agent.hasPath) agent.ResetPath(); return; }
 
             if (Time.time >= nextPath)

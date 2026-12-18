@@ -29,10 +29,11 @@ namespace BelowTheCity.EditorTools
             // ---- 1. chase: live while driving to the pier and during the ambush there
             var chase = Group("Ch1_Chase");
             var suvs = Container(chase, "PursuitSUVs");
-            Pursuer(suvs, new Vector3(-70f, 0.3f, -52f), 0f);
-            Pursuer(suvs, new Vector3(-102f, 0.3f, -52f), 0f);
+            // PART 10.3: they wait on the Galata street (on the way to the pier), not inside the garage
+            Pursuer(suvs, new Vector3(-46f, 0.3f, -30f), 90f);
+            Pursuer(suvs, new Vector3(-55f, 0.3f, -30f), 90f);
             Encounter(chase, "chase", new Vector3(-86f, 0.2f, -48f), new[] { "pier_dropoff", "pier_ambush" }, null,
-                "Deniz! Arkanda iki siyah SUV var, paketin peşindeler! Bas gaza! Yaklaşırlarsa SOL TIK ile camdan ateş et ya da onlara çarp.",
+                "Deniz! Galata yolunda iki siyah SUV bekliyor, paketin peşindeler! Yaklaşınca peşine düşecekler. SOL TIK ile camdan ateş et — sunroof'taki adamı vurursan SUV hemen çöker!",
                 new GameObject[] { suvs.gameObject });
 
             // ---- 2. ambush at the pier

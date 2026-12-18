@@ -91,6 +91,16 @@ namespace BelowTheCity.Tests
         }
 
         [Test]
+        public void Pursuer_WaitsParkedUntilCourierComes()
+        {
+            Assert.IsFalse(BelowTheCity.Combat.PursuerCar.ShouldEngage(false, 120f, 65f, true, false));
+            Assert.IsTrue(BelowTheCity.Combat.PursuerCar.ShouldEngage(false, 60f, 65f, true, false));
+            Assert.IsFalse(BelowTheCity.Combat.PursuerCar.ShouldEngage(false, 40f, 65f, false, false), "on foot it waits until closer");
+            Assert.IsTrue(BelowTheCity.Combat.PursuerCar.ShouldEngage(false, 200f, 65f, false, true), "shot at: it comes");
+            Assert.IsTrue(BelowTheCity.Combat.PursuerCar.ShouldEngage(true, 999f, 65f, false, false));
+        }
+
+        [Test]
         public void MinimapToMap_RotatesWithTheCamera()
         {
             // camera facing +Z: a point ahead is up

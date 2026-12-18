@@ -76,7 +76,7 @@ namespace BelowTheCity.EditorTools
             agent.enabled = false;   // PursuerCar enables it on the NavMesh
 
             var health = root.AddComponent<Health>();
-            EditorUtil.SetFloat(health, "maxHealth", 260f);
+            EditorUtil.SetFloat(health, "maxHealth", 180f);
 
             // gunman leaning out of the sunroof
             var gunPoint = EditorUtil.Empty("GunPoint", root.transform, new Vector3(0f, 2.05f, -0.1f));
@@ -95,6 +95,12 @@ namespace BelowTheCity.EditorTools
                     root.AddComponent<PursuerGunmanAim>().Configure(arms);
                     gunPoint = muzzle.gameObject;
                 }
+                // PART 10.3: the gunman can be shot: hitting him does 4x damage to the SUV (2 pistol hits wreck it)
+                var hitbox = EditorUtil.Empty("GunmanHitbox", root.transform, new Vector3(0f, 1.95f, -0.25f));
+                var cap = hitbox.AddComponent<CapsuleCollider>();
+                cap.radius = 0.38f;
+                cap.height = 1.1f;
+                EditorUtil.SetFloat(hitbox.AddComponent<DamageZone>(), "multiplier", 4f);
             }
 
             var p = root.AddComponent<PursuerCar>();
