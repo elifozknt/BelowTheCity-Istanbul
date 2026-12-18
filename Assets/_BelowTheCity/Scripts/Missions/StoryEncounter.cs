@@ -32,6 +32,11 @@ namespace BelowTheCity.Missions
         public int Remaining { get; private set; }
         public static event Action<StoryEncounter> Changed;
 
+        /// <summary>PART 10.4: the encounter the HUD shows "KALAN SİLAHLI: n" for.</summary>
+        public static StoryEncounter Current { get; private set; }
+        public bool CountsKills => !string.IsNullOrEmpty(defeatId);
+        private float lowSince = -1f;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => Changed = null;
 
@@ -62,7 +67,7 @@ namespace BelowTheCity.Missions
                 mm.CurrentObjective != null ? mm.CurrentObjective.targetId : null, missionId, activeDuring);
             if (want == live) return;
             live = want;
-            if (live) Begin(); else SetContent(false);
+            if (live) Begin(); else { SetContent(false); if (Current == this) Current = null; }
             Changed?.Invoke(this);
         }
 
@@ -70,6 +75,8 @@ namespace BelowTheCity.Missions
         {
             cleared = false;
             liveSince = Time.time;
+            lowSince = -1f;
+            if (CountsKills) Current = this;
             foreach (var g in content)
             {
                 if (g == null) continue;
@@ -98,11 +105,20 @@ namespace BelowTheCity.Missions
         {
             if (!live || cleared || string.IsNullOrEmpty(defeatId) || Time.unscaledTime < nextSafety) return;
             nextSafety = Time.unscaledTime + 1f;
+            Remaining = CountAlive();
+            if (Remaining <= 2 && lowSince < 0f) lowSince = Time.time;
             foreach (var e in enemies)
             {
                 if (e == null || !e.IsAlive) continue;
                 if (e.transform.position.y < -40f) { e.ForceKill(); continue; }      // fell out of the world: counts as down
                 if (Remaining <= 2 && Time.time - liveSince > 20f) e.Hunt();         // the last ones come to you
+                // stuck somewhere unreachable for 40 s: bring him near the courier, or count him as down
+                if (lowSince > 0f && Time.time - lowSince > 40f && PlayerLocator.Exists &&
+                    (e.transform.position - PlayerLocator.Position).sqrMagnitude > 35f * 35f)
+                {
+                    if (!e.BringTo(PlayerLocator.Position)) e.ForceKill();
+                    lowSince = Time.time;   // give the moved one time to arrive
+                }
             }
         }
 
@@ -133,6 +149,9 @@ namespace BelowTheCity.Missions
         private void Clear()
         {
             cleared = true;
+            if (Current == this) Current = null;
+            foreach (var g in content)   // the area is won: SUVs stop chasing and shooting
+                if (g != null) foreach (var p in g.GetComponentsInChildren<PursuerCar>()) p.Disengage();
             if (slowMotionOnClear) SlowMotion.Trigger(0.25f, 1.1f);
             MissionEvents.Report(ObjectiveType.Defeat, defeatId);
         }

@@ -115,8 +115,6 @@ namespace BelowTheCity.EditorTools
             Enemy(men, A.EnemyGuardFemale, new Vector3(-12f, 2.6f, -14f), -90f);
             Enemy(men, A.EnemyGuardMale, new Vector3(-34f, 2.6f, 2f), 135f);
             Enemy(men, A.EnemySoldier, new Vector3(-16f, 2.6f, 2f), -135f);
-            var suv = Container(siege, "SUV");
-            Pursuer(suv, new Vector3(-48f, 0.3f, -32f), 90f);
             var props = Container(siege, "Props");
             Barrel(props, new Vector3(-30f, 2.55f, -10f));
             Barrel(props, new Vector3(-30.8f, 2.55f, -10.6f));
@@ -124,10 +122,12 @@ namespace BelowTheCity.EditorTools
             Barrel(props, new Vector3(-40f, 2.55f, -4f));
             Spawn(props, A.HealthPickup, new Vector3(-44f, 2.55f, -22f));
             Spawn(props, A.AmmoPickup, new Vector3(-8f, 2.55f, -22f));
+            Spawn(props, A.AmmoPickup, new Vector3(-42f, 2.55f, 4f));
+            Spawn(props, A.AmmoPickup, new Vector3(-10f, 2.55f, 4f));
             Spawn(props, A.HealthPickup, new Vector3(-25f, 2.55f, -22f));
             Encounter(siege, "siege", new Vector3(-25f, 2.6f, -18f), new[] { "galata_siege" }, "galata_siege",
-                "Kulenin önü dolu! 5 silahlı ve bir SUV. Variller meydanın ortasında — iyi kullan. El bombası: G.",
-                new GameObject[] { men.gameObject, suv.gameObject, props.gameObject }, "Bilinmeyen Numara", "m2_unknown_signal");
+                "Kulenin önü dolu! 5 silahlı var. Variller meydanın ortasında — iyi kullan. El bombası: G.",
+                new GameObject[] { men.gameObject, props.gameObject }, "Bilinmeyen Numara", "m2_unknown_signal");
         }
 
         // ---------------------------------------------------------------- side-job extras (barrels + a chase SUV)

@@ -78,6 +78,14 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetRefs(indicator, "pivots", pivots);
             EditorUtil.SetRefs(indicator, "bars", marks);
 
+            var remaining = UIFactory.Text("RemainingEnemies", t, "", 26f, new Color(1f, 0.35f, 0.3f), TextAlignmentOptions.Top, FontStyles.Bold);
+            remaining.rectTransform.anchorMin = new Vector2(0.5f, 1f);
+            remaining.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+            remaining.rectTransform.offsetMin = new Vector2(-220f, -150f);
+            remaining.rectTransform.offsetMax = new Vector2(220f, -112f);
+            remaining.raycastTarget = false;
+            remaining.gameObject.SetActive(false);
+
             var hud = canvas.gameObject.AddComponent<CombatHUD>();
             EditorUtil.SetRef(hud, "weapon", weapon);
             EditorUtil.SetRef(hud, "crosshair", cross);
@@ -89,6 +97,7 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetRef(hud, "jobStep", step);
             EditorUtil.SetRef(hud, "jobTimer", timer);
             EditorUtil.SetRef(hud, "reputation", rep);
+            EditorUtil.SetRef(hud, "remainingText", remaining);
         }
 
         private static void Stretch(RectTransform rt) => Stretch(rt, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);

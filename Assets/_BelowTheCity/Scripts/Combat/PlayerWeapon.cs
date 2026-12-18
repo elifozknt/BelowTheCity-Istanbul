@@ -191,6 +191,7 @@ namespace BelowTheCity.Combat
             {
                 SetAim(false);
                 FinishReload();
+                SpareAmmo();
                 if (weapon.automatic && input != null && input.DriveFireHeld) TryFire();
                 return;
             }
@@ -207,8 +208,22 @@ namespace BelowTheCity.Combat
             }
 
             FinishReload();
+            SpareAmmo();
 
             if (weapon.automatic && input != null && input.FireHeld) TryFire();
+        }
+
+        // PART 10.4: never stuck at 0/0 - an empty rifle switches to the pistol, an empty pistol slowly finds spare rounds
+        private float nextSpare;
+        private void SpareAmmo()
+        {
+            if (weapon == null || Magazine > 0 || Reserve > 0 || IsReloading) return;
+            if (slot == 1) { SelectSlot(0); GameNotifications.Toast("Tüfek boş — tabancaya geçildi."); return; }
+            if (Time.time < nextSpare) return;
+            nextSpare = Time.time + 4f;
+            Reserve = Mathf.Min(weapon.magazine, weapon.maxReserve);
+            AmmoChanged?.Invoke(Magazine, Reserve);
+            GameNotifications.Toast("Yedek şarjör bulundu (+12)");
         }
 
         private void FinishReload()

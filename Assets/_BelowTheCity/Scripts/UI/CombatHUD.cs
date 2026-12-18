@@ -23,6 +23,8 @@ namespace BelowTheCity.UI
         [SerializeField] private TMP_Text jobStep;
         [SerializeField] private TMP_Text jobTimer;
         [SerializeField] private TMP_Text reputation;
+        [SerializeField] private TMP_Text remainingText;   // PART 10.4: "KALAN SİLAHLI: n"
+        private int lastRemaining = -1;
 
         private float hitUntil;
         private bool lastKill;
@@ -115,6 +117,15 @@ namespace BelowTheCity.UI
                         jobTimer.color = jm.Remaining < 15f ? new Color(1f, 0.3f, 0.25f) : new Color(1f, 0.85f, 0.35f);
                     }
                 }
+            }
+
+            var enc = BelowTheCity.Missions.StoryEncounter.Current;
+            int rem = enc != null && enc.IsLive ? enc.Remaining : -1;
+            if (remainingText != null && rem != lastRemaining)
+            {
+                lastRemaining = rem;
+                remainingText.gameObject.SetActive(rem > 0);
+                if (rem > 0) remainingText.text = $"KALAN SİLAHLI: {rem}";
             }
 
             int rep = Reputation.Value;

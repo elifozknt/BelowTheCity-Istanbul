@@ -36,7 +36,7 @@ namespace BelowTheCity.Combat
         [SerializeField, Range(10f, 360f)] private float viewAngle = 140f;
         [SerializeField, Min(0.5f)] private float walkSpeed = 1.6f, runSpeed = 4.2f;
         [SerializeField] private GameObject dropOnDeath;
-        [SerializeField, Range(0f, 1f)] private float dropChance = 0.5f;
+        [SerializeField, Range(0f, 1f)] private float dropChance = 0.8f;
 
         private Health health;
         private NavMeshAgent agent;
@@ -121,9 +121,32 @@ namespace BelowTheCity.Combat
         }
 
         /// <summary>Back to the post, full health (side job restart).</summary>
+        private void SetMapIcon(bool on)
+        {
+            foreach (var icon in GetComponentsInChildren<BelowTheCity.UI.MapIcon>(true))
+                if (icon.gameObject != gameObject) icon.gameObject.SetActive(on);
+        }
+
+        /// <summary>PART 10.4: a straggler that cannot reach the courier is moved (out of sight) near him.</summary>
+        public bool BringTo(Vector3 near)
+        {
+            EnsureInit();
+            if (State == EnemyState.Dead || agent == null) return false;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector2 r = UnityEngine.Random.insideUnitCircle.normalized * UnityEngine.Random.Range(14f, 20f);
+                if (!NavMesh.SamplePosition(near + new Vector3(r.x, 0f, r.y), out var hit, 4f, NavMesh.AllAreas)) continue;
+                if (agent.enabled && agent.isOnNavMesh) agent.Warp(hit.position); else transform.position = hit.position;
+                Hunt();
+                return true;
+            }
+            return false;
+        }
+
         public void ResetEnemy()
         {
             EnsureInit();
+            SetMapIcon(true);
             health.ResetHealth();
             State = EnemyState.Guard;
             foreach (var c in colliders) if (c != null) c.enabled = true;
@@ -167,6 +190,7 @@ namespace BelowTheCity.Combat
             if (animator != null) animator.enabled = false;
             if (arms != null) arms.Aiming = false;
             foreach (var c in colliders) if (c != null) c.enabled = false;
+            SetMapIcon(false);   // PART 10.4: only living enemies stay on the map
             if (dropOnDeath != null && UnityEngine.Random.value < dropChance)
                 Instantiate(dropOnDeath, transform.position + Vector3.up * 0.4f, Quaternion.identity);
             Killed?.Invoke(this);

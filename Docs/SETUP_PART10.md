@@ -89,3 +89,14 @@ Bölüm 2 artık 5 adım. Toplam: **5 bölüm, 21 hikâye adımı** ve 6 yan iş
 - **Sunroof'taki silahlı adam artık vurulabiliyor.** Gövdesinde vuruş alanı var ve oraya isabet SUV'a **4 kat hasar** veriyor: tabancayla 2 isabet SUV'u patlatır. Önceden adamın vuruş alanı yoktu, mermi içinden geçiyordu.
 - SUV canı 260 → 180.
 - **SUV'lar artık garajda doğmuyor.** Bölüm 1'de Galata yolunda park hâlinde bekliyorlar. Araçla 65 m'ye yaklaşınca ya da onlara ateş edince peşine düşüyorlar, en geç 25 sn sonra yola çıkıyorlar. Garajda sıkıştırılma bitti.
+
+## PART 10.4 — Galata kuşatmasında takılma
+- **Kuşatmadaki SUV kaldırıldı.** Meydanın altındaki yolda kalıp aşağıdan ateş ediyordu ve nereden vurulduğun anlaşılmıyordu.
+- Bir çatışma kazanılınca o bölgedeki **bütün SUV'lar takibi ve ateşi bırakıyor**.
+- **"KALAN SİLAHLI: n"** yazısı ekranın üst ortasında, çatışma bitene kadar görünüyor.
+- **Ölen düşmanların harita işareti kayboluyor.** Haritada sadece yaşayanlar kalıyor.
+- **Takılan düşman:** son 1–2 düşmana 40 sn boyunca ulaşamazsan, ulaşamadığın yerde kalmış olan düşman görüş alanının dışında, 15–20 m yakınına getiriliyor. Getirilemezse ölmüş sayılıyor. Çatışma artık kilitlenemiyor.
+- **Mermi 0/0'da kalmıyor.**
+  - Tüfek boşalınca tabancaya geçiyorsun.
+  - Tabanca tamamen boşalınca 4 sn içinde 12 mermilik yedek şarjör çıkıyor.
+  - Düşmanların mermi bırakma ihtimali %80. Kuşatmaya 2 mermi kutusu daha eklendi.

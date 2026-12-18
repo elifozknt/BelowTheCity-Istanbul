@@ -28,8 +28,15 @@ namespace BelowTheCity.Combat
         [SerializeField, Min(0f)] private float engageAfterSeconds = 25f;
         private float enabledAt;
 
-        private bool engaged;
-        public bool Engaged => engaged;
+        private bool engaged, disengaged;
+        public bool Engaged => engaged && !disengaged;
+
+        /// <summary>PART 10.4: the fight is over - stop chasing and shooting.</summary>
+        public void Disengage()
+        {
+            disengaged = true;
+            if (agent != null && agent.enabled && agent.isOnNavMesh) agent.ResetPath();
+        }
 
         /// <summary>When a parked pursuer joins the chase (pure, unit-tested).</summary>
         public static bool ShouldEngage(bool already, float distance, float engageDistance, bool playerDriving, bool wasShot) =>
@@ -103,6 +110,7 @@ namespace BelowTheCity.Combat
             EnsureInit();
             IsWrecked = false;
             engaged = false;
+            disengaged = false;
             shot = false;
             health.ResetHealth();
             if (agent.enabled) agent.enabled = false;
@@ -115,7 +123,7 @@ namespace BelowTheCity.Combat
 
         private void Update()
         {
-            if (IsWrecked || !agent.enabled || !agent.isOnNavMesh || !PlayerLocator.Exists) return;
+            if (IsWrecked || disengaged || !agent.enabled || !agent.isOnNavMesh || !PlayerLocator.Exists) return;
             if (GameManager.Instance != null && GameManager.Instance.State != GameState.Playing) return;
 
             Vector3 target = PlayerLocator.IsDriving ? PlayerLocator.VehicleTransform.position : PlayerLocator.Position;
