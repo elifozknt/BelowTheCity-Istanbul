@@ -77,6 +77,7 @@ namespace BelowTheCity.Missions
                 foreach (var p in g.GetComponentsInChildren<PursuerCar>(true)) Safe(p.ResetPursuer, p);
                 foreach (var b in g.GetComponentsInChildren<ExplosiveBarrel>(true)) Safe(b.ResetBarrel, b);
                 foreach (var p in g.GetComponentsInChildren<Pickup>(true)) Safe(p.ResetPickup, p);
+                foreach (var d in g.GetComponentsInChildren<SignalDrone>(true)) Safe(d.ResetDrone, d);
             }
             SetContent(true);
             Remaining = CountAlive();

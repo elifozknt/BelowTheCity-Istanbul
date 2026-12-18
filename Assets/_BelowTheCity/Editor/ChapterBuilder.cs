@@ -29,7 +29,7 @@ namespace BelowTheCity.EditorTools
             {
                 new ChapterDatabase.Chapter { title = "Son Teslimat", tagline = "Mesainin son paketi. Saat işliyor.",
                     missionId = "m1_last_delivery", scene = SceneIds.Istanbul, spawnId = "" },
-                new ChapterDatabase.Chapter { title = "Bilinmeyen Sinyal", tagline = "Şehir karardı. Telefonunda bir mesaj: \"Sinyali takip et.\"",
+                new ChapterDatabase.Chapter { title = "Bilinmeyen Sinyal", tagline = "Şehir karardı. Sinyal bir dronda — ve dron kaçıyor.",
                     missionId = "m2_unknown_signal", scene = SceneIds.Istanbul, spawnId = "ch2_karakoy", flags = f1 },
                 new ChapterDatabase.Chapter { title = "Station Zero", tagline = "Haritalarda olmayan bir istasyon. Bekçileri uyumuyor.",
                     missionId = "m3_station_zero", scene = SceneIds.Istanbul, spawnId = "metro_exit_taksim", flags = f2 },
@@ -57,6 +57,7 @@ namespace BelowTheCity.EditorTools
             }
             Timed("m1_last_delivery", 1, 300f, "Teslimat gecikti. Kemal Usta paketi alamadı.",
                 "Paketi 5 dakika içinde Karaköy İskelesi'ne götür — siyah SUV'lar peşinde! (Araçta Sol tık: camdan ateş)");
+            Timed("m2_unknown_signal", 1, 210f, "Dron kaçtı. Sinyal kayboldu.");   // PART 10.2
             Timed("m5_wake_the_city", 1, 150f, "Çekirdek patladı. District Zero'dan çıkamadın.",
                 "ÇEKİRDEK KARARSIZ! Yüzey asansörüne koş");
         }

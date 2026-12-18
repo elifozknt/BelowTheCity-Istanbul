@@ -1,5 +1,10 @@
 # PROGRESS
 
+## PART 10.2 — Bölüm 2 aksiyon · 18 Aralık 2026
+- **`SignalDrone`:** NavMesh yolları üzerinde sokak seviyesinin 7 m üstünde uçuyor; uzakken bekliyor, yakınken kaçıyor (`ChaseSpeed`); seri atış yapıyor; vurulunca düşüyor ve çekirdeği E ile alınıyor. `MissionTarget "signal_drone"` işaretçisi drona bağlı.
+- **Görev 2 adımları:** tara → dronu düşür (210 sn süreli) → çekirdeği al → Galata kuşatması (5 düşman, SUV, 4 varil) → kaynak. `signal_2/3` kaldırıldı.
+- **Testler:** 104/104.
+
 ## PART 10.1 — Hata düzeltmeleri · 18 Aralık 2026
 - **`VehicleDamage`:** başlatma artık tembel (`EnsureInit`). Gizli başlayan SUV'larda `Repair`/`ApplyHit` NRE veriyordu; Bölüm 1'deki kovalamaca ve takviye dalgası bu yüzden açılmıyordu.
 - **`StoryEncounter`:** her sıfırlama try/catch içinde; son 2 düşman 20 sn sonra `Hunt()`; dünyadan düşen düşman `ForceKill()`.

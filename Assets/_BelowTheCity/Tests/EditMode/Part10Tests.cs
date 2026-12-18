@@ -79,6 +79,18 @@ namespace BelowTheCity.Tests
         }
 
         [Test]
+        public void DroneChase_WaitsWhenFarRunsWhenClose()
+        {
+            float Speed(float d) => BelowTheCity.Combat.SignalDrone.ChaseSpeed(d, 28f, 70f, 3f, 11f, 15f);
+            Assert.AreEqual(3f, Speed(90f), 1e-4f, "far behind: it waits for you");
+            Assert.AreEqual(15f, Speed(10f), 1e-4f, "close: it runs");
+            float mid = Speed(40f);
+            Assert.Greater(mid, 11f - 1e-3f);
+            Assert.Less(mid, 15f);
+            Assert.GreaterOrEqual(Speed(30f), Speed(45f), "closer = faster");
+        }
+
+        [Test]
         public void MinimapToMap_RotatesWithTheCamera()
         {
             // camera facing +Z: a point ahead is up

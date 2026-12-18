@@ -12,8 +12,9 @@ CSE 4213 Game Programming final projesi. Track: **3D**. Motor: Unity **6.3 LTS**
 
 ## Durum: PART 10
 Oyun baştan sona oynanabilir: 5 görev, 3 NPC türü, 4 sahne, kazanma ve kaybetme. Ses, VFX, kalite ayarları ve build araçları dahil.
-- Kod Unity dışında gerçek C# derleyicisiyle derlendi. **103/103 test geçti.** Kullanılan 1.313 Unity API sembolü Unity kaynağıyla doğrulandı (`Docs/TEST_REPORT.md`).
+- Kod Unity dışında gerçek C# derleyicisiyle derlendi. **104/104 test geçti.** Kullanılan 1.313 Unity API sembolü Unity kaynağıyla doğrulandı (`Docs/TEST_REPORT.md`).
 - **Henüz Unity'de oynanarak test edilmedi ve standalone build alınmadı.** Build tek menü komutuyla alınır: `Docs/BUILD.md`.
+- **PART 10.2:** Bölüm 2 = dron kovalamacası + Galata kuşatması (tarama turu kaldırıldı). PART 10.1: Bölüm 1 takılma hatası düzeltildi, isabet kolaylaştı.
 - **PART 10** (`Docs/SETUP_PART10.md`):
   - Yetenekler: kaçış (C), odak / ağır çekim (V), el bombası (G), silah değiştirme (1/2), adrenalin, zırh.
   - **Erzak sandıkları:** ödül şeridi dönen kutu açılımı (sıradan / nadir / efsanevi).

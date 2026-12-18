@@ -75,6 +75,60 @@ namespace BelowTheCity.EditorTools
                 new GameObject[] { men.gameObject, suv3.gameObject, props2.gameObject }, "Kemal Usta");
         }
 
+        // ---------------------------------------------------------------- Chapter 2 (PART 10.2)
+
+        /// <summary>Drone chase through the city, then the siege at Galata Tower.</summary>
+        public static void BuildChapter2(BTCAssets a, Transform gameplay)
+        {
+            if (a.Drone == null || a.EnemyGuardMale == null) return;
+            A = a;
+            Rng = new System.Random(1923);
+            Root = gameplay.Find("StoryCombat (PART 9)");
+            if (Root == null) Root = EditorUtil.Empty("StoryCombat (PART 9)", gameplay).transform;
+
+            // ---- drone chase (also live while you take its core)
+            var chase = Group("Ch2_DroneChase");
+            var route = new[]
+            {
+                new Vector3(-48f, 0.2f, -30f), new Vector3(24f, 0.2f, -50f), new Vector3(60f, 0.2f, -100f),
+                new Vector3(-86f, 0.2f, -50f), new Vector3(-6f, 0.2f, 17f), new Vector3(-40f, 0.2f, -30f)
+            };
+            var wps = new List<Transform>();
+            for (int i = 0; i < route.Length; i++) wps.Add(EditorUtil.Empty("DroneRoute_" + i, chase, route[i]).transform);
+            var droneBox = Container(chase, "Drone");
+            var drone = IstanbulPopulator.Spawn(A.Drone, droneBox, new Vector3(-38f, 7.2f, 10.5f), Quaternion.Euler(0f, 180f, 0f));
+            EditorUtil.SetRefs(drone.GetComponent<SignalDrone>(), "route", wps);
+            var escort = Container(chase, "EscortSUV");
+            Pursuer(escort, new Vector3(-50f, 0.3f, -32f), 90f);
+            var extras = Container(chase, "Pickups");
+            Spawn(extras, A.AmmoPickup, new Vector3(-30f, 0.2f, 12.5f));
+            Encounter(chase, "drone", new Vector3(-36f, 0.2f, 8f), new[] { "drone_down", "drone_core" }, null,
+                "Sinyal bir drondan geliyor ve kaçıyor! Arabaya atla, peşine düş. Yaklaşınca nişan al ya da camdan ateş et (Sol tık). Uzaklaşırsan seni bekler.",
+                new GameObject[] { droneBox.gameObject, escort.gameObject, extras.gameObject }, "Bilinmeyen Numara");
+
+            // ---- siege at Galata Tower
+            var siege = Group("Ch2_GalataSiege");
+            var men = Container(siege, "Gunmen");
+            Enemy(men, A.EnemySoldier, new Vector3(-25f, 2.6f, -6f), 180f);
+            Enemy(men, A.EnemyGuardMale, new Vector3(-38f, 2.6f, -14f), 90f);
+            Enemy(men, A.EnemyGuardFemale, new Vector3(-12f, 2.6f, -14f), -90f);
+            Enemy(men, A.EnemyGuardMale, new Vector3(-34f, 2.6f, 2f), 135f);
+            Enemy(men, A.EnemySoldier, new Vector3(-16f, 2.6f, 2f), -135f);
+            var suv = Container(siege, "SUV");
+            Pursuer(suv, new Vector3(-48f, 0.3f, -32f), 90f);
+            var props = Container(siege, "Props");
+            Barrel(props, new Vector3(-30f, 2.55f, -10f));
+            Barrel(props, new Vector3(-30.8f, 2.55f, -10.6f));
+            Barrel(props, new Vector3(-19f, 2.55f, -4f));
+            Barrel(props, new Vector3(-40f, 2.55f, -4f));
+            Spawn(props, A.HealthPickup, new Vector3(-44f, 2.55f, -22f));
+            Spawn(props, A.AmmoPickup, new Vector3(-8f, 2.55f, -22f));
+            Spawn(props, A.HealthPickup, new Vector3(-25f, 2.55f, -22f));
+            Encounter(siege, "siege", new Vector3(-25f, 2.6f, -18f), new[] { "galata_siege" }, "galata_siege",
+                "Kulenin önü dolu! 5 silahlı ve bir SUV. Variller meydanın ortasında — iyi kullan. El bombası: G.",
+                new GameObject[] { men.gameObject, suv.gameObject, props.gameObject }, "Bilinmeyen Numara", "m2_unknown_signal");
+        }
+
         // ---------------------------------------------------------------- side-job extras (barrels + a chase SUV)
 
         public static void DecorateSideJobs(BTCAssets a, Transform sideJobsRoot)
@@ -122,11 +176,12 @@ namespace BelowTheCity.EditorTools
             IstanbulPopulator.Spawn(prefab, parent, pos, Quaternion.identity);
 
         private static void Encounter(Transform group, string name, Vector3 pos, string[] during, string defeatId, string message,
-            GameObject[] content, string sender = "Karaköy Kargo — Şef")
+            GameObject[] content, string sender = "Karaköy Kargo — Şef", string missionId = "m1_last_delivery")
         {
             var go = EditorUtil.Empty("Encounter_" + name, group, pos);   // not at the origin: MoveGameplay moves it like any object
             var e = go.AddComponent<StoryEncounter>();
-            EditorUtil.SetString(e, "missionId", "m1_last_delivery");
+            if (name == "drone") missionId = "m2_unknown_signal";
+            EditorUtil.SetString(e, "missionId", missionId);
             EditorUtil.SetStrings(e, "activeDuring", during);
             EditorUtil.SetString(e, "defeatId", defeatId ?? "");
             EditorUtil.SetRefs(e, "content", content);

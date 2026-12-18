@@ -187,13 +187,19 @@ namespace BelowTheCity.EditorTools
                     marker: "receiver", message: "Kemal Usta: Allah razı olsun evlat. Bunlar sıradan hırsız değil… O paket önemli bir şey."));
 
             var m2 = Mission("MS_02_UnknownSignal", "m2_unknown_signal", "Bilinmeyen Sinyal", "Bilinmeyen Numara",
-                "Paketteki cihaz Galata'dan gelen bir sinyale cevap veriyor. Tarayıcıyla (Q) izini sür.",
-                "…sinyali duyuyor musun? Galata'ya git. Tarayıcıyı kullan: Q.",
+                "Paketteki cihaz bir sinyale cevap veriyor. Kaynak hareket ediyor: bir dron! Düşür onu, çekirdeğini al, Galata'daki kuşatmayı kır.",
+                "…sinyali duyuyor musun? Galata'ya git. Tarayıcıyı kullan: Q. Ama dikkat — sinyal yerinde durmuyor.",
                 "Kaynak bulundu. Koordinatlar: TAKSİM. Haritada olmayan bir hat.",
                 BelowTheCity.Core.WorldFlags.SignalTraced,
-                Obj(ObjectiveType.Scan, "signal_1", "Galata kafelerinin önünde sinyali tara (Q)"),
-                Obj(ObjectiveType.Scan, "signal_2", "Galata meydanında ikinci sinyali tara (Q)"),
-                Obj(ObjectiveType.Scan, "signal_3", "Kulenin arkasındaki son sinyali tara (Q)"),
+                // PART 10.2: one scan sets the hook, then it is a chase and a gunfight
+                Obj(ObjectiveType.Scan, "signal_1", "Galata kafelerinin önünde sinyali tara (Q)",
+                    message: "Bilinmeyen Numara: Sinyal HAREKET EDİYOR. Bir dron! Kaçmasına izin verme!"),
+                Obj(ObjectiveType.Defeat, "drone_down", "SİNYAL BİR DRONDA! Kovala ve vur (yayayken nişan al · araçtan Sol tık)",
+                    marker: "signal_drone", message: "Bilinmeyen Numara: Düştü! Hafıza çekirdeği hâlâ sağlam olmalı."),
+                Obj(ObjectiveType.Interact, "drone_core", "Düşen dronun hafıza çekirdeğini al (E)", marker: "signal_drone",
+                    message: "Bilinmeyen Numara: Çekirdek Galata Kulesi'ni gösteriyor… Dikkat et, seni bekliyorlar."),
+                Obj(ObjectiveType.Defeat, "galata_siege", "GALATA KUŞATMASI! Kulenin önündeki silahlıları temizle (G: el bombası)",
+                    marker: "galata_core"),
                 Obj(ObjectiveType.ReachLocation, "galata_core", "Kulenin dibindeki sinyal kaynağına git"));
 
             var m3 = Mission("MS_03_StationZero", "m3_station_zero", "Station Zero", "Bilinmeyen Numara",

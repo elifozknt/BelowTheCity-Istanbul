@@ -23,7 +23,74 @@ namespace BelowTheCity.EditorTools
             a.Mat["Icon_Crate"] = Unlit("Icon_Crate", new Color(0.46f, 0.56f, 1f));
             a.Grenade = CreateGrenadePrefab(a);
             a.Crate = CreateCratePrefab(a, false);
+            a.Drone = CreateDronePrefab(a);
             a.GoldenCrate = CreateCratePrefab(a, true);
+        }
+
+        /// <summary>PART 10.2: the signal drone of Chapter 2 (original quadcopter from boxes and discs).</summary>
+        private static GameObject CreateDronePrefab(BTCAssets a)
+        {
+            a.Mat["Drone_Rotor"] = Lit("Drone_Rotor", new Color(0.1f, 0.1f, 0.12f, 1f), 0.6f, 0.3f, null);
+            var root = new GameObject("Enemy_SignalDrone");
+            var col = root.AddComponent<SphereCollider>();
+            col.radius = 0.95f;   // generous: it is a flying target
+            var rb = root.AddComponent<Rigidbody>();
+            rb.isKinematic = true;
+            rb.useGravity = false;
+            rb.mass = 25f;
+            rb.interpolation = RigidbodyInterpolation.Interpolate;
+
+            var body = EditorUtil.Empty("Body", root.transform);
+            EditorUtil.Box("Hull", body.transform, Vector3.zero, new Vector3(0.62f, 0.2f, 0.75f), a.M("Gun_Metal"), false);
+            EditorUtil.Box("Dome", body.transform, new Vector3(0f, 0.13f, 0.05f), new Vector3(0.36f, 0.1f, 0.4f), a.M("Signal_Glow"), false);
+            var rotors = new System.Collections.Generic.List<Transform>();
+            for (int i = 0; i < 4; i++)
+            {
+                float sx = i % 2 == 0 ? -1f : 1f, sz = i < 2 ? -1f : 1f;
+                var end = new Vector3(0.62f * sx, 0.06f, 0.62f * sz);
+                var arm = EditorUtil.Box("Arm" + i, body.transform, end * 0.5f, new Vector3(0.08f, 0.06f, 0.9f), a.M("Gun_Metal"), false);
+                arm.transform.localRotation = Quaternion.LookRotation(new Vector3(sx, 0f, sz));
+                EditorUtil.Cylinder("Motor" + i, body.transform, end - Vector3.up * 0.05f, 0.07f, 0.1f, a.M("Gun_Grip"), false);
+                var rotor = EditorUtil.Empty("Rotor" + i, body.transform, end + Vector3.up * 0.06f);
+                EditorUtil.Box("BladeA", rotor.transform, Vector3.zero, new Vector3(0.62f, 0.01f, 0.06f), a.M("Drone_Rotor"), false);
+                EditorUtil.Box("BladeB", rotor.transform, Vector3.zero, new Vector3(0.06f, 0.01f, 0.62f), a.M("Drone_Rotor"), false);
+                rotors.Add(rotor.transform);
+                EditorUtil.Box("Led" + i, body.transform, end - Vector3.up * 0.11f, new Vector3(0.07f, 0.03f, 0.07f), i < 2 ? a.M("Pickup_Red") : a.M("Neon_Cyan"), false);
+            }
+            var gunPoint = EditorUtil.Empty("GunPoint", body.transform, new Vector3(0f, -0.2f, 0.4f));
+            EditorUtil.Box("Turret", body.transform, new Vector3(0f, -0.15f, 0.3f), new Vector3(0.1f, 0.1f, 0.3f), a.M("Gun_Metal"), false);
+
+            var alive = EditorUtil.Empty("AliveFx", root.transform);
+            EditorUtil.Prim(PrimitiveType.Sphere, "SignalOrb", alive.transform, new Vector3(0f, 0.35f, 0f), Vector3.one * 0.22f, a.M("Signal_Glow"), false);
+            EditorUtil.Cylinder("SignalBeam", alive.transform, new Vector3(0f, 0.35f, 0f), 0.03f, 18f, a.M("Signal_Glow"), false);
+            var l = EditorUtil.Empty("Light", alive.transform, new Vector3(0f, -0.4f, 0f)).AddComponent<Light>();
+            l.type = LightType.Spot;
+            l.spotAngle = 70f;
+            l.range = 18f;
+            l.intensity = 6f;
+            l.color = new Color(0.4f, 0.9f, 1f);
+            l.shadows = LightShadows.None;
+            l.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);   // searchlight on the street
+            var smoke = VFXFactory.EngineSmoke("WreckSmoke", root.transform, Vector3.zero);
+            smoke.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            foreach (var r in root.GetComponentsInChildren<Renderer>()) if (!(r is ParticleSystemRenderer)) r.shadowCastingMode = ShadowCastingMode.On;
+
+            var health = root.AddComponent<BelowTheCity.Combat.Health>();
+            EditorUtil.SetFloat(health, "maxHealth", 120f);
+            var d = root.AddComponent<BelowTheCity.Combat.SignalDrone>();
+            EditorUtil.SetRef(d, "weapon", a.Rifle);
+            EditorUtil.SetRef(d, "gunPoint", gunPoint.transform);
+            EditorUtil.SetLayerMask(d, "sightMask", SightMask());
+            EditorUtil.SetRefs(d, "rotors", rotors);
+            EditorUtil.SetRef(d, "body", body.transform);
+            EditorUtil.SetRef(d, "aliveFx", alive);
+            EditorUtil.SetRef(d, "wreckSmoke", smoke);
+            var target = root.AddComponent<BelowTheCity.Missions.MissionTarget>();
+            EditorUtil.SetString(target, "targetId", "signal_drone");
+            EditorUtil.SetVector3(target, "markerOffset", new Vector3(0f, 1.4f, 0f));
+            EditorUtil.SetLayerRecursive(root, EditorUtil.Layer("Interactable"));   // shootable now, E-able when it is down
+            AddMapIcon(a, root.transform, "Icon_Enemy", 7f, a.Arrow, true);
+            return SavePrefab(root, $"{PeoplePrefabs}/Enemy_SignalDrone.prefab");
         }
 
         private static GameObject CreateGrenadePrefab(BTCAssets a)

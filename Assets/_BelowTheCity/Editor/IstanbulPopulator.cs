@@ -29,6 +29,7 @@ namespace BelowTheCity.EditorTools
             DualWorld(a, env, gameplay);
             SideJobsBuilder.Build(a, gameplay);   // PART 8: side jobs, gunfights, chases, races, deliveries
             StoryCombatBuilder.Build(a, gameplay);   // PART 9: chase + ambush + reinforcements in Chapter 1
+            StoryCombatBuilder.BuildChapter2(a, gameplay);   // PART 10.2: drone chase + Galata siege in Chapter 2
             StoryCombatBuilder.DecorateSideJobs(a, gameplay.Find("SideJobs (PART 8)"));
             CrateBuilder.Build(a, gameplay);         // PART 10: supply crates ("kutu açılımı")
         }
@@ -201,8 +202,7 @@ namespace BelowTheCity.EditorTools
 
             // M2: Galata signals + core
             Signal(a, root, "signal_1", new Vector3(-40f, 0.2f, 13.4f));
-            Signal(a, root, "signal_2", new Vector3(-14f, 2.5f, -2f));
-            Signal(a, root, "signal_3", new Vector3(-36f, 2.5f, -20f));
+            // PART 10.2: signals 2 and 3 became a drone chase and the Galata siege (StoryCombatBuilder)
             Zone(root, "galata_core", new Vector3(-25f, 3.8f, -2.8f), new Vector3(7f, 3f, 3f));
 
             // M3: metro entrance (built by the PART 1 Taksim block)

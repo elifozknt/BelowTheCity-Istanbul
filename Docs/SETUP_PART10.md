@@ -69,3 +69,18 @@ Alt ortada yetenek çubuğu var: Kaçış doluluğu, Odak çubuğu ve el bombas�
   - Düşmanların başında **kırmızı can çubuğu** var: vurduğunu görüyorsun.
   - Not: sokaktaki **siviller** (silahsız vatandaşlar) bilerek vurulamıyor. Silah sesini duyunca kaçıyorlar.
 - **Erkeklere kız adı yazıyordu → düzeltildi.** İsim artık karakterin modeline göre seçiliyor.
+
+## PART 10.2 — Bölüm 2 artık aksiyonlu ("Bilinmeyen Sinyal")
+Üç sinyali tek tek taramak yerine:
+1. **Sinyali tara (Q):** Galata kafelerinin önünde. Tarayınca sinyalin **bir dronda** olduğu anlaşılıyor.
+2. **DRON KOVALAMACASI (3,5 dk):**
+   - Dron sokakların ~7 m üstünden şehrin içine kaçıyor; aşağıya projektör tutuyor, sana tüfekle ateş ediyor.
+   - Yaklaştıkça hızlanıyor, uzak kalırsan seni bekliyor.
+   - Peşinde bir SUV de var.
+   - **Yayayken nişan alıp vur** ya da **araçtan Sol tık ile camdan ateş et**.
+   - Dron düşünce ağır çekim oluyor; duman çıkararak yere çakılıyor.
+3. **Hafıza çekirdeğini al (E):** dronun düştüğü yerde. İşaretçi düştüğü yeri gösteriyor.
+4. **GALATA KUŞATMASI:** kulenin önünde 5 silahlı adam ve 1 SUV var. Meydanın ortasında 4 patlayıcı varil, kenarlarda can ve mermi var.
+5. **Kulenin dibindeki sinyal kaynağına git.** Bölüm 3 açılıyor.
+
+Bölüm 2 artık 5 adım. Toplam: **5 bölüm, 21 hikâye adımı** ve 6 yan iş.
