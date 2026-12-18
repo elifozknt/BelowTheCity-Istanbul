@@ -35,6 +35,15 @@ namespace BelowTheCity.Tests
         }
 
         [Test]
+        public void Straggler_UnreachableWhenNoPathOrOnARoof()
+        {
+            Assert.IsTrue(StoryEncounter.Reachable(true, 1f));
+            Assert.IsFalse(StoryEncounter.Reachable(false, 0f), "no path");
+            Assert.IsFalse(StoryEncounter.Reachable(true, 8f), "on a roof above you");
+            Assert.IsFalse(StoryEncounter.Reachable(true, -6f), "far below you");
+        }
+
+        [Test]
         public void DefeatObjective_MatchesItsGroup()
         {
             var o = new ObjectiveDefinition { type = ObjectiveType.Defeat, targetId = "pier_ambush" };

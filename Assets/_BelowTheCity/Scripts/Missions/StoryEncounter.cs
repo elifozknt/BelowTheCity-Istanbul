@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using BelowTheCity.Combat;
 using BelowTheCity.Core;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace BelowTheCity.Missions
 {
@@ -35,6 +36,14 @@ namespace BelowTheCity.Missions
         /// <summary>PART 10.4: the encounter the HUD shows "KALAN SİLAHLI: n" for.</summary>
         public static StoryEncounter Current { get; private set; }
         public bool CountsKills => !string.IsNullOrEmpty(defeatId);
+
+        /// <summary>Living gunmen (HUD markers for the last ones).</summary>
+        public IReadOnlyList<EnemyBrain> Enemies => enemies;
+        private NavMeshPath reachPath;
+        private readonly Dictionary<EnemyBrain, float> unreachableSince = new Dictionary<EnemyBrain, float>();
+
+        /// <summary>Can the courier walk to this enemy? (complete NavMesh path, not far above or below). Unit-tested rule.</summary>
+        public static bool Reachable(bool pathComplete, float heightDifference) => pathComplete && Mathf.Abs(heightDifference) < 3.5f;
         private float lowSince = -1f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -76,6 +85,7 @@ namespace BelowTheCity.Missions
             cleared = false;
             liveSince = Time.time;
             lowSince = -1f;
+            unreachableSince.Clear();
             if (CountsKills) Current = this;
             foreach (var g in content)
             {
@@ -112,17 +122,36 @@ namespace BelowTheCity.Missions
                 if (e == null || !e.IsAlive) continue;
                 if (e.transform.position.y < -40f) { e.ForceKill(); continue; }      // fell out of the world: counts as down
                 if (Remaining <= 2 && Time.time - liveSince > 20f) e.Hunt();         // the last ones come to you
-                // stuck somewhere unreachable for 40 s: bring him near the courier, or count him as down
-                if (lowSince > 0f && Time.time - lowSince > 40f && PlayerLocator.Exists &&
-                    (e.transform.position - PlayerLocator.Position).sqrMagnitude > 35f * 35f)
+                // PART 10.5: on a roof / behind a wall with no way to him for 8 s -> bring him down near the courier
+                if (lowSince > 0f && PlayerLocator.Exists)
                 {
-                    if (!e.BringTo(PlayerLocator.Position)) e.ForceKill();
-                    lowSince = Time.time;   // give the moved one time to arrive
+                    bool reach = IsReachable(e);
+                    if (reach) unreachableSince.Remove(e);
+                    else if (!unreachableSince.ContainsKey(e)) unreachableSince[e] = Time.time;
+                    bool stuck = !reach && Time.time - unreachableSince[e] > 8f;
+                    bool tooLong = Time.time - lowSince > 40f && (e.transform.position - PlayerLocator.Position).sqrMagnitude > 35f * 35f;
+                    if (stuck || tooLong)
+                    {
+                        if (!e.BringTo(PlayerLocator.Position)) e.ForceKill();
+                        unreachableSince.Remove(e);
+                        lowSince = Time.time;   // give the moved one time to arrive
+                    }
                 }
             }
         }
 
         private float nextSafety;
+
+        private bool IsReachable(EnemyBrain e)
+        {
+            if (reachPath == null) reachPath = new NavMeshPath();
+            Vector3 me = PlayerLocator.Position;
+            bool complete = NavMesh.SamplePosition(me, out var a, 3f, NavMesh.AllAreas) &&
+                            NavMesh.SamplePosition(e.transform.position, out var b, 3f, NavMesh.AllAreas) &&
+                            NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, reachPath) &&
+                            reachPath.status == NavMeshPathStatus.PathComplete;
+            return Reachable(complete, e.transform.position.y - me.y);
+        }
 
         private void SetContent(bool on)
         {

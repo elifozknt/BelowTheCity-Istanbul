@@ -25,6 +25,8 @@ namespace BelowTheCity.UI
         [SerializeField] private TMP_Text reputation;
         [SerializeField] private TMP_Text remainingText;   // PART 10.4: "KALAN SİLAHLI: n"
         private int lastRemaining = -1;
+        [SerializeField] private RectTransform[] enemyMarkers = new RectTransform[0];   // PART 10.5: where the last ones are
+        [SerializeField] private TMP_Text[] enemyMarkerTexts = new TMP_Text[0];
 
         private float hitUntil;
         private bool lastKill;
@@ -42,6 +44,36 @@ namespace BelowTheCity.UI
         private void OnDisable()
         {
             if (weapon != null) weapon.HitConfirmed -= OnHit;
+        }
+
+        /// <summary>When 3 or fewer gunmen are left, red markers (clamped to the screen edge) show each of them.</summary>
+        private void EnemyMarkers(BelowTheCity.Missions.StoryEncounter enc, int remaining)
+        {
+            int used = 0;
+            var cam = Camera.main;
+            if (enc != null && remaining > 0 && remaining <= 3 && cam != null)
+            {
+                var canvasRt = transform as RectTransform;
+                foreach (var e in enc.Enemies)
+                {
+                    if (used >= enemyMarkers.Length) break;
+                    if (e == null || !e.IsAlive || !e.gameObject.activeInHierarchy) continue;
+                    Vector3 world = e.transform.position + Vector3.up * 2.4f;
+                    Vector3 vp = cam.WorldToViewportPoint(world);
+                    if (vp.z < 0f) { vp.x = 1f - vp.x; vp.y = 0.02f; }   // behind: pin to the bottom edge
+                    vp.x = Mathf.Clamp(vp.x, 0.04f, 0.96f);
+                    vp.y = Mathf.Clamp(vp.y, 0.06f, 0.9f);
+                    var m = enemyMarkers[used];
+                    if (!m.gameObject.activeSelf) m.gameObject.SetActive(true);
+                    Vector2 size = canvasRt != null ? canvasRt.rect.size : new Vector2(1920f, 1080f);
+                    m.anchoredPosition = new Vector2((vp.x - 0.5f) * size.x, (vp.y - 0.5f) * size.y);
+                    if (used < enemyMarkerTexts.Length && enemyMarkerTexts[used] != null)
+                        enemyMarkerTexts[used].text = $"{Mathf.RoundToInt(Vector3.Distance(cam.transform.position, e.transform.position))} m";
+                    used++;
+                }
+            }
+            for (int i = used; i < enemyMarkers.Length; i++)
+                if (enemyMarkers[i] != null && enemyMarkers[i].gameObject.activeSelf) enemyMarkers[i].gameObject.SetActive(false);
         }
 
         private void OnHit(bool killed, bool headshot)
@@ -127,6 +159,8 @@ namespace BelowTheCity.UI
                 remainingText.gameObject.SetActive(rem > 0);
                 if (rem > 0) remainingText.text = $"KALAN SİLAHLI: {rem}";
             }
+
+            EnemyMarkers(enc, rem);
 
             int rep = Reputation.Value;
             if (reputation != null && rep != lastRep)

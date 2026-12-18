@@ -86,6 +86,25 @@ namespace BelowTheCity.EditorTools
             remaining.raycastTarget = false;
             remaining.gameObject.SetActive(false);
 
+            // PART 10.5: markers for the last gunmen
+            var markers = new RectTransform[3];
+            var markerTexts = new TMP_Text[3];
+            for (int i = 0; i < 3; i++)
+            {
+                var m = UIFactory.Rect("EnemyMarker" + i, t, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-14f, -14f), new Vector2(14f, 14f));
+                var img = m.gameObject.AddComponent<Image>();
+                img.sprite = UnityEditor.AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+                img.color = new Color(1f, 0.2f, 0.15f, 0.95f);
+                img.raycastTarget = false;
+                var mt = UIFactory.Text("Dist", m, "", 16f, new Color(1f, 0.45f, 0.4f), TextAlignmentOptions.Top, FontStyles.Bold);
+                mt.rectTransform.anchorMin = new Vector2(0.5f, 0f); mt.rectTransform.anchorMax = new Vector2(0.5f, 0f);
+                mt.rectTransform.offsetMin = new Vector2(-50f, -24f); mt.rectTransform.offsetMax = new Vector2(50f, -2f);
+                mt.raycastTarget = false;
+                m.gameObject.SetActive(false);
+                markers[i] = m;
+                markerTexts[i] = mt;
+            }
+
             var hud = canvas.gameObject.AddComponent<CombatHUD>();
             EditorUtil.SetRef(hud, "weapon", weapon);
             EditorUtil.SetRef(hud, "crosshair", cross);
@@ -98,6 +117,8 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetRef(hud, "jobTimer", timer);
             EditorUtil.SetRef(hud, "reputation", rep);
             EditorUtil.SetRef(hud, "remainingText", remaining);
+            EditorUtil.SetRefs(hud, "enemyMarkers", markers);
+            EditorUtil.SetRefs(hud, "enemyMarkerTexts", markerTexts);
         }
 
         private static void Stretch(RectTransform rt) => Stretch(rt, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);

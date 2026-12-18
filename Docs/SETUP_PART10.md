@@ -100,3 +100,7 @@ Bölüm 2 artık 5 adım. Toplam: **5 bölüm, 21 hikâye adımı** ve 6 yan iş
   - Tüfek boşalınca tabancaya geçiyorsun.
   - Tabanca tamamen boşalınca 4 sn içinde 12 mermilik yedek şarjör çıkıyor.
   - Düşmanların mermi bırakma ihtimali %80. Kuşatmaya 2 mermi kutusu daha eklendi.
+
+## PART 10.5 — Son düşman çatıda kalıyordu
+- Son 1–2 düşmana **yürüyerek ulaşılamıyorsa** (çatıda, sana göre 3,5 m'den yüksek ya da alçakta, ya da yol yoksa) **8 sn sonra** yakınına indiriliyor.
+- Son 3 düşmanın yeri ekranda **kırmızı işaretle ve mesafesiyle** görünüyor. Ekran dışındaysa işaret ekranın kenarında duruyor.
