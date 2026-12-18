@@ -1,5 +1,10 @@
 # TEST_REPORT
 
+## PART 10.1 — 18 Aralık 2026
+- Oyuncunun bulduğu hata: takviye dalgasında NullReferenceException; oyun tıkanıyordu. Kod incelendi: `PursuerCar.ResetPursuer` → `VehicleDamage.Repair`, nesnenin `Awake`'i çalışmadan çağrılıyordu (`meshes == null`). Düzeltildi; ayrıca `StoryEncounter` sıfırlamaları birbirinden yalıtıldı.
+- Derleme 0 hata. NUnit **103/103**. **Unity'de yeniden oynanarak doğrulanmadı.**
+
+
 ## PART 10 — 17 Aralık 2026
 | # | Test | Sonuç |
 |---|---|---|

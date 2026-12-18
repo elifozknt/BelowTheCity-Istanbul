@@ -69,19 +69,43 @@ namespace BelowTheCity.Missions
         private void Begin()
         {
             cleared = false;
+            liveSince = Time.time;
             foreach (var g in content)
             {
                 if (g == null) continue;
-                foreach (var e in g.GetComponentsInChildren<EnemyBrain>(true)) e.ResetEnemy();
-                foreach (var p in g.GetComponentsInChildren<PursuerCar>(true)) p.ResetPursuer();
-                foreach (var b in g.GetComponentsInChildren<ExplosiveBarrel>(true)) b.ResetBarrel();
-                foreach (var p in g.GetComponentsInChildren<Pickup>(true)) p.ResetPickup();
+                foreach (var e in g.GetComponentsInChildren<EnemyBrain>(true)) Safe(e.ResetEnemy, e);
+                foreach (var p in g.GetComponentsInChildren<PursuerCar>(true)) Safe(p.ResetPursuer, p);
+                foreach (var b in g.GetComponentsInChildren<ExplosiveBarrel>(true)) Safe(b.ResetBarrel, b);
+                foreach (var p in g.GetComponentsInChildren<Pickup>(true)) Safe(p.ResetPickup, p);
             }
             SetContent(true);
             Remaining = CountAlive();
             if (!string.IsNullOrEmpty(startMessage)) GameNotifications.Message(messageSender, startMessage);
             if (Remaining == 0 && !string.IsNullOrEmpty(defeatId)) Clear();   // nothing to fight: never block the story
         }
+
+        private float liveSince;
+
+        /// <summary>One broken object must never stop the story: log it and carry on.</summary>
+        private static void Safe(Action reset, UnityEngine.Object who)
+        {
+            try { reset(); }
+            catch (Exception ex) { Debug.LogException(ex, who); }
+        }
+
+        private void LateUpdate()
+        {
+            if (!live || cleared || string.IsNullOrEmpty(defeatId) || Time.unscaledTime < nextSafety) return;
+            nextSafety = Time.unscaledTime + 1f;
+            foreach (var e in enemies)
+            {
+                if (e == null || !e.IsAlive) continue;
+                if (e.transform.position.y < -40f) { e.ForceKill(); continue; }      // fell out of the world: counts as down
+                if (Remaining <= 2 && Time.time - liveSince > 20f) e.Hunt();         // the last ones come to you
+            }
+        }
+
+        private float nextSafety;
 
         private void SetContent(bool on)
         {

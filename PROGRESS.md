@@ -1,5 +1,11 @@
 # PROGRESS
 
+## PART 10.1 — Hata düzeltmeleri · 18 Aralık 2026
+- **`VehicleDamage`:** başlatma artık tembel (`EnsureInit`). Gizli başlayan SUV'larda `Repair`/`ApplyHit` NRE veriyordu; Bölüm 1'deki kovalamaca ve takviye dalgası bu yüzden açılmıyordu.
+- **`StoryEncounter`:** her sıfırlama try/catch içinde; son 2 düşman 20 sn sonra `Hunt()`; dünyadan düşen düşman `ForceKill()`.
+- **İsabet:** tabanca saçılması 1,6° / 0,35°; nişan yardımı; düşman gövde yarıçapı 0,45; `EnemyHealthBar`.
+- **Siviller:** isimler modelin cinsiyetine göre.
+
 ## PART 10 — Yetenekler, sandıklar, harita, okunabilirlik · 17 Aralık 2026
 - **`PlayerAbilities`:** kaçış (dokunulmazlık anı), odak (`SlowMotion.Hold`), el bombası (`Grenade` → `Explosion`), adrenalin.
 - **`PlayerHealth`:** zırh (%70 emme) ve dokunulmazlık.

@@ -263,6 +263,7 @@ namespace BelowTheCity.Combat
                 : muzzle != null && arms != null && arms.Weight > 0.5f ? muzzle.position : cam.transform.position;
             Vector3 dir = (target - origin).normalized;
             float spread = CurrentSpread;
+            if (CrosshairOnEnemy()) spread *= 0.35f;   // PART 10.1: aim assist - the crosshair is on a gunman
             dir = CombatMath.Spread(dir, spread, UnityEngine.Random.value, UnityEngine.Random.value);
 
             Vector3 end = origin + dir * weapon.range;
@@ -309,6 +310,17 @@ namespace BelowTheCity.Combat
             ray.origin += ray.direction * Mathf.Max(0f, skip - 0.3f);
             hitSomething = RaycastIgnoringPlayer(ray.origin, ray.direction, weapon.range, out RaycastHit hit);
             return hitSomething ? hit.point : ray.origin + ray.direction * weapon.range;
+        }
+
+        private bool CrosshairOnEnemy()
+        {
+            if (cam == null) return false;
+            var ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            Vector3 anchor = PlayerLocator.IsDriving ? PlayerLocator.VehicleTransform.position : transform.position;
+            ray.origin += ray.direction * Mathf.Max(0f, Vector3.Dot(anchor - ray.origin, ray.direction) - 0.3f);
+            if (!RaycastIgnoringPlayer(ray.origin, ray.direction, weapon.range, out var h)) return false;
+            var d = h.collider.GetComponentInParent<IDamageable>();
+            return d != null && d.IsAlive && !(d is PlayerHealth);
         }
 
         /// <summary>From the car: a point just outside the cabin, on the side facing the target.</summary>

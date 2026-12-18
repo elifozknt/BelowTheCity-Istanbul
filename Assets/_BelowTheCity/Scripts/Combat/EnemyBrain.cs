@@ -104,6 +104,22 @@ namespace BelowTheCity.Combat
             NoiseSystem.NoiseEmitted -= OnNoise;
         }
 
+        /// <summary>PART 10.1: go after the courier (the last enemies of an encounter never hide forever).</summary>
+        public void Hunt()
+        {
+            if (State == EnemyState.Dead || !PlayerLocator.Exists) return;
+            lastKnown = PlayerLocator.Position;
+            if (State != EnemyState.Combat) { State = EnemyState.Combat; lastSeen = Time.time - 2f; }
+            else if (Time.time - lastSeen > 1.2f) lastKnown = PlayerLocator.Position;
+        }
+
+        /// <summary>PART 10.1: safety for enemies that fell out of the world.</summary>
+        public void ForceKill()
+        {
+            EnsureInit();
+            if (health.IsAlive) health.TakeDamage(health.Max * 10f, transform.position, null);
+        }
+
         /// <summary>Back to the post, full health (side job restart).</summary>
         public void ResetEnemy()
         {

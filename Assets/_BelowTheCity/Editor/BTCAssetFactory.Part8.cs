@@ -44,9 +44,9 @@ namespace BelowTheCity.EditorTools
         private static void CreateWeapons(BTCAssets a)
         {
             EditorUtil.EnsureFolder(CombatFolder);
-            a.PlayerPistol = Weapon("WPN_Pistol", "Tabanca", 34f, 0.22f, false, 12, 60, 180, 1.3f, 120f, 3.5f, 0.8f, 45f);
+            a.PlayerPistol = Weapon("WPN_Pistol", "Tabanca", 34f, 0.22f, false, 12, 60, 180, 1.3f, 120f, 1.6f, 0.35f, 45f);
             a.GuardPistol = Weapon("WPN_Guard", "Güvenlik tabancası", 6f, 0.32f, false, 12, 999, 999, 1.6f, 60f, 4f, 2f, 40f);
-            a.PlayerRifle = Weapon("WPN_PlayerRifle", "Tüfek", 24f, 0.11f, true, 30, 90, 240, 1.8f, 140f, 3f, 1.1f, 60f);   // PART 10
+            a.PlayerRifle = Weapon("WPN_PlayerRifle", "Tüfek", 24f, 0.11f, true, 30, 90, 240, 1.8f, 140f, 2.2f, 0.6f, 60f);   // PART 10
             a.Rifle = Weapon("WPN_Rifle", "Tüfek", 5f, 0.14f, true, 30, 999, 999, 2f, 90f, 5f, 2f, 60f);
 
             a.Mat["Tracer"] = Unlit("Tracer", new Color(1f, 0.85f, 0.55f));
@@ -405,6 +405,7 @@ namespace BelowTheCity.EditorTools
             var capsule = root.GetComponent<CapsuleCollider>();
             capsule.height = 1.5f;                      // the head has its own hitbox above it
             capsule.center = new Vector3(0f, 0.75f, 0f);
+            capsule.radius = 0.45f;                     // PART 10.1: the body is easier to hit (the agent keeps 0.32)
             agent.stoppingDistance = 0.6f;
             agent.avoidancePriority = 30;
 
@@ -445,6 +446,19 @@ namespace BelowTheCity.EditorTools
                 gun.transform.localPosition = new Vector3(0.22f, 1.25f, 0.35f);
             }
             var eye = EditorUtil.Empty("Eye", root.transform, new Vector3(0f, 1.62f, 0.12f));
+
+            // PART 10.1: health bar over the head (shows the hits land)
+            if (!a.Mat.ContainsKey("HP_Back")) a.Mat["HP_Back"] = Unlit("HP_Back", new Color(0.05f, 0.05f, 0.05f));
+            if (!a.Mat.ContainsKey("HP_Fill")) a.Mat["HP_Fill"] = Unlit("HP_Fill", new Color(1f, 0.15f, 0.12f));
+            var hpRoot = EditorUtil.Empty("HealthBar", root.transform, new Vector3(0f, 2.25f, 0f));
+            var hpBar = EditorUtil.Empty("Bar", hpRoot.transform);
+            EditorUtil.Prim(PrimitiveType.Quad, "Back", hpBar.transform, new Vector3(0f, 0f, 0.002f), new Vector3(0.72f, 0.1f, 1f), a.M("HP_Back"), false);
+            var hpFill = EditorUtil.Prim(PrimitiveType.Quad, "Fill", hpBar.transform, Vector3.zero, new Vector3(0.68f, 0.07f, 1f), a.M("HP_Fill"), false);
+            foreach (var r in hpRoot.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
+            var hb = hpRoot.AddComponent<EnemyHealthBar>();
+            EditorUtil.SetRef(hb, "health", health);
+            EditorUtil.SetRef(hb, "fill", hpFill.transform);
+            EditorUtil.SetRef(hb, "bar", hpBar);
 
             var brain = root.AddComponent<EnemyBrain>();
             EditorUtil.SetRef(brain, "weapon", weapon);

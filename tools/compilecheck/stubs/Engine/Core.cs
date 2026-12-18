@@ -253,6 +253,7 @@ namespace UnityEngine
         public static void LogError(object m) { }
         public static void LogError(object m, Object ctx) { }
         public static void LogException(Exception e) { }
+        public static void LogException(Exception e, Object context) { }
         public static void LogFormat(string f, params object[] a) { }
         public static void LogWarningFormat(string f, params object[] a) { }
         public static void DrawLine(Vector3 a, Vector3 b) { }

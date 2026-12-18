@@ -147,7 +147,10 @@ namespace BelowTheCity.EditorTools
         private static void Civilians(BTCAssets a, Transform gameplay, List<Vector3> points, System.Random rng)
         {
             var root = EditorUtil.Empty("Civilians", gameplay).transform;
-            string[] names = { "Ayşe", "Mehmet", "Zeynep", "Can", "Elif", "Burak", "Selin", "Emre", "Derya", "Kerem", "Nur", "Ali", "Ece", "Mert", "Sena", "Okan" };
+            // PART 10.1: the name follows the model (no more "Zeynep" on a man)
+            string[] female = { "Ayşe", "Zeynep", "Elif", "Selin", "Derya", "Nur", "Ece", "Sena", "Melis", "Buse" };
+            string[] male = { "Mehmet", "Can", "Burak", "Emre", "Kerem", "Ali", "Mert", "Okan", "Serkan", "Tolga" };
+            int fi = 0, mi = 0;
             for (int i = 0; i < 16; i++)
             {
                 var p = points[rng.Next(points.Count)];
@@ -156,9 +159,11 @@ namespace BelowTheCity.EditorTools
                     : a.Civilian;
                 var npc = Spawn(prefab, root, p + new Vector3((float)rng.NextDouble() - 0.5f, 0f, (float)rng.NextDouble() - 0.5f),
                     Quaternion.Euler(0f, rng.Next(360), 0f));
-                npc.name = "Civilian_" + names[i];
+                bool isFemale = prefab != null && prefab.name.Contains("Female");
+                string name = isFemale ? female[fi++ % female.Length] : male[mi++ % male.Length];
+                npc.name = "Civilian_" + name;
                 var brain = npc.GetComponent<CivilianBrain>();
-                EditorUtil.SetString(brain, "displayName", names[i]);
+                EditorUtil.SetString(brain, "displayName", name);
                 var body = npc.transform.Find("Visual/Body");
                 if (body != null) body.GetComponent<Renderer>().sharedMaterial = a.M("Civ_" + (1 + rng.Next(6)));
                 npc.GetComponent<UnityEngine.AI.NavMeshAgent>().avoidancePriority = 40 + rng.Next(30);

@@ -46,8 +46,12 @@ namespace BelowTheCity.Vehicles
         public float Health { get; private set; } = 1f;
         public event System.Action<float> Damaged;   // new health
 
-        private void Awake()
+        private void Awake() => EnsureInit();
+
+        // PART 10.1: story/side-job content starts hidden; Repair()/ApplyHit() may run before Awake did
+        private void EnsureInit()
         {
+            if (meshes != null) return;
             controller = GetComponent<VehicleController>();
             lightBroken = new bool[headlights.Length];
             meshes = new Mesh[deformTargets.Length];
@@ -84,6 +88,7 @@ namespace BelowTheCity.Vehicles
         /// <summary>Applies one hit at a world-space point with strength k (0..1). Public for scripted crashes and tests in play mode.</summary>
         public void ApplyHit(Vector3 worldPoint, float k)
         {
+            EnsureInit();
             k = Mathf.Clamp01(k);
             float depth = maxDentPerHit * (0.25f + 0.75f * k);
             for (int i = 0; i < meshes.Length; i++)
@@ -133,6 +138,7 @@ namespace BelowTheCity.Vehicles
         /// <summary>Undo every dent, relight the lamps, stop the smoke, full power.</summary>
         public void Repair()
         {
+            EnsureInit();
             Health = 1f;
             if (controller != null) controller.PowerScale = 1f;
             for (int i = 0; i < meshes.Length; i++)

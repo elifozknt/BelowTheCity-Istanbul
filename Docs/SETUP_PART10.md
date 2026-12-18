@@ -56,3 +56,16 @@ Alt ortada yetenek çubuğu var: Kaçış doluluğu, Odak çubuğu ve el bombas�
 | 6 | Çatışmada **C** | Hızlı atılma, o an mermi işlemiyor | ☐ |
 | 7 | **V** | Ağır çekim ve mavi ekran tonu; çubuk azalıyor | ☐ |
 | 8 | **G** varillerin yanına | El bombası yanıp sönüyor ve patlıyor; variller zincirleme patlıyor | ☐ |
+
+## PART 10.1 — Düzeltmeler (oyuncu geri bildirimi)
+- **Takviye dalgası başlamıyor, oyun tıkanıyordu → düzeltildi.**
+  - Sebep: başta gizli duran SUV'un hasar sistemi (`VehicleDamage`) henüz hazır değilken sıfırlanmaya çalışılıyordu ve hata (NullReferenceException) veriyordu. Bu yüzden takviye adamları, SUV ve **kırmızı variller hiç ortaya çıkmıyordu**.
+  - Aynı hata girişteki **SUV kovalamacasını** da engelliyordu; o da artık çalışıyor.
+  - Ek güvenlik: bir nesne sıfırlanırken hata verse bile çatışma yine başlıyor. Son 2 düşman 20 sn sonra sana doğru geliyor, saklanıp oyunu kilitleyemiyorlar. Haritadan düşen bir düşman ölmüş sayılıyor.
+- **"Adamlar ne kadar sıksan da ölmüyor" → isabet kolaylaştırıldı.**
+  - Tabancanın kalçadan saçılması 3,5° → 1,6° oldu, nişanlıyken 0,8° → 0,35°.
+  - Gövde vuruş alanı genişledi.
+  - **Nişan yardımı:** nişangâh bir düşmanın üstündeyken saçılma %65 azalıyor.
+  - Düşmanların başında **kırmızı can çubuğu** var: vurduğunu görüyorsun.
+  - Not: sokaktaki **siviller** (silahsız vatandaşlar) bilerek vurulamıyor. Silah sesini duyunca kaçıyorlar.
+- **Erkeklere kız adı yazıyordu → düzeltildi.** İsim artık karakterin modeline göre seçiliyor.
