@@ -311,7 +311,7 @@ namespace UnityEditor.Animations
     }
     public sealed class AnimatorState : Object
     {
-        public Motion motion { get; set; } public float speed { get; set; } public string tag { get; set; } public bool writeDefaultValues { get; set; }
+        public Motion motion { get; set; } public float speed { get; set; } public string tag { get; set; } public bool writeDefaultValues { get; set; } public bool iKOnFeet { get; set; }
         public AnimatorStateTransition[] transitions { get; set; } public int nameHash => 0;
         public AnimatorStateTransition AddTransition(AnimatorState d) => new AnimatorStateTransition();
         public AnimatorStateTransition AddTransition(AnimatorState d, bool defaultExitTime) => new AnimatorStateTransition();
