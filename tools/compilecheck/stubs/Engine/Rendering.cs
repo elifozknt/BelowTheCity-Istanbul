@@ -102,7 +102,7 @@ namespace UnityEngine
         public void GetSharedMaterials(List<Material> m) { }
     }
     public class MeshRenderer : Renderer { public Mesh additionalVertexStreams { get; set; } }
-    public class SkinnedMeshRenderer : Renderer { public Mesh sharedMesh { get; set; } public Transform rootBone { get; set; } public bool updateWhenOffscreen { get; set; } }
+    public class SkinnedMeshRenderer : Renderer { public Mesh sharedMesh { get; set; } public Transform rootBone { get; set; } public bool updateWhenOffscreen { get; set; } public Transform[] bones { get; set; } public Bounds localBounds { get; set; } }
     public class SpriteRenderer : Renderer { public Sprite sprite { get; set; } public Color color { get; set; } }
     public enum LineAlignment { View, TransformZ }
     public enum LineTextureMode { Stretch, Tile, DistributePerSegment, RepeatPerSegment, Static }
@@ -130,8 +130,10 @@ namespace UnityEngine
     public class TrailRenderer : Renderer { public float time { get; set; } public float widthMultiplier { get; set; } public bool emitting { get; set; } public void Clear() { } public Gradient colorGradient { get; set; } public float minVertexDistance { get; set; } }
 
     public enum MeshTopology { Triangles = 0, Quads = 2, Lines = 3, LineStrip = 4, Points = 5 }
+    public struct BoneWeight { public int boneIndex0, boneIndex1, boneIndex2, boneIndex3; public float weight0, weight1, weight2, weight3; }
     public sealed class Mesh : Object
     {
+        public Vector4[] tangents { get; set; } public BoneWeight[] boneWeights { get; set; } public Matrix4x4[] bindposes { get; set; }
         public int[] GetTriangles(int submesh) => new int[0];
         public bool isReadable => true;
         public Vector3[] vertices { get; set; }
@@ -178,6 +180,7 @@ namespace UnityEngine
         public void SetPixel(int x, int y, Color c) { } public void SetPixels(Color[] c) { } public void SetPixels32(Color32[] c) { }
         public void Apply() { } public void Apply(bool mip) { } public void Apply(bool mip, bool noLongerReadable) { } public Color GetPixel(int x, int y) => default;
         public byte[] EncodeToPNG() => new byte[0];
+        public bool LoadImage(byte[] data) => true; public Color32[] GetPixels32() => new Color32[0];
         public static Texture2D whiteTexture => null; public static Texture2D blackTexture => null;
     }
     public class RenderTexture : Texture
