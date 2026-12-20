@@ -364,19 +364,14 @@ namespace BelowTheCity.EditorTools
                 r.shadowCastingMode = ShadowCastingMode.On;
             }
 
-            // Match the teacher's reference sheet: open black denim jacket, curly hair volume (white tee, black jeans and
-            // white sneakers come from the recoloured outfit texture).
-            TeacherLook.Apply(model);
-
-            // Red lanyard with the badge and a wristwatch; no second pair of glasses when the avatar wears its own.
+            // An avatar that already wears glasses keeps its own outfit: no second pair on the hair, no lanyard over the shirt.
             bool ownGlasses = model.GetComponentsInChildren<Renderer>(true).Any(r => r.name.ToLowerInvariant().Contains("glasses"));
-            if (TeacherAccessories)
+            if (TeacherAccessories && !ownGlasses)
             {
                 var chest = animator.GetBoneTransform(HumanBodyBones.UpperChest);
                 if (chest == null) chest = animator.GetBoneTransform(HumanBodyBones.Chest);
                 var neck = animator.GetBoneTransform(HumanBodyBones.Neck);
-                if (chest != null && neck != null && head != null) AddAccessories(a, model.transform, chest, neck, head, !ownGlasses);
-                AddWatch(model.transform, animator);
+                if (chest != null && neck != null && head != null) AddAccessories(a, model.transform, chest, neck, head);
             }
 
             var seated = model.AddComponent<BelowTheCity.Character.SeatedPose>();   // sits behind the wheel without a driving clip
@@ -388,28 +383,8 @@ namespace BelowTheCity.EditorTools
             return true;
         }
 
+        // Kept so an older copy of TeacherLook.cs left in a project still compiles.
         internal static Material LitMaterial(string name, Color color, float smoothness, float metallic) => Lit(name, color, smoothness, metallic, null);
-
-        /// <summary>Black wristwatch with a steel face on the left wrist.</summary>
-        private static void AddWatch(Transform model, Animator animator)
-        {
-            var hand = animator.GetBoneTransform(HumanBodyBones.LeftHand);
-            var fore = animator.GetBoneTransform(HumanBodyBones.LeftLowerArm);
-            if (hand == null || fore == null) return;
-            Vector3 dir = (hand.position - fore.position).normalized;
-            Vector3 at = hand.position - dir * 0.045f;
-            var strap = LitMaterial("Teacher_WatchStrap", new Color(0.05f, 0.05f, 0.05f), 0.3f, 0f);
-            var face = LitMaterial("Teacher_WatchFace", new Color(0.55f, 0.56f, 0.58f), 0.85f, 0.9f);
-            var rot = Quaternion.LookRotation(dir, model.up);
-            var band = EditorUtil.Box("Watch_Strap", model, Vector3.zero, new Vector3(0.062f, 0.062f, 0.022f), strap, false);
-            band.transform.SetPositionAndRotation(at, rot);
-            band.transform.SetParent(fore, true);
-            var dial = EditorUtil.Cylinder("Watch_Face", model, Vector3.zero, 0.019f, 0.008f, face, false);
-            dial.transform.SetPositionAndRotation(at + model.up * 0.032f, rot * Quaternion.Euler(90f, 0f, 0f));
-            dial.transform.SetParent(fore, true);
-            foreach (var r in new[] { band.GetComponent<Renderer>(), dial.GetComponentInChildren<Renderer>() })
-                if (r != null) r.shadowCastingMode = ShadowCastingMode.Off;
-        }
 
         /// <summary>Scale that brings a character to ~1.78 m when its measured height is clearly wrong (cm/inch exports).</summary>
         internal static float TeacherScaleFix(float measuredHeight)

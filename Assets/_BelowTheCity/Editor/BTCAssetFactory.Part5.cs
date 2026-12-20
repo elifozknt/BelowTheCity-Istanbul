@@ -306,7 +306,7 @@ namespace BelowTheCity.EditorTools
         }
 
         /// <summary>PART 6: shared by the courier (Rocketbox bones) and the teacher (Humanoid bones).</summary>
-        private static void AddAccessories(BTCAssets a, Transform model, Transform spine2, Transform neck, Transform head, bool sunglasses = true)
+        private static void AddAccessories(BTCAssets a, Transform model, Transform spine2, Transform neck, Transform head)
         {
 
             Vector3 fwd = model.forward, right = model.right, up = model.up;
@@ -340,7 +340,6 @@ namespace BelowTheCity.EditorTools
             Part("Badge", spine2, badge, new Vector3(0.065f, 0.09f, 0.006f), card, Quaternion.LookRotation(fwd, up));
             Part("Badge_Stripe", spine2, badge + up * 0.032f + fwd * 0.004f, new Vector3(0.066f, 0.022f, 0.002f), red, Quaternion.LookRotation(fwd, up));
 
-            if (!sunglasses) return;
             // sunglasses resting on the hair above the forehead
             Vector3 h = head.position;
             Vector3 c = h + up * 0.15f + fwd * 0.115f;   // measured: forehead/hairline surface ~0.11 m in front of the head bone at +0.15 m
