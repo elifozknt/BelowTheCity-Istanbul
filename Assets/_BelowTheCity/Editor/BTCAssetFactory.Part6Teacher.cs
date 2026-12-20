@@ -82,6 +82,10 @@ namespace BelowTheCity.EditorTools
             importer.importCameras = false;
             importer.importLights = false;
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+            // Remaps from another computer point to materials this project does not have (pink model):
+            // drop every old remap so the FBX's own materials come back, then rebuild ours below.
+            foreach (var id in importer.GetExternalObjectMap().Keys.ToList())
+                if (id.type == typeof(Material)) importer.RemoveRemap(id);
             importer.SaveAndReimport();
 
             // Own URP materials: the FBX import would lose the normal / smoothness maps and make hair opaque.

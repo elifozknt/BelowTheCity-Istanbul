@@ -352,6 +352,7 @@ namespace UnityEditor
         public struct SourceAssetIdentifier { public SourceAssetIdentifier(System.Type type, string name) { this.type = type; this.name = name; } public System.Type type; public string name; }
         public void AddRemap(SourceAssetIdentifier id, UnityEngine.Object o) { }
         public bool RemoveRemap(SourceAssetIdentifier id) => true;
+        public System.Collections.Generic.Dictionary<SourceAssetIdentifier, UnityEngine.Object> GetExternalObjectMap() => new System.Collections.Generic.Dictionary<SourceAssetIdentifier, UnityEngine.Object>();
     }
     public enum ModelImporterAnimationType { None = 0, Legacy = 1, Generic = 2, Human = 3 }
     public enum ModelImporterAvatarSetup { NoAvatar = 0, CreateFromThisModel = 1, CopyFromOther = 2 }
