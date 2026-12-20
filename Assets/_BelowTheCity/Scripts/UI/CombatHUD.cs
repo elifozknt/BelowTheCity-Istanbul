@@ -24,6 +24,7 @@ namespace BelowTheCity.UI
         [SerializeField] private TMP_Text jobTimer;
         [SerializeField] private TMP_Text reputation;
         [SerializeField] private TMP_Text remainingText;   // PART 10.4: "KALAN SİLAHLI: n"
+        [SerializeField] private GameObject remainingRoot;
         private int lastRemaining = -1;
         [SerializeField] private RectTransform[] enemyMarkers = new RectTransform[0];   // PART 10.5: where the last ones are
         [SerializeField] private TMP_Text[] enemyMarkerTexts = new TMP_Text[0];
@@ -31,6 +32,7 @@ namespace BelowTheCity.UI
         private float hitUntil;
         private bool lastKill;
         private int lastRep = -1;
+        private float repUntil = -1f;
         private int lastMag = -1, lastReserve = -1, lastProgress = -1, lastSecond = -1;
         private bool lastReloading;
         private (Vector2 min, Vector2 max)? ammoBase;
@@ -60,9 +62,9 @@ namespace BelowTheCity.UI
                     if (e == null || !e.IsAlive || !e.gameObject.activeInHierarchy) continue;
                     Vector3 world = e.transform.position + Vector3.up * 2.4f;
                     Vector3 vp = cam.WorldToViewportPoint(world);
-                    if (vp.z < 0f) { vp.x = 1f - vp.x; vp.y = 0.02f; }   // behind: pin to the bottom edge
+                    if (vp.z < 0f) { vp.x = 1f - vp.x; vp.y = 0f; }   // behind: pin to the bottom edge
                     vp.x = Mathf.Clamp(vp.x, 0.04f, 0.96f);
-                    vp.y = Mathf.Clamp(vp.y, 0.06f, 0.9f);
+                    vp.y = Mathf.Clamp(vp.y, 0.2f, 0.74f);   // clear of health, ammo, task and timer
                     var m = enemyMarkers[used];
                     if (!m.gameObject.activeSelf) m.gameObject.SetActive(true);
                     Vector2 size = canvasRt != null ? canvasRt.rect.size : new Vector2(1920f, 1080f);
@@ -112,7 +114,9 @@ namespace BelowTheCity.UI
 
             if (ammo != null)
             {
-                ammo.gameObject.SetActive(weapon != null);
+                if (weapon != null && lastMag >= 0 && weapon.Magazine != lastMag) HudCombat.Poke();   // a shot
+                bool showAmmo = weapon != null && HudCombat.Evaluate(weapon, null);
+                if (ammo.gameObject.activeSelf != showAmmo) ammo.gameObject.SetActive(showAmmo);
                 if (ammoBase == null) ammoBase = (ammo.rectTransform.offsetMin, ammo.rectTransform.offsetMax);
                 Vector2 lift = driving ? new Vector2(0f, 160f) : Vector2.zero;   // above the speedometer while driving
                 ammo.rectTransform.offsetMin = ammoBase.Value.min + lift;
@@ -120,7 +124,7 @@ namespace BelowTheCity.UI
                 if (weapon != null && (weapon.Magazine != lastMag || weapon.Reserve != lastReserve || weapon.IsReloading != lastReloading))
                 {
                     lastMag = weapon.Magazine; lastReserve = weapon.Reserve; lastReloading = weapon.IsReloading;
-                    ammo.text = lastReloading ? "DOLDURULUYOR…" : $"{lastMag} <size=70%>/ {lastReserve}</size>";
+                    ammo.text = lastReloading ? "<size=50%>DOLDURULUYOR…</size>" : $"{lastMag} <size=70%>/ {lastReserve}</size>";
                 }
             }
 
@@ -156,7 +160,7 @@ namespace BelowTheCity.UI
             if (remainingText != null && rem != lastRemaining)
             {
                 lastRemaining = rem;
-                remainingText.gameObject.SetActive(rem > 0);
+                (remainingRoot != null ? remainingRoot : remainingText.gameObject).SetActive(rem > 0);
                 if (rem > 0) remainingText.text = $"KALAN SİLAHLI: {rem}";
             }
 
@@ -165,9 +169,12 @@ namespace BelowTheCity.UI
             int rep = Reputation.Value;
             if (reputation != null && rep != lastRep)
             {
+                if (lastRep >= 0) repUntil = Time.time + 8f;
                 lastRep = rep;
                 reputation.text = $"{SideJobLogic.Stars(rep)}  <size=75%>{rep} itibar</size>";
             }
+            bool showRep = job || Time.time < repUntil;   // only while it means something
+            if (reputation != null && reputation.gameObject.activeSelf != showRep) reputation.gameObject.SetActive(showRep);
         }
     }
 }

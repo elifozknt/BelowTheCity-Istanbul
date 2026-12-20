@@ -76,15 +76,18 @@ namespace BelowTheCity.EditorTools
         private static void AddPart3Missions(MissionDatabase db)
         {
             var m4 = Mission("MS_04_MachinesBelow", "m4_machines_below", "Makinelerin Altında", "Bilinmeyen Numara",
-                "District Zero'nun üç enerji hattı kopuk. Bakım robotu Mender'ı uyandır, hatları onar. Robotlar hâlâ nöbette.",
-                "Hoş geldin, District Zero'ya. Üç hattı onar: batıda hücre yuvası, doğuda Mender'ın işi, kuzeyde konsol.",
+                "İstanbul'un elektriği buradan, District Zero'dan geliyor. Üç enerji hattı kopuk, şehir bu yüzden karanlık. Mender'ı uyandır, üç hattı onar.",
+                "Burası District Zero: İstanbul'un elektriği buradan geliyor. Üç hat kopmuş: batı, doğu, kuzey. Önce Mender'ı uyandır, o dost bir robot.",
                 "Üç hat çevrimiçi. İstanbul'a enerji akıyor… ama şehri asıl uyandıracak olan çekirdek.",
                 WorldFlags.MachinesDone,
-                Obj(ObjectiveType.EnterScene, SceneIds.DistrictZero, "Sarnıcın sonundaki geçitten District Zero'ya in", marker: "district_entrance"),
-                Obj(ObjectiveType.Interact, "mender_wake", "Bakım robotu Mender'ı uyandır (E)"),
-                Obj(ObjectiveType.PowerNode, "node_A", "Batı hattı: hücreyi al, köprü kolunu çek, hücreyi yuvaya koy (E veya fırlat)"),
-                Obj(ObjectiveType.PowerNode, "node_B", "Doğu hattı: Mender'ı arızalı düğüme götür, onarırken onu koru"),
-                Obj(ObjectiveType.PowerNode, "node_C", "Kuzey hattı: asansör platformuyla yukarı çık, konsolu çalıştır (E)"));
+                Obj(ObjectiveType.EnterScene, SceneIds.DistrictZero, "Geçitten District Zero'ya in", marker: "district_entrance"),
+                Obj(ObjectiveType.Interact, "mender_wake", "Robot Mender'ı uyandır (E)",
+                    message: "Mender: Nöbetçi robotların kodunu çözdüm. Yaklaşırlarsa ateş et, 12 saniye kapanırlar."),
+                Obj(ObjectiveType.PowerNode, "node_A", "Batı hattı: enerji hücresini yuvaya koy (E)",
+                    message: "Batı tamam. Doğu hattını yalnız Mender onarabilir: onu oraya götür, çalışırken robotları durdur."),
+                Obj(ObjectiveType.PowerNode, "node_B", "Doğu hattı: Mender onarırken robotlara ateş et",
+                    message: "Doğu tamam. Son hat kuzeyde, yukarıda. Asansöre bin."),
+                Obj(ObjectiveType.PowerNode, "node_C", "Kuzey hattı: asansörle çık, konsolu çalıştır (E)"));
 
             var m5 = Mission("MS_05_WakeTheCity", "m5_wake_the_city", "Şehri Uyandır", "Bilinmeyen Numara",
                 "Bariyer açıldı. Çekirdeği uyandır ve yüzeye dön.",

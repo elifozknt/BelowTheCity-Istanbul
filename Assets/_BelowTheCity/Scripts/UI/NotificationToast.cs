@@ -34,6 +34,7 @@ namespace BelowTheCity.UI
 
         private void OnPosted(GameMessage m)
         {
+            foreach (var q in queue) if (q.Text == m.Text) return;   // never the same line twice in a row
             queue.Enqueue(m);
             if (!showing && isActiveAndEnabled) StartCoroutine(Run());
         }
@@ -52,7 +53,7 @@ namespace BelowTheCity.UI
                 yield return Fade(0f, 1f, 0.2f);
                 float hold = m.IsPhoneMessage ? messageTime : toastTime;
                 float t = 0f;
-                while (t < hold) { t += Time.unscaledDeltaTime; yield return null; }
+                while (t < (queue.Count > 0 ? hold * 0.6f : hold)) { t += Time.unscaledDeltaTime; yield return null; }
                 yield return Fade(1f, 0f, 0.25f);
             }
             showing = false;

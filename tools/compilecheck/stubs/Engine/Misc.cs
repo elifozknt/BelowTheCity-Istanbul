@@ -104,7 +104,7 @@ namespace UnityEngine
         public Transform GetBoneTransform(HumanBodyBones b) => null;
         public void SetLayerWeight(int l, float w) { }
     }
-    public enum HumanBodyBones { Hips = 0, LeftFoot = 5, Spine = 7, Chest = 8, Neck = 9, Head = 10, LeftUpperArm = 13, RightUpperArm = 14, LeftLowerArm = 15, RightLowerArm = 16, LeftHand = 17, RightHand = 18, LeftToes = 19, UpperChest = 54 }
+    public enum HumanBodyBones { Hips = 0, LeftUpperLeg = 1, RightUpperLeg = 2, LeftLowerLeg = 3, RightLowerLeg = 4, LeftFoot = 5, RightFoot = 6, LeftShoulder = 11, RightShoulder = 12, Spine = 7, Chest = 8, Neck = 9, Head = 10, LeftUpperArm = 13, RightUpperArm = 14, LeftLowerArm = 15, RightLowerArm = 16, LeftHand = 17, RightHand = 18, LeftToes = 19, UpperChest = 54 }
 
     // ------------------------------------------------------------------ particles
     public enum ParticleSystemStopBehavior { StopEmittingAndClear, StopEmitting }
@@ -303,7 +303,7 @@ namespace UnityEngine.AI
         public void ClearCorners() { }
     }
     public struct NavMeshHit { public Vector3 position { get; set; } public Vector3 normal { get; set; } public float distance { get; set; } public int mask { get; set; } public bool hit { get; set; } }
-    public struct NavMeshQueryFilter { public int areaMask { get; set; } public int agentTypeID { get; set; } }
+    public struct NavMeshQueryFilter { public int areaMask { get; set; } public int agentTypeID { get; set; } public void SetAreaCost(int areaIndex, float cost) { } public float GetAreaCost(int areaIndex) => 1f; }
     public struct NavMeshTriangulation { public Vector3[] vertices; public int[] indices; public int[] areas; }
     public sealed class NavMeshData : Object { public Bounds sourceBounds => default; public Vector3 position { get; set; } public Quaternion rotation { get; set; } }
     public struct NavMeshDataInstance { public bool valid => true; public void Remove() { } public Object owner { get; set; } }
@@ -327,6 +327,8 @@ namespace UnityEngine.AI
     }
     public class NavMeshAgent : Behaviour
     {
+        public void SetAreaCost(int areaIndex, float areaCost) { }
+        public float GetAreaCost(int areaIndex) => 1f;
         public Vector3 destination { get; set; }
         public float speed { get; set; }
         public float angularSpeed { get; set; }
@@ -367,7 +369,7 @@ namespace UnityEngine.AI
         public void CompleteOffMeshLink() { }
     }
     public enum NavMeshObstacleShape { Capsule, Box }
-    public class NavMeshObstacle : Behaviour { public bool carving { get; set; } public NavMeshObstacleShape shape { get; set; } public Vector3 size { get; set; } public Vector3 center { get; set; } public float radius { get; set; } public float height { get; set; } public bool carveOnlyStationary { get; set; } }
+    public class NavMeshObstacle : Behaviour { public bool carving { get; set; } public NavMeshObstacleShape shape { get; set; } public Vector3 size { get; set; } public Vector3 center { get; set; } public float radius { get; set; } public float height { get; set; } public bool carveOnlyStationary { get; set; } public float carvingTimeToStationary { get; set; } public float carvingMoveThreshold { get; set; } }
 }
 namespace UnityEngine
 {

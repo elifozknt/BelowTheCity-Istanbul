@@ -84,26 +84,23 @@ namespace BelowTheCity.EditorTools
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
             importer.SaveAndReimport();
 
-            // Hair / eyelashes: cut-out, double-sided URP materials (the default import makes them opaque).
-            bool remapped = false;
-            foreach (var m in AssetDatabase.LoadAllAssetsAtPath(path).OfType<Material>())
+            // Own URP materials: the FBX import would lose the normal / smoothness maps and make hair opaque.
+            // Build every material first: reimporting a texture in between would drop the remaps that are not saved yet.
+            var remaps = new List<(string name, Material mat)>();
+            foreach (var m in AssetDatabase.LoadAllAssetsAtPath(path).OfType<Material>().ToArray())
             {
-                string n = m.name.ToLowerInvariant();
-                if (!(n.Contains("hair") || n.Contains("lash") || n.Contains("brow"))) continue;
-                var tex = m.HasProperty("_BaseMap") ? m.GetTexture("_BaseMap") : m.mainTexture;
-                var fixedMat = Lit("Teacher_" + m.name, Color.white, 0.3f, 0f, null);
-                if (tex != null) fixedMat.SetTexture("_BaseMap", tex);
-                fixedMat.SetFloat("_AlphaClip", 1f);
-                fixedMat.SetFloat("_Cutoff", 0.4f);
-                fixedMat.EnableKeyword("_ALPHATEST_ON");
-                fixedMat.SetFloat("_Cull", (float)CullMode.Off);
-                fixedMat.renderQueue = (int)RenderQueue.AlphaTest;
-                fixedMat.SetOverrideTag("RenderType", "TransparentCutout");
-                EditorUtility.SetDirty(fixedMat);
-                importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), m.name), fixedMat);
-                remapped = true;
+                string sourceName = m.name;
+                var fixedMat = TeacherMaterial(m);
+                if (fixedMat != null) remaps.Add((sourceName, fixedMat));
             }
-            if (remapped) importer.SaveAndReimport();
+            if (remaps.Count > 0)
+            {
+                AssetDatabase.SaveAssets();
+                importer = (ModelImporter)AssetImporter.GetAtPath(path);
+                foreach (var (sourceName, mat) in remaps)
+                    importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), sourceName), mat);
+                importer.SaveAndReimport();
+            }
 
             var avatar = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Avatar>().FirstOrDefault();
             if (avatar == null || !avatar.isValid || !avatar.isHuman)
@@ -122,6 +119,78 @@ namespace BelowTheCity.EditorTools
             a.TeacherController = CreateTeacherController(clips);
             Debug.Log($"[BTC Setup] Teacher character: {Path.GetFileName(path)} with clips: {string.Join(", ", clips.Keys)}");
             return AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        }
+
+        /// <summary>MetaPerson material name -> first part of its texture file names (pure).</summary>
+        internal static string TeacherTexturePrefix(string material)
+        {
+            string n = (material ?? "").ToLowerInvariant();
+            if (n.Contains("eyeball")) return "AvatarEyes_";
+            if (n.Contains("teeth")) return "AvatarTeeth_";
+            if (n.Contains("lash") || n.Contains("cornea")) return null;
+            if (n.Contains("head")) return "AvatarHead";
+            if (n.Contains("body")) return "AvatarBody";
+            if (n.Contains("glasses")) return "glasses_";
+            return n.Contains("outfit") ? "KARI_" : null;
+        }
+
+        private static Material TeacherMaterial(Material source)
+        {
+            string n = source.name.ToLowerInvariant();
+            if (n.Contains("lash")) return Lit("Teacher_" + source.name, new Color(0.03f, 0.02f, 0.02f), 0.2f, 0f, null);
+
+            string prefix = TeacherTexturePrefix(source.name);
+            Texture2D Map(string kind) => prefix == null ? null : AssetDatabase.FindAssets("t:Texture2D", new[] { TeacherFolder })
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .Where(p => Path.GetFileName(p).StartsWith(prefix) && Path.GetFileName(p).Contains(kind))
+                .OrderBy(p => p.Contains(".fbm") ? 1 : 0)
+                .Select(AssetDatabase.LoadAssetAtPath<Texture2D>).FirstOrDefault();
+
+            var color = Map("_Color");
+            bool hair = n.Contains("hair") || n.Contains("brow");
+            if (color == null && hair) color = (source.HasProperty("_BaseMap") ? source.GetTexture("_BaseMap") : source.mainTexture) as Texture2D;
+            if (color == null) return null;
+
+            var mat = Lit("Teacher_" + source.name, Color.white, hair ? 0.3f : 0.85f, 0f, null);
+            mat.SetTexture("_BaseMap", color);
+            var normal = Map("_Normal");
+            if (normal != null)
+            {
+                string np = AssetDatabase.GetAssetPath(normal);
+                if (AssetImporter.GetAtPath(np) is TextureImporter ti && ti.textureType != TextureImporterType.NormalMap)
+                {
+                    ti.textureType = TextureImporterType.NormalMap;
+                    ti.SaveAndReimport();
+                    normal = AssetDatabase.LoadAssetAtPath<Texture2D>(np);
+                }
+                mat.SetTexture("_BumpMap", normal);
+                mat.EnableKeyword("_NORMALMAP");
+            }
+            var gloss = Map("_UnityMetallicSmoothness");
+            if (gloss != null)
+            {
+                string gp = AssetDatabase.GetAssetPath(gloss);
+                if (AssetImporter.GetAtPath(gp) is TextureImporter gi && gi.sRGBTexture)
+                {
+                    gi.sRGBTexture = false;
+                    gi.SaveAndReimport();
+                    gloss = AssetDatabase.LoadAssetAtPath<Texture2D>(gp);
+                }
+                mat.SetTexture("_MetallicGlossMap", gloss);
+                mat.EnableKeyword("_METALLICSPECGLOSSMAP");
+            }
+            else mat.SetFloat("_Smoothness", 0.3f);
+            if (hair)
+            {
+                mat.SetFloat("_AlphaClip", 1f);
+                mat.SetFloat("_Cutoff", 0.4f);
+                mat.EnableKeyword("_ALPHATEST_ON");
+                mat.SetFloat("_Cull", (float)CullMode.Off);
+                mat.renderQueue = (int)RenderQueue.AlphaTest;
+                mat.SetOverrideTag("RenderType", "TransparentCutout");
+            }
+            EditorUtility.SetDirty(mat);
+            return mat;
         }
 
         private static Dictionary<string, AnimationClip> ImportMixamoClips()
@@ -191,9 +260,9 @@ namespace BelowTheCity.EditorTools
             // Mixamo in-place clips: Walking ≈ 1.5 m/s, Running ≈ 3.6 m/s natural pace
             Child(clips["idle"], 0f, 1f);
             Child(clips["walk"], 1.5f, 1f);
-            Child(clips["walk"], 2.2f, 1.4f);
+            Child(clips["walk"], 1.9f, 1.25f);
             Child(clips["run"], 3.6f, 1f);
-            Child(clips["run"], 5.5f, 1.35f);
+            Child(clips["run"], 6.2f, 1.5f);
             sm.defaultState = loco;
 
             var air = sm.AddState("Airborne", new Vector3(320f, 60f, 0f));
@@ -286,17 +355,24 @@ namespace BelowTheCity.EditorTools
 
             foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
+                if (r.name.Contains("Cornea")) { r.enabled = false; continue; }   // clear shell over the eye: opaque it would hide the iris
                 r.updateWhenOffscreen = false;
                 r.shadowCastingMode = ShadowCastingMode.On;
             }
 
-            if (TeacherAccessories)
+            // An avatar that already wears glasses keeps its own outfit: no second pair on the hair, no lanyard over the shirt.
+            bool ownGlasses = model.GetComponentsInChildren<Renderer>(true).Any(r => r.name.ToLowerInvariant().Contains("glasses"));
+            if (TeacherAccessories && !ownGlasses)
             {
                 var chest = animator.GetBoneTransform(HumanBodyBones.UpperChest);
                 if (chest == null) chest = animator.GetBoneTransform(HumanBodyBones.Chest);
                 var neck = animator.GetBoneTransform(HumanBodyBones.Neck);
                 if (chest != null && neck != null && head != null) AddAccessories(a, model.transform, chest, neck, head);
             }
+
+            var seated = model.AddComponent<BelowTheCity.Character.SeatedPose>();   // sits behind the wheel without a driving clip
+            EditorUtil.SetRef(seated, "animator", animator);
+            EditorUtil.SetRef(seated, "seat", visual.transform.parent);
 
             EditorUtil.SetRef(bridge, "animator", animator);
             seat.Apply();

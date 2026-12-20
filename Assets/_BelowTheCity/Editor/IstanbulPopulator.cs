@@ -200,6 +200,11 @@ namespace BelowTheCity.EditorTools
             Target(van, "delivery_van", new Vector3(0f, 2.5f, 0f));
             Zone(root, "pier_dropoff", new Vector3(-20f, 1.2f, 33f), new Vector3(16f, 3f, 12f));
 
+            // a short warm-up in the garage, then a calm drive around by the eastern avenue
+            Zone(root, "warmup_walk", new Vector3(-88.5f, 1.5f, -70f), new Vector3(4f, 3f, 4f));
+            Zone(root, "warmup_run", new Vector3(-92f, 1.5f, -94f), new Vector3(7f, 3f, 5f));
+            Zone(root, "calm_drive", new Vector3(70f, 1.2f, -18f), new Vector3(12f, 3f, 6f));
+
             // M2: Galata signals + core
             Signal(a, root, "signal_1", new Vector3(-40f, 0.2f, 13.4f));
             // PART 10.2: signals 2 and 3 became a drone chase and the Galata siege (StoryCombatBuilder)
@@ -248,7 +253,6 @@ namespace BelowTheCity.EditorTools
             EditorUtil.Box("Box", root.transform, new Vector3(0f, 0.2f, 0f), new Vector3(0.35f, 0.4f, 0.25f), a.M("Metal_Dark"));
             var glow = EditorUtil.Empty("RevealGlow", root.transform);
             EditorUtil.Prim(PrimitiveType.Sphere, "Orb", glow.transform, new Vector3(0f, 1.6f, 0f), Vector3.one * 0.6f, a.M("Signal_Glow"), false);
-            EditorUtil.Cylinder("Beam", glow.transform, Vector3.zero, 0.05f, 12f, a.M("Signal_Glow"), false);
             var l = EditorUtil.Empty("Light", glow.transform, new Vector3(0f, 1.6f, 0f)).AddComponent<Light>();
             l.type = LightType.Point;
             l.color = new Color(0.3f, 0.85f, 1f);
@@ -280,6 +284,7 @@ namespace BelowTheCity.EditorTools
         {
             var root = EditorUtil.Empty("Checkpoints", gameplay).transform;
             AddCheckpoint(root, "garage", new Vector3(-86f, 1.65f, -57f), new Vector3(24f, 3f, 3f), 0f);
+            AddCheckpoint(root, "calm_drive", new Vector3(70f, 1.65f, -27f), new Vector3(12f, 3f, 3f), 0f);   // just before the chase
             AddCheckpoint(root, "pier", new Vector3(-20f, 1.65f, 28.5f), new Vector3(14f, 3f, 3f), 0f);
             AddCheckpoint(root, "galata", new Vector3(-25f, 4f, -20f), new Vector3(12f, 3f, 3f), 0f);
             AddCheckpoint(root, "taksim_metro", new Vector3(57f, 1.65f, -64f), new Vector3(8f, 3f, 3f), 180f);

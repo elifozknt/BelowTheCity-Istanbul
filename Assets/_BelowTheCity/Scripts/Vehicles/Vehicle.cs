@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using BelowTheCity.Interfaces;
 using UnityEngine;
 
@@ -37,6 +38,61 @@ namespace BelowTheCity.Vehicles
         public float SpeedKmh => controller != null ? controller.SpeedKmh : 0f;
         public bool CanExitNow => SpeedKmh <= maxExitSpeedKmh;
 
+        private static readonly List<Vehicle> all = new List<Vehicle>();
+
+        private UnityEngine.AI.NavMeshObstacle obstacle;
+
+        private void Awake() => obstacle = BelowTheCity.World.RoadNav.AddParkedCar(gameObject);
+        private void OnEnable() => all.Add(this);
+        private void OnDisable() => all.Remove(this);
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => all.Clear();
+
+        /// <summary>Closest empty vehicle (objective marker when the player has to get a car).</summary>
+        public static bool TryFindNearestFree(Vector3 from, out Vehicle nearest)
+        {
+            nearest = null;
+            float best = float.MaxValue;
+            foreach (var v in all)
+            {
+                if (v == null || v.IsOccupied) continue;
+                float d = (v.transform.position - from).sqrMagnitude;
+                if (d < best) { best = d; nearest = v; }
+            }
+            return nearest != null;
+        }
+
+        /// <summary>Closest empty vehicle with this id (a save made while driving).</summary>
+        public static Vehicle FindFree(string id, Vector3 from)
+        {
+            Vehicle result = null;
+            float best = float.MaxValue;
+            foreach (var v in all)
+            {
+                if (v == null || v.IsOccupied || v.vehicleId != id) continue;
+                float d = (v.transform.position - from).sqrMagnitude;
+                if (d < best) { best = d; result = v; }
+            }
+            return result;
+        }
+
+        /// <summary>Puts the parked vehicle somewhere else, standing still (restoring a save).</summary>
+        public void Place(Vector3 position, float yaw)
+        {
+            var body = GetComponent<Rigidbody>();
+            var rotation = Quaternion.Euler(0f, yaw, 0f);
+            transform.SetPositionAndRotation(position, rotation);
+            body.position = position;
+            body.rotation = rotation;
+            if (!body.isKinematic)
+            {
+                body.linearVelocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+            }
+            Physics.SyncTransforms();
+        }
+
         public event Action<GameObject> DriverEntered;
         public event Action DriverExited;
 
@@ -44,6 +100,7 @@ namespace BelowTheCity.Vehicles
         {
             if (IsOccupied || driver == null) return false;
             Driver = driver;
+            if (obstacle != null) obstacle.enabled = false;   // pursuers drive up to it, the route starts at it
             if (controller != null) controller.SetDriven(true, driver);
             DriverEntered?.Invoke(driver);
             return true;
@@ -53,6 +110,7 @@ namespace BelowTheCity.Vehicles
         {
             if (!IsOccupied) return;
             Driver = null;
+            if (obstacle != null) obstacle.enabled = true;
             if (controller != null) controller.SetDriven(false, null);
             DriverExited?.Invoke();
         }

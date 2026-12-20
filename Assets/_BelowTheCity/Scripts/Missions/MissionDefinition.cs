@@ -26,6 +26,8 @@ namespace BelowTheCity.Missions
         public string markerTargetId;
         [Tooltip("Must be inside a vehicle when reaching the location.")]
         public bool requireVehicle;
+        [Tooltip("Practice / detour: doing the next required objective skips it.")]
+        public bool optional;
         [Tooltip("Optional phone message when this objective is done.")]
         [TextArea] public string onCompleteMessage;
         [Tooltip("Seconds to finish this objective (0 = no limit). Running out = Game Over.")]
@@ -44,6 +46,22 @@ namespace BelowTheCity.Missions
             objective.type == type &&
             string.Equals(objective.targetId, targetId, StringComparison.Ordinal) &&
             (!objective.requireVehicle || inVehicle);
+
+        /// <summary>
+        /// Index of the objective this report completes, or -1. Looks past optional ones, so a player who gets straight
+        /// into the van skips the warm-up.
+        /// </summary>
+        public static int FindMatch(System.Collections.Generic.IReadOnlyList<ObjectiveDefinition> objectives, int current,
+            ObjectiveType type, string targetId, bool inVehicle)
+        {
+            if (objectives == null || current < 0) return -1;
+            for (int i = current; i < objectives.Count; i++)
+            {
+                if (Matches(objectives[i], type, targetId, inVehicle)) return i;
+                if (objectives[i] == null || !objectives[i].optional) return -1;
+            }
+            return -1;
+        }
 
         /// <summary>
         /// Objectives that can be completed before they become current (e.g. repairing energy nodes out of order).

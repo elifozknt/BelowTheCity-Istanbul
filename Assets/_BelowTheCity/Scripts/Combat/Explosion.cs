@@ -93,7 +93,7 @@ namespace BelowTheCity.Combat
                 light.intensity = Mathf.Lerp(14f, 0f, t / 0.6f);
                 yield return null;
             }
-            Destroy(light);
+            light.enabled = false;   // URP adds its own data component, so the Light alone cannot be destroyed
             yield return new WaitForSeconds(4f);
             Destroy(gameObject);
         }

@@ -14,7 +14,6 @@ namespace BelowTheCity.Abilities
         [SerializeField] private Transform lid;
         [SerializeField] private Light glow;
         [SerializeField] private ParticleSystem burst;
-        [SerializeField] private GameObject beacon;
         [SerializeField, Min(0.5f)] private float refillMinutes = 5f;
         [Tooltip("Golden crate: never common.")]
         [SerializeField] private bool golden;
@@ -51,7 +50,6 @@ namespace BelowTheCity.Abilities
         private IEnumerator OpenRoutine(CrateReward reward)
         {
             Sfx.Play(SoundId.CrateOpen, transform.position, 1f);
-            if (beacon != null) beacon.SetActive(false);
             if (burst != null) burst.Play();
             float t = 0f;
             Quaternion openRot = lidClosed * Quaternion.Euler(-115f, 0f, 0f);
@@ -75,7 +73,6 @@ namespace BelowTheCity.Abilities
             refillAt = -1f;
             if (lid != null) lid.localRotation = lidClosed;
             if (glow != null) glow.intensity = 1.2f;
-            if (beacon != null) beacon.SetActive(true);
         }
     }
 }

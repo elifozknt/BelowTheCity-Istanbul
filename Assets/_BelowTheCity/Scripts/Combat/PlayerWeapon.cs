@@ -189,12 +189,13 @@ namespace BelowTheCity.Combat
             if (justThrew) nextShot = Mathf.Max(nextShot, Time.time + 0.25f);
             if (CanUseDriving)
             {
-                SetAim(false);
+                UpdateDriveAim();
                 FinishReload();
                 SpareAmmo();
                 if (weapon.automatic && input != null && input.DriveFireHeld) TryFire();
                 return;
             }
+            if (arms != null) arms.SeatHand = null;
             if (!CanUse) { SetAim(false); return; }
 
             bool aimHeld = input != null && input.AimHeld;
@@ -240,6 +241,37 @@ namespace BelowTheCity.Combat
             if (CanUseDriving) TryFire();
         }
 
+        // ---------------------------------------------------------------- shooting from the driver's seat
+        private bool seatRight;
+
+        private void UpdateDriveAim()
+        {
+            if (controller != null) controller.AimYaw = null;
+            if (cameraZoom != null) cameraZoom.Aiming = false;
+            IsAiming = cam != null && ((input != null && input.DriveFireHeld) || Time.time - lastShot < 1.6f);
+            if (arms == null) return;
+            arms.Aiming = IsAiming;
+            if (IsAiming) PointFromSeat(CrosshairPoint(out _));
+        }
+
+        /// <summary>Picks the window and points the arm at the target. The player root sits on the seat point.</summary>
+        private void PointFromSeat(Vector3 target)
+        {
+            seatRight = DriveBy.UseRightSide(seatRight, transform.InverseTransformPoint(target));
+            if (arms == null) return;
+            arms.Aiming = true;
+            arms.SeatRight = seatRight;
+            arms.SeatHand = transform.TransformPoint(seatRight ? DriveBy.RightHand : DriveBy.LeftHand);
+            arms.AimPoint = target;
+        }
+
+        /// <summary>Where a shot from the car starts: the gun in the driver's window, or the passenger window.</summary>
+        private Vector3 SeatMuzzle()
+        {
+            if (seatRight) return transform.TransformPoint(DriveBy.RightWindow);
+            return muzzle != null && arms != null && arms.Weight > 0.9f ? muzzle.position : transform.TransformPoint(DriveBy.LeftHand);
+        }
+
         private void SetAim(bool on)
         {
             IsAiming = on;
@@ -274,7 +306,8 @@ namespace BelowTheCity.Combat
             if (!driving) SetAim(true);
 
             Vector3 target = CrosshairPoint(out _);
-            Vector3 origin = driving ? WindowPoint(target)
+            if (driving) PointFromSeat(target);
+            Vector3 origin = driving ? SeatMuzzle()
                 : muzzle != null && arms != null && arms.Weight > 0.5f ? muzzle.position : cam.transform.position;
             Vector3 dir = (target - origin).normalized;
             float spread = CurrentSpread;
@@ -336,16 +369,6 @@ namespace BelowTheCity.Combat
             if (!RaycastIgnoringPlayer(ray.origin, ray.direction, weapon.range, out var h)) return false;
             var d = h.collider.GetComponentInParent<IDamageable>();
             return d != null && d.IsAlive && !(d is PlayerHealth);
-        }
-
-        /// <summary>From the car: a point just outside the cabin, on the side facing the target.</summary>
-        private Vector3 WindowPoint(Vector3 target)
-        {
-            var car = PlayerLocator.VehicleTransform;
-            Vector3 c = car.position + Vector3.up * 1.45f;
-            Vector3 flat = Vector3.ProjectOnPlane(target - c, Vector3.up);
-            if (flat.sqrMagnitude < 1e-4f) flat = car.forward;
-            return c + flat.normalized * 1.3f;
         }
 
         /// <summary>Raycast that skips the courier and the car they are driving.</summary>

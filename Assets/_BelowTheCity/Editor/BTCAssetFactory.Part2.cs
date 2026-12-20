@@ -17,6 +17,7 @@ namespace BelowTheCity.EditorTools
     internal static partial class BTCAssetFactory
     {
         private const string AIFolder = BTCPaths.ScriptableObjects + "/AI";
+        internal const string ShopkeeperProfilePath = AIFolder + "/SO_Civilian_Stationary.asset";
         private const string MissionFolder = BTCPaths.ScriptableObjects + "/Missions";
 
         // ================================================================ data
@@ -27,13 +28,13 @@ namespace BelowTheCity.EditorTools
             EditorUtil.EnsureFolder(MissionFolder);
 
             a.CivilianProfile = EditorUtil.GetOrCreateSO<CivilianProfile>(AIFolder + "/SO_Civilian.asset");
-            bool newShop = AssetDatabase.LoadAssetAtPath<CivilianProfile>(AIFolder + "/SO_Civilian_Stationary.asset") == null;
-            a.ShopkeeperProfile = EditorUtil.GetOrCreateSO<CivilianProfile>(AIFolder + "/SO_Civilian_Stationary.asset");
+            bool newShop = AssetDatabase.LoadAssetAtPath<CivilianProfile>(ShopkeeperProfilePath) == null;
+            var shopkeeper = EditorUtil.GetOrCreateSO<CivilianProfile>(ShopkeeperProfilePath);
             if (newShop)
             {
-                a.ShopkeeperProfile.stationary = true;
-                a.ShopkeeperProfile.observeDistance = 4f;
-                EditorUtility.SetDirty(a.ShopkeeperProfile);
+                shopkeeper.stationary = true;
+                shopkeeper.observeDistance = 4f;
+                EditorUtility.SetDirty(shopkeeper);
             }
             a.SentinelProfile = EditorUtil.GetOrCreateSO<SentinelProfile>(AIFolder + "/SO_Sentinel.asset");
 
@@ -164,26 +165,31 @@ namespace BelowTheCity.EditorTools
         }
 
         private static ObjectiveDefinition Obj(ObjectiveType type, string target, string text, string marker = null,
-            bool vehicle = false, string message = null) => new ObjectiveDefinition
+            bool vehicle = false, string message = null, bool optional = false) => new ObjectiveDefinition
         {
-            type = type, targetId = target, description = text, markerTargetId = marker, requireVehicle = vehicle, onCompleteMessage = message
+            type = type, targetId = target, description = text, markerTargetId = marker, requireVehicle = vehicle, optional = optional, onCompleteMessage = message
         };
 
         private static MissionDatabase CreateMissions()
         {
             var m1 = Mission("MS_01_LastDelivery", "m1_last_delivery", "Son Teslimat", "Karaköy Kargo — Şef",
                 "Mesainin son paketi. Alıcı: Kemal Usta, Karaköy İskelesi.",
-                "Deniz, son paket seninle. Kamyonet garajda. Kemal Usta iskelede bekliyor, geç kalma!",
+                "Deniz, son paket seninle. Önce bacaklarını aç, sonra kamyonete bin. Kemal Usta iskelede bekliyor.",
                 "Teslimat kaydedildi. İyi akşamlar Deniz.",
                 BelowTheCity.Core.WorldFlags.PackageDelivered,
-                Obj(ObjectiveType.EnterVehicle, "delivery_van", "Garajdaki kamyonete bin (F)"),
+                // PART 11: a calm start - walk, run, drive; the chase and the clock begin half way
+                Obj(ObjectiveType.ReachLocation, "warmup_walk", "İşarete yürü (W A S D, fareyle bak)", optional: true),
+                Obj(ObjectiveType.ReachLocation, "warmup_run", "Shift'e basılı tut, garajın arkasına koş", optional: true),
+                Obj(ObjectiveType.EnterVehicle, "delivery_van", "Kamyonete bin (F)",
+                    message: "Sahil tarafı kapalı, garajdan çıkınca sağdan dolan. Acele etme, yol sakin."),
+                Obj(ObjectiveType.ReachLocation, "calm_drive", "Haritadaki yolu takip et", vehicle: true, optional: true),
                 Obj(ObjectiveType.ReachLocation, "pier_dropoff", "Paketi Karaköy İskelesi'ne götür", vehicle: true),
                 // PART 9: the package is wanted - ambush at the pier, reinforcements after the hand-over
-                Obj(ObjectiveType.Defeat, "pier_ambush", "PUSU! İskeledeki silahlı adamları etkisiz hale getir (Sağ tık nişan · Sol tık ateş · R şarjör)",
+                Obj(ObjectiveType.Defeat, "pier_ambush", "Pusu! İskeledeki iki silahlıyı durdur",
                     marker: "pier_dropoff", message: "Şef: Deniz?! Silah sesleri duyduk! İyi misin? Paketi Kemal Usta'ya ver, hemen!"),
-                Obj(ObjectiveType.Interact, "receiver", "Kemal Usta'ya paketi teslim et (E)",
+                Obj(ObjectiveType.Interact, "receiver", "Paketi Kemal Usta'ya ver (E)",
                     message: "Kemal Usta: Bu paket bana değil evlat… Bak, titriyor. İçinden bir sinyal geliyor."),
-                Obj(ObjectiveType.Defeat, "pier_reinforcements", "Takviye geldi! Kemal Usta'yı koru — kırmızı varilleri vur!",
+                Obj(ObjectiveType.Defeat, "pier_reinforcements", "Kemal Usta'yı koru, gelenleri durdur",
                     marker: "receiver", message: "Kemal Usta: Allah razı olsun evlat. Bunlar sıradan hırsız değil… O paket önemli bir şey."));
 
             var m2 = Mission("MS_02_UnknownSignal", "m2_unknown_signal", "Bilinmeyen Sinyal", "Bilinmeyen Numara",
@@ -192,15 +198,15 @@ namespace BelowTheCity.EditorTools
                 "Kaynak bulundu. Koordinatlar: TAKSİM. Haritada olmayan bir hat.",
                 BelowTheCity.Core.WorldFlags.SignalTraced,
                 // PART 10.2: one scan sets the hook, then it is a chase and a gunfight
-                Obj(ObjectiveType.Scan, "signal_1", "Galata kafelerinin önünde sinyali tara (Q)",
+                Obj(ObjectiveType.Scan, "signal_1", "İşarete git, yaya olarak sinyali tara (Q)",
                     message: "Bilinmeyen Numara: Sinyal HAREKET EDİYOR. Bir dron! Kaçmasına izin verme!"),
-                Obj(ObjectiveType.Defeat, "drone_down", "SİNYAL BİR DRONDA! Kovala ve vur (yayayken nişan al · araçtan Sol tık)",
+                Obj(ObjectiveType.Defeat, "drone_down", "Dronu kovala ve vur",
                     marker: "signal_drone", message: "Bilinmeyen Numara: Düştü! Hafıza çekirdeği hâlâ sağlam olmalı."),
-                Obj(ObjectiveType.Interact, "drone_core", "Düşen dronun hafıza çekirdeğini al (E)", marker: "signal_drone",
+                Obj(ObjectiveType.Interact, "drone_core", "Düşen dronun çekirdeğini al (E)", marker: "signal_drone",
                     message: "Bilinmeyen Numara: Çekirdek Galata Kulesi'ni gösteriyor… Dikkat et, seni bekliyorlar."),
-                Obj(ObjectiveType.Defeat, "galata_siege", "GALATA KUŞATMASI! Kulenin önündeki silahlıları temizle (G: el bombası)",
+                Obj(ObjectiveType.Defeat, "galata_siege", "Galata Kulesi'nin önündeki silahlıları durdur",
                     marker: "galata_core"),
-                Obj(ObjectiveType.ReachLocation, "galata_core", "Kulenin dibindeki sinyal kaynağına git"));
+                Obj(ObjectiveType.ReachLocation, "galata_core", "Galata Kulesi'nin dibine git"));
 
             var m3 = Mission("MS_03_StationZero", "m3_station_zero", "Station Zero", "Bilinmeyen Numara",
                 "Taksim metrosunun kapalı peronu. Güvenlik robotlarına görünme, gürültü yapma. Kutu fırlatıp dikkatlerini dağıt.",
@@ -208,8 +214,8 @@ namespace BelowTheCity.EditorTools
                 "Burası… İstanbul'un altında başka bir şehir var. (Devamı PART 3)",
                 BelowTheCity.Core.WorldFlags.StationZeroFound,
                 Obj(ObjectiveType.EnterScene, BelowTheCity.Core.SceneIds.Metro, "Taksim metrosuna in", marker: "metro_entrance"),
-                Obj(ObjectiveType.ReachLocation, "platform_zone", "Kapalı perona ulaş"),
-                Obj(ObjectiveType.Interact, "hidden_panel", "Peronun sonundaki bakım panelini aç (E) — Sentinel'lere görünme"),
+                Obj(ObjectiveType.ReachLocation, "platform_zone", "Servis kapısını aç (E), kapalı perona gir"),
+                Obj(ObjectiveType.Interact, "hidden_panel", "Robotlara görünme, peronun sonundaki paneli aç (E)"),
                 Obj(ObjectiveType.ReachLocation, "station_zero_deep", "Gizli geçitten aşağı in"));
 
             var db = EditorUtil.GetOrCreateSO<MissionDatabase>($"{MissionFolder}/MS_Database.asset");

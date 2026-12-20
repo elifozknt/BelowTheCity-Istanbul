@@ -19,7 +19,7 @@ namespace BelowTheCity.AI
     /// (suspicion, noise, alerts); each state class handles its own behaviour.
     /// </summary>
     [RequireComponent(typeof(NPCMotor), typeof(NPCPerception))]
-    public sealed class SentinelBrain : MonoBehaviour, INPCStateSource
+    public sealed class SentinelBrain : MonoBehaviour, INPCStateSource, IDamageable
     {
         private static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
 
@@ -27,6 +27,9 @@ namespace BelowTheCity.AI
         [SerializeField] private Transform[] patrolPoints = Array.Empty<Transform>();
         [Tooltip("Unpowered sentinels stay Offline until SetPowered(true) (see SentinelPowerLink).")]
         [SerializeField] private bool startPowered = true;
+
+        [Tooltip("Gunfire shuts this robot down for a while (District Zero). Off = bullets do nothing: stealth level.")]
+        [SerializeField] private bool stunnable;
 
         [Header("Feedback")]
         [Tooltip("Spot light that visualises the vision cone; colour follows the state.")]
@@ -47,6 +50,7 @@ namespace BelowTheCity.AI
         internal SentinelSearchState Search;
         internal SentinelReturnState Return;
         internal SentinelOfflineState Offline;
+        internal SentinelStunnedState Stunned;
 
         internal NPCMotor Motor { get; private set; }
         internal NPCPerception Perception { get; private set; }
@@ -63,6 +67,7 @@ namespace BelowTheCity.AI
         public bool IsHostile => fsm.IsIn(Chase) || fsm.IsIn(Capture);
         public bool IsAlert => fsm.IsIn(Investigate) || fsm.IsIn(Search);
         public bool IsPowered { get; private set; } = true;
+        public bool IsStunned => fsm.IsIn(Stunned);
 
         /// <summary>State name changes (alert icon, audio).</summary>
         public event Action<string> StateChanged;
@@ -82,6 +87,7 @@ namespace BelowTheCity.AI
             Search = new SentinelSearchState(this);
             Return = new SentinelReturnState(this);
             Offline = new SentinelOfflineState(this);
+            Stunned = new SentinelStunnedState(this);
             IsPowered = startPowered;
 
             if (profile != null) Perception.Configure(profile.viewDistance, profile.viewAngle, profile.hearingMultiplier);
@@ -125,9 +131,38 @@ namespace BelowTheCity.AI
         private void Update()
         {
             float dt = Time.deltaTime;
-            if (IsPowered) UpdateSuspicion(dt);
+            if (IsPowered && !IsStunned) UpdateSuspicion(dt);
             fsm.Tick(dt);
         }
+
+        // ------------------------------------------------------------ gunfire
+
+        private static float nextHint;
+        private float damageTaken;
+
+        public bool IsAlive => true;   // robots reboot, they never die
+
+        public void TakeDamage(float amount, Vector3 hitPoint, GameObject source)
+        {
+            if (profile == null || !IsPowered || IsStunned || amount <= 0f) return;
+            if (!stunnable)
+            {
+                if (Time.time < nextHint) return;
+                nextHint = Time.time + 6f;
+                GameNotifications.Toast("Kurşun bu robotlara işlemiyor. Saklan ya da kutu fırlat!");
+                return;
+            }
+            damageTaken += amount;
+            if (damageTaken < profile.stunDamage) return;
+            damageTaken = 0f;
+            Suspicion = 0f;
+            ChangeState(Stunned);
+            BelowTheCity.Audio.Sfx.Play(BelowTheCity.Audio.SoundId.Impact, transform.position);
+            GameNotifications.Toast($"Robot kapandı: {Mathf.RoundToInt(profile.stunTime)} saniyen var");
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => nextHint = 0f;
 
         internal float TimeInState => fsm.TimeInState;
         internal void ChangeState(IState next, bool reenter = false) => fsm.ChangeState(next, reenter);
@@ -164,7 +199,7 @@ namespace BelowTheCity.AI
 
         private void OnNoiseHeard(NoiseEvent noise)
         {
-            if (IsHostile || !IsPowered) return;
+            if (IsHostile || !IsPowered || IsStunned) return;
             // Louder noises make the robot more suspicious immediately.
             Suspicion = Mathf.Max(Suspicion, noise.Type == NoiseType.Footstep ? 0.2f : 0.35f);
             InvestigateAt(noise.Position);
@@ -172,7 +207,7 @@ namespace BelowTheCity.AI
 
         private void OnTeamAlert(Vector3 position, float radius, GameObject source)
         {
-            if (source == gameObject || IsHostile || !IsPowered) return;
+            if (source == gameObject || IsHostile || !IsPowered || IsStunned) return;
             if ((position - transform.position).sqrMagnitude > radius * radius) return;
             Suspicion = Mathf.Max(Suspicion, 0.45f);
             InvestigateAt(position);
@@ -211,11 +246,12 @@ namespace BelowTheCity.AI
 
         private void OnStateChanged(IState from, IState to)
         {
-            Color c = !IsPowered ? Color.black : IsHostile ? hostileColor : IsAlert ? suspiciousColor : calmColor;
+            bool on = IsPowered && !IsStunned;
+            Color c = !on ? Color.black : IsHostile ? hostileColor : IsAlert ? suspiciousColor : calmColor;
             if (visionLight != null)
             {
                 visionLight.color = c;
-                visionLight.enabled = IsPowered;
+                visionLight.enabled = on;
             }
             if (eyeRenderer != null)
             {

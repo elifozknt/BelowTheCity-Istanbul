@@ -63,6 +63,7 @@ namespace BelowTheCity.SideJobs
             if (agent.enabled && agent.isOnNavMesh)
             {
                 agent.speed = speed;
+                BelowTheCity.World.RoadNav.UseRoads(agent);
                 agent.acceleration = 9f;
                 agent.angularSpeed = 140f;
                 agent.autoBraking = false;

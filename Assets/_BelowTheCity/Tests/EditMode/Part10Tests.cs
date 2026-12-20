@@ -91,6 +91,22 @@ namespace BelowTheCity.Tests
         }
 
         [Test]
+        public void Pursuer_MatchesSpeedInsteadOfRamming()
+        {
+            Assert.AreEqual(16f, BelowTheCity.Combat.PursuerCar.FollowSpeed(60f, 9f, 10f, 16f), 1e-4f, "far away: full speed");
+            Assert.AreEqual(10f, BelowTheCity.Combat.PursuerCar.FollowSpeed(9f, 9f, 10f, 16f), 1e-4f, "in place: same speed as the courier");
+            Assert.AreEqual(0f, BelowTheCity.Combat.PursuerCar.FollowSpeed(5f, 9f, 0f, 16f), 1e-4f, "too close to a parked courier: stop");
+        }
+
+        [Test]
+        public void VehicleCamera_SwingsBackOnlyWhenIdleAndMoving()
+        {
+            Assert.AreEqual(90f, BelowTheCity.CameraSystem.VehicleCameraLook.Recenter(90f, 0.5f, 10f, 1.5f, 3f, 5f), 1e-4f);
+            Assert.AreEqual(90f, BelowTheCity.CameraSystem.VehicleCameraLook.Recenter(90f, 5f, 0f, 1.5f, 3f, 5f), 1e-4f);
+            Assert.AreEqual(85f, BelowTheCity.CameraSystem.VehicleCameraLook.Recenter(90f, 5f, 10f, 1.5f, 3f, 5f), 1e-4f);
+        }
+
+        [Test]
         public void Pursuer_WaitsParkedUntilCourierComes()
         {
             Assert.IsFalse(BelowTheCity.Combat.PursuerCar.ShouldEngage(false, 120f, 65f, true, false));

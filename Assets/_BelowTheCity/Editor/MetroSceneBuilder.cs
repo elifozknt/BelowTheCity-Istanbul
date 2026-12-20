@@ -353,6 +353,7 @@ namespace BelowTheCity.EditorTools
             var cps = EditorUtil.Empty("Checkpoints", gameplay).transform;
             IstanbulPopulator.AddCheckpoint(cps, "metro_concourse", new Vector3(0f, 1.5f, 6f), new Vector3(8f, 3f, 2f), 0f);
             IstanbulPopulator.AddCheckpoint(cps, "metro_platform", new Vector3(0f, 1.5f, 34f), new Vector3(6f, 3f, 2f), 0f);
+            IstanbulPopulator.AddCheckpoint(cps, "metro_platform_mid", new Vector3(4f, 1.5f, 80f), new Vector3(12f, 3f, 2f), 0f);   // half of the long platform
 
             var cans = EditorUtil.Empty("Throwables", gameplay).transform;
             foreach (var p in new[]

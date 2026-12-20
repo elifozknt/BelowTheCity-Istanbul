@@ -40,7 +40,8 @@ namespace BelowTheCity.Interaction
 
         private void OnScan()
         {
-            if (PlayerLocator.IsDriving || CooldownRemaining > 0f) return;
+            if (PlayerLocator.IsDriving) { GameNotifications.Toast("Taramak için araçtan in (F)"); return; }
+            if (CooldownRemaining > 0f) return;
             lastScan = Time.time;
             if (sfx != null && sfx.clip != null) sfx.Play();   // otherwise GameAudioDirector plays the scan pulse from the noise event
             if (pulse != null) StartCoroutine(Pulse());

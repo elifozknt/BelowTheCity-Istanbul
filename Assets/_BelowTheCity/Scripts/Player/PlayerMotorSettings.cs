@@ -7,12 +7,12 @@ namespace BelowTheCity.Player
     public sealed class PlayerMotorSettings : ScriptableObject
     {
         [Header("Speeds (m/s)")]
-        [Min(0f)] public float walkSpeed = 2.2f;
-        [Min(0f)] public float runSpeed = 5.5f;
+        [Min(0f)] public float walkSpeed = 1.9f;
+        [Min(0f)] public float runSpeed = 6.2f;
 
         [Header("Responsiveness")]
         [Tooltip("How fast planar velocity reaches the target speed on the ground (m/s^2).")]
-        [Min(0f)] public float groundAcceleration = 14f;
+        [Min(0f)] public float groundAcceleration = 20f;
         [Tooltip("Same, but while airborne (lower = less air control).")]
         [Min(0f)] public float airAcceleration = 4f;
         [Tooltip("Seconds to turn toward the movement direction.")]

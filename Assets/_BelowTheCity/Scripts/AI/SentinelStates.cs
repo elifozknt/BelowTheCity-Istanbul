@@ -202,6 +202,19 @@ namespace BelowTheCity.AI
         }
     }
 
+    /// <summary>Shot down for a while: stands still, then reboots and goes back to its round.</summary>
+    internal sealed class SentinelStunnedState : SentinelState
+    {
+        public SentinelStunnedState(SentinelBrain b) : base(b) { }
+        public override string Name => "Stunned";
+        public override void Enter() => Brain.Motor.Stop();
+
+        public override void Tick(float dt)
+        {
+            if (Brain.TimeInState >= Brain.Profile.stunTime) Brain.ChangeState(Brain.Return);
+        }
+    }
+
     /// <summary>No power: stands still, deaf and blind (energy system hook).</summary>
     internal sealed class SentinelOfflineState : SentinelState
     {

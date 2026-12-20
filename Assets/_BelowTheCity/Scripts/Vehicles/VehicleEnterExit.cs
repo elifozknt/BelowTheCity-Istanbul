@@ -95,10 +95,16 @@ namespace BelowTheCity.Vehicles
         // ---------------------------------------------------------------------
         private void TryEnter()
         {
-            if (CurrentVehicle != null || nearest == null) return;  // zaten araçtayım / yakında araç yok
-            if (!nearest.TryEnter(gameObject)) return;              // araç dolu olabilir
+            if (nearest != null) Enter(nearest);   // yakında araç yoksa bir şey yapma
+        }
 
-            CurrentVehicle = nearest;
+        /// <summary>Verilen araca doğrudan bin (F tuşu ve araçta alınmış kayıttan devam ederken).</summary>
+        public void Enter(IDrivable vehicle)
+        {
+            if (CurrentVehicle != null || vehicle == null) return;  // zaten araçtayım
+            if (!vehicle.TryEnter(gameObject)) return;              // araç dolu olabilir
+
+            CurrentVehicle = vehicle;
             PlayerLocator.Vehicle = CurrentVehicle;
             modeSwitcher.EnterDrivingMode(CurrentVehicle);           // kamera, input, gizleme
             MissionEvents.Report(ObjectiveType.EnterVehicle, CurrentVehicle.VehicleId, true);

@@ -29,6 +29,12 @@ namespace BelowTheCity.CameraSystem
         {
             if (vehicleCamera == null) return;
             Mode = CameraMode.Vehicle;
+            var look = vehicleCamera.GetComponent<VehicleCameraLook>();
+            if (look != null && look.Pivot != null)
+            {
+                look.SetTarget(target);
+                target = look.Pivot;   // turns with the car AND the mouse
+            }
             vehicleCamera.Follow = target;
             vehicleCamera.LookAt = target;
             if (onFootCamera != null) onFootCamera.gameObject.SetActive(false);

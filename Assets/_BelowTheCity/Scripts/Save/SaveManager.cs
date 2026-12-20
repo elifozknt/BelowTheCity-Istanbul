@@ -18,12 +18,32 @@ namespace BelowTheCity.Save
         public string FilePath => Path.Combine(Application.persistentDataPath, fileName);
         public bool HasSave => File.Exists(FilePath);
 
+        /// <summary>The save on disk belongs to the run being played. False after New Game until its first checkpoint,
+        /// so dying early never loads a save from an older game.</summary>
+        public bool SavedThisRun { get; private set; }
+
         public event Action<SaveData> Saved;
+
+        /// <summary>New Game / chapter start. The old save stays on disk until this run reaches a checkpoint.</summary>
+        public void BeginNewRun()
+        {
+            pendingLoad = null;
+            SavedThisRun = false;
+        }
 
         public SaveData CreateSnapshot(string sceneName, string checkpointId, Vector3 position, float yaw)
         {
+            // While driving, the vehicle comes back too - on foot the player could be stranded at a "drive there" objective.
+            string vehicleId = "";
+            if (PlayerLocator.IsDriving)
+            {
+                vehicleId = PlayerLocator.Vehicle.VehicleId;
+                position = PlayerLocator.VehicleTransform.position;
+                yaw = PlayerLocator.VehicleTransform.eulerAngles.y;
+            }
             return new SaveData
             {
+                vehicleId = vehicleId,
                 sceneName = sceneName,
                 checkpointId = checkpointId,
                 position = position,
@@ -42,6 +62,7 @@ namespace BelowTheCity.Save
                 File.WriteAllText(tmp, SaveSerializer.ToJson(data));
                 if (File.Exists(FilePath)) File.Delete(FilePath);
                 File.Move(tmp, FilePath);
+                SavedThisRun = true;
                 Saved?.Invoke(data);
                 return true;
             }
@@ -72,7 +93,12 @@ namespace BelowTheCity.Save
             if (HasSave) File.Delete(FilePath);
         }
 
-        public void SetPendingLoad(SaveData data) => pendingLoad = data;
+        public void SetPendingLoad(SaveData data)
+        {
+            pendingLoad = data;
+            SavedThisRun = data != null;
+        }
+
         public void ClearPendingLoad() => pendingLoad = null;
 
         /// <summary>Returns the pending save once, only if it belongs to <paramref name="sceneName"/>.</summary>

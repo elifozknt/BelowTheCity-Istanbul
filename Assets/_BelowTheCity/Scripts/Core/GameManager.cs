@@ -84,11 +84,14 @@ namespace BelowTheCity.Core
 
         // ---------- Public API (called by menus / gameplay events) ----------
 
+        private int runChapter = -1;   // chapter this run was started from (-1 = New Game)
+
         public void StartNewGame()
         {
+            runChapter = -1;
             GameNotifications.ClearHistory();
             WorldStateManager.Instance?.ResetState();
-            SaveManager.Instance?.ClearPendingLoad();
+            SaveManager.Instance?.BeginNewRun();
             LoadScene(firstGameplayScene);
         }
 
@@ -101,8 +104,9 @@ namespace BelowTheCity.Core
             var db = BelowTheCity.Missions.ChapterDatabase.Instance;
             if (db == null || index < 0 || index >= db.chapters.Count) { StartNewGame(); return; }
             var chapter = db.chapters[index];
+            runChapter = index;
             GameNotifications.ClearHistory();
-            SaveManager.Instance?.ClearPendingLoad();
+            SaveManager.Instance?.BeginNewRun();
             WorldStateManager.Instance?.Restore(BelowTheCity.Missions.ChapterLogic.BuildWorldState(chapter, db.chapters, index));
             BelowTheCity.Interaction.SpawnPoint.PendingId = string.IsNullOrEmpty(chapter.spawnId) ? null : chapter.spawnId;
             LoadScene(string.IsNullOrEmpty(chapter.scene) ? firstGameplayScene : chapter.scene);
@@ -132,10 +136,11 @@ namespace BelowTheCity.Core
             }
         }
 
-        /// <summary>Restart button on Pause / Game Over: last checkpoint if any, otherwise a fresh run.</summary>
+        /// <summary>Restart button on Pause / Game Over: last checkpoint of this run, otherwise the start of this run.</summary>
         public void RestartFromCheckpoint()
         {
-            if (SaveManager.Instance != null && SaveManager.Instance.HasSave) ContinueGame();
+            if (SaveManager.Instance != null && SaveManager.Instance.SavedThisRun && SaveManager.Instance.HasSave) ContinueGame();
+            else if (runChapter >= 0) StartChapter(runChapter);
             else StartNewGame();
         }
 

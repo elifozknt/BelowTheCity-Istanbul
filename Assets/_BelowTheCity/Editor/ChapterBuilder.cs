@@ -46,20 +46,21 @@ namespace BelowTheCity.EditorTools
         /// <summary>Pressure where the story needs it: the late delivery and the core meltdown.</summary>
         public static void ApplyMissionTimers(BTCAssets a)
         {
-            void Timed(string missionId, int objective, float seconds, string reason, string description = null)
+            void Timed(string missionId, string target, float seconds, string reason, string description = null)
             {
                 var m = a.Missions != null ? a.Missions.Find(missionId) : null;
-                if (m == null || objective >= m.objectives.Count) return;
-                m.objectives[objective].timeLimit = seconds;
-                m.objectives[objective].timeoutReason = reason;
-                if (description != null) m.objectives[objective].description = description;
+                var o = m != null ? m.objectives.Find(x => x.targetId == target) : null;
+                if (o == null) { Debug.LogWarning($"[BTC Setup] No timed objective '{target}' in {missionId}."); return; }
+                o.timeLimit = seconds;
+                o.timeoutReason = reason;
+                if (description != null) o.description = description;
                 EditorUtility.SetDirty(m);
             }
-            Timed("m1_last_delivery", 1, 300f, "Teslimat gecikti. Kemal Usta paketi alamadı.",
-                "Paketi 5 dakika içinde Karaköy İskelesi'ne götür — siyah SUV'lar peşinde! (Araçta Sol tık: camdan ateş)");
-            Timed("m2_unknown_signal", 1, 210f, "Dron kaçtı. Sinyal kayboldu.");   // PART 10.2
-            Timed("m5_wake_the_city", 1, 150f, "Çekirdek patladı. District Zero'dan çıkamadın.",
-                "ÇEKİRDEK KARARSIZ! Yüzey asansörüne koş");
+            Timed("m1_last_delivery", "pier_dropoff", 240f, "Teslimat gecikti. Kemal Usta paketi alamadı.",
+                "Ciplerden kaç, paketi iskeleye götür");
+            Timed("m2_unknown_signal", "drone_down", 210f, "Dron kaçtı. Sinyal kayboldu.");   // PART 10.2
+            Timed("m5_wake_the_city", SceneIds.Istanbul, 150f, "Çekirdek patladı. District Zero'dan çıkamadın.",
+                "Yüzey asansörüne koş!");
         }
 
         // ---------------------------------------------------------------- gameplay HUD
@@ -68,29 +69,29 @@ namespace BelowTheCity.EditorTools
         {
             var t = canvas.transform;
 
-            // mission panel grows to fit the step list
+            // mission panel: chapter name + the one current step
             var mission = t.Find("MissionPanel") as RectTransform;
             if (mission != null)
             {
-                mission.offsetMin = new Vector2(24f, -318f);   // PART 10: wider + taller, darker, bigger text
-                mission.offsetMax = new Vector2(760f, -24f);
+                mission.offsetMin = new Vector2(24f, -184f);
+                mission.offsetMax = new Vector2(604f, -24f);
                 var bg = mission.GetComponent<UnityEngine.UI.Image>();
-                if (bg != null) bg.color = new Color(0.02f, 0.02f, 0.05f, 0.86f);
+                if (bg != null) bg.color = GameplayHUDBuilder.HudBg;
                 var accent = UIFactory.Panel("AccentBar", mission, UIFactory.Accent, Vector2.zero, new Vector2(0f, 1f), Vector2.zero, new Vector2(6f, 0f));
                 accent.raycastTarget = false;
                 var title = mission.Find("Title") as RectTransform;
                 if (title != null)
                 {
-                    title.anchorMin = new Vector2(0f, 0.84f); title.anchorMax = Vector2.one;
+                    title.anchorMin = new Vector2(0f, 0.72f); title.anchorMax = Vector2.one;
                     var tt = title.GetComponent<TMPro.TMP_Text>();
-                    if (tt != null) { tt.fontSize = 26f; tt.characterSpacing = 3f; }
+                    if (tt != null) { tt.fontSize = 20f; tt.characterSpacing = 3f; }
                 }
                 var obj = mission.Find("Objective") as RectTransform;
                 if (obj != null)
                 {
-                    obj.anchorMin = Vector2.zero; obj.anchorMax = new Vector2(1f, 0.84f);
+                    obj.anchorMin = Vector2.zero; obj.anchorMax = new Vector2(1f, 0.74f);
                     var text = obj.GetComponent<TMP_Text>();
-                    if (text != null) { text.fontSize = 23f; text.lineSpacing = 10f; text.richText = true; text.color = Color.white; text.characterSpacing = 0.5f; }
+                    if (text != null) { text.richText = true; text.color = Color.white; text.enableAutoSizing = true; text.fontSizeMin = 22f; text.fontSizeMax = 30f; }
                 }
             }
 
@@ -113,17 +114,17 @@ namespace BelowTheCity.EditorTools
             guide.gameObject.SetActive(false);
 
             // countdown (top centre, under the toast)
-            var timer = UIFactory.Rect("ObjectiveTimer", t, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-260f, -330f), new Vector2(260f, -200f));
-            var timeLabel = UIFactory.Text("Time", timer, "5:00", 84f, new Color(1f, 0.85f, 0.35f), TextAlignmentOptions.Center, FontStyles.Bold);
-            timeLabel.rectTransform.anchorMin = new Vector2(0f, 0.3f); timeLabel.rectTransform.anchorMax = Vector2.one;
+            var timer = UIFactory.Rect("ObjectiveTimer", t, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-90f, -226f), new Vector2(90f, -154f));
+            var timerBg = timer.gameObject.AddComponent<Image>();
+            timerBg.color = GameplayHUDBuilder.HudBg;   // readable against the bright sky
+            timerBg.raycastTarget = false;
+            var timeLabel = UIFactory.Text("Time", timer, "5:00", 50f, new Color(1f, 0.85f, 0.35f), TextAlignmentOptions.Center, FontStyles.Bold);
+            timeLabel.rectTransform.anchorMin = Vector2.zero; timeLabel.rectTransform.anchorMax = Vector2.one;
+            timeLabel.rectTransform.offsetMin = timeLabel.rectTransform.offsetMax = Vector2.zero;
             timeLabel.raycastTarget = false;
-            var caption = UIFactory.Text("Caption", timer, "", 22f, UIFactory.TextMain, TextAlignmentOptions.Center);
-            caption.rectTransform.anchorMin = Vector2.zero; caption.rectTransform.anchorMax = new Vector2(1f, 0.32f);
-            caption.raycastTarget = false;
             var timerHud = canvas.gameObject.AddComponent<ObjectiveTimerHUD>();
             EditorUtil.SetRef(timerHud, "root", timer.gameObject);
             EditorUtil.SetRef(timerHud, "label", timeLabel);
-            EditorUtil.SetRef(timerHud, "caption", caption);
             timer.gameObject.SetActive(false);
 
             // chapter title card (centre, cinematic bars)

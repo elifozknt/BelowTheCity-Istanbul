@@ -37,7 +37,10 @@ namespace BelowTheCity.EditorTools
         public TextAsset Credits;
 
         // PART 2
-        public BelowTheCity.AI.CivilianProfile CivilianProfile, ShopkeeperProfile;
+        public BelowTheCity.AI.CivilianProfile CivilianProfile;
+        // Loaded when used: opening a new scene unloads assets that only this C# object points at.
+        public BelowTheCity.AI.CivilianProfile ShopkeeperProfile =>
+            AssetDatabase.LoadAssetAtPath<BelowTheCity.AI.CivilianProfile>(BTCAssetFactory.ShopkeeperProfilePath);
         public BelowTheCity.AI.SentinelProfile SentinelProfile;
         public BelowTheCity.Missions.MissionDatabase Missions;
         public RenderTexture MinimapTexture;
@@ -133,6 +136,14 @@ namespace BelowTheCity.EditorTools
         private static void CreateData(BTCAssets a)
         {
             a.Motor = EditorUtil.GetOrCreateSO<PlayerMotorSettings>(BTCPaths.ScriptableObjects + "/SO_PlayerMotor.asset");
+            if (Mathf.Approximately(a.Motor.walkSpeed, 2.2f) && Mathf.Approximately(a.Motor.runSpeed, 5.5f))
+            {
+                // the first version's values: walking looked like a jog, so running was hard to notice
+                a.Motor.walkSpeed = 1.9f;
+                a.Motor.runSpeed = 6.2f;
+                a.Motor.groundAcceleration = 20f;
+                EditorUtility.SetDirty(a.Motor);
+            }
             a.VanSettings = EditorUtil.GetOrCreateSO<VehicleSettings>(BTCPaths.ScriptableObjects + "/SO_Vehicle_Van.asset");
 
             bool newExec = AssetDatabase.LoadAssetAtPath<VehicleSettings>(BTCPaths.ScriptableObjects + "/SO_Vehicle_Executive.asset") == null;
@@ -170,7 +181,7 @@ namespace BelowTheCity.EditorTools
             void E(string n, float r, float g, float b, float er, float eg, float eb) =>
                 a.Mat[n] = Lit(n, new Color(r, g, b), 0.5f, 0f, new Color(er, eg, eb));
 
-            L("Asphalt_Wet", 0.07f, 0.07f, 0.09f, 0.85f);
+            L("Asphalt_Wet", 0.15f, 0.15f, 0.16f, 0.45f);
             L("Road_Marking", 0.85f, 0.82f, 0.72f, 0.5f);
             L("Sidewalk", 0.36f, 0.34f, 0.35f, 0.35f);
             L("Cobblestone", 0.33f, 0.28f, 0.27f, 0.45f);
@@ -270,29 +281,29 @@ namespace BelowTheCity.EditorTools
             }
 
             var bloom = Get<Bloom>();
-            bloom.intensity.Override(0.9f);
+            bloom.intensity.Override(0.45f);
             bloom.threshold.Override(1.0f);
             bloom.scatter.Override(0.72f);
-            bloom.tint.Override(new Color(1f, 0.86f, 0.92f));
+            bloom.tint.Override(new Color(1f, 0.96f, 0.92f));
 
             Get<Tonemapping>().mode.Override(TonemappingMode.ACES);
 
             var color = Get<ColorAdjustments>();
-            color.postExposure.Override(0.25f);
+            color.postExposure.Override(0.45f);
             color.contrast.Override(12f);
-            color.saturation.Override(14f);
-            color.colorFilter.Override(new Color(1f, 0.94f, 0.96f));
+            color.saturation.Override(4f);
+            color.colorFilter.Override(new Color(1f, 0.98f, 0.96f));
 
             var wb = Get<WhiteBalance>();
-            wb.temperature.Override(16f);
-            wb.tint.Override(10f);
+            wb.temperature.Override(6f);
+            wb.tint.Override(0f);
 
             var smh = Get<ShadowsMidtonesHighlights>();
-            smh.shadows.Override(new Vector4(0.92f, 0.90f, 1.12f, 0f)); // purple-blue shadows
-            smh.highlights.Override(new Vector4(1.08f, 0.98f, 0.92f, 0f)); // warm highlights
+            smh.shadows.Override(new Vector4(0.98f, 0.99f, 1.04f, 0f)); // slightly cool shadows
+            smh.highlights.Override(new Vector4(1.03f, 1f, 0.96f, 0f)); // warm highlights
 
             var vignette = Get<Vignette>();
-            vignette.intensity.Override(0.26f);
+            vignette.intensity.Override(0.18f);
             vignette.smoothness.Override(0.45f);
 
             EditorUtility.SetDirty(profile);
@@ -308,11 +319,11 @@ namespace BelowTheCity.EditorTools
                 m = new Material(Shader.Find("Skybox/Procedural"));
                 AssetDatabase.CreateAsset(m, path);
             }
-            m.SetFloat("_SunSize", 0.06f);
+            m.SetFloat("_SunSize", 0.045f);
             m.SetFloat("_SunSizeConvergence", 3f);
-            m.SetFloat("_AtmosphereThickness", 1.7f);
-            m.SetColor("_SkyTint", new Color(0.85f, 0.45f, 0.72f));
-            m.SetColor("_GroundColor", new Color(0.22f, 0.16f, 0.28f));
+            m.SetFloat("_AtmosphereThickness", 1.0f);   // thicker air + a pink tint turned the whole sky green
+            m.SetColor("_SkyTint", new Color(0.6f, 0.5f, 0.5f));
+            m.SetColor("_GroundColor", new Color(0.30f, 0.29f, 0.30f));
             m.SetFloat("_Exposure", 1.3f);
             EditorUtility.SetDirty(m);
             a.Mat["Sky"] = m;

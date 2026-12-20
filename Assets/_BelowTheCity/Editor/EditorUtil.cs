@@ -44,6 +44,8 @@ namespace BelowTheCity.EditorTools
         public static void SetRef(Object target, string field, Object value)
         {
             if (target == null || !Find(target, field, out var so, out var p)) return;
+            if (value == null && !ReferenceEquals(value, null))   // destroyed or unloaded, not "left empty on purpose"
+                Debug.LogError($"[BTC Setup] '{field}' on {target.GetType().Name} ({target.name}): the asset was unloaded before it was assigned.");
             p.objectReferenceValue = value;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
@@ -149,6 +151,20 @@ namespace BelowTheCity.EditorTools
                 return;
             }
             Debug.LogError($"[BTC Setup] No free user layer for '{layerName}'.");
+        }
+
+        /// <summary>Names a NavMesh area (Window > AI > Navigation). Cost stays 1: only cars treat it differently.</summary>
+        public static void EnsureNavArea(int index, string areaName)
+        {
+            var assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/NavMeshAreas.asset");
+            if (assets.Length == 0) return;
+            var so = new SerializedObject(assets[0]);
+            var areas = so.FindProperty("areas");
+            if (areas == null || index >= areas.arraySize) return;
+            var n = areas.GetArrayElementAtIndex(index).FindPropertyRelative("name");
+            if (n == null || n.stringValue == areaName) return;
+            n.stringValue = areaName;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         public static void EnsureTag(string tag)

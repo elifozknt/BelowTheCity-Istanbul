@@ -17,6 +17,7 @@ namespace BelowTheCity.UI
 
         private LineRenderer line;
         private NavMeshPath path;
+        private NavMeshQueryFilter carFilter;
         private float timer;
 
         public float RemainingDistance { get; private set; }
@@ -35,6 +36,7 @@ namespace BelowTheCity.UI
         {
             line = GetComponent<LineRenderer>();
             path = new NavMeshPath();
+            carFilter = BelowTheCity.World.RoadNav.CarFilter();
             line.positionCount = 0;
         }
 
@@ -54,7 +56,8 @@ namespace BelowTheCity.UI
             Vector3 from = PlayerLocator.IsDriving ? PlayerLocator.VehicleTransform.position : PlayerLocator.Position;
             if (!NavMesh.SamplePosition(from, out var a, 6f, NavMesh.AllAreas) ||
                 !NavMesh.SamplePosition(target, out var b, 6f, NavMesh.AllAreas) ||
-                !NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path) ||
+                !(PlayerLocator.IsDriving ? NavMesh.CalculatePath(a.position, b.position, carFilter, path)      // along the streets
+                                          : NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path)) ||
                 path.corners.Length < 2)
             {
                 // No path (other floor, other scene): draw a straight hint line.

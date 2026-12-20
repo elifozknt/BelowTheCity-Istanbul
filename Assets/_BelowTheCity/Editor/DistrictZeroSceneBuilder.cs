@@ -50,6 +50,7 @@ namespace BelowTheCity.EditorTools
             var nodes = Nodes(a, gameplay);
             Mechanisms(a, gameplay);
             Robots(a, gameplay);
+            LineGuides(gameplay, nodes);
             Transitions(gameplay);
 
             // ---- Player
@@ -428,7 +429,8 @@ namespace BelowTheCity.EditorTools
             var platform = lift.AddComponent<MovingPlatform>();
             EditorUtil.SetVector3(platform, "travel", new Vector3(0f, 8f, 0f));
             EditorUtil.SetFloat(platform, "speed", 2f);
-            EditorUtil.SetFloat(platform, "waitAtEnds", 3f);
+            EditorUtil.SetFloat(platform, "waitAtEnds", 1f);
+            EditorUtil.SetBool(platform, "waitForRider", true);   // no open shaft while the player walks up to it
 
             // Energy cells on a rack near the arrival walkway (one spare)
             var rack = EditorUtil.Empty("CellRack", root, new Vector3(-14f, 0f, 26f));
@@ -491,7 +493,24 @@ namespace BelowTheCity.EditorTools
             for (int i = 0; i < route.Length; i++) pts.Add(EditorUtil.Empty("P" + i, r, route[i]).transform);
             EditorUtil.SetRefs(brain, "patrolPoints", pts);
             EditorUtil.SetBool(brain, "startPowered", powered);
+            EditorUtil.SetBool(brain, "stunnable", true);   // Mender opens their armour code: gunfire shuts them down for a while
             return brain;
+        }
+
+        /// <summary>The HUD names the next small step of each energy line (cell, lever, Mender, lift).</summary>
+        private static void LineGuides(Transform gameplay, List<EnergyNode> nodes)
+        {
+            var lever = gameplay.Find("Mechanisms/BridgeLever");
+            var lift = gameplay.Find("Mechanisms/Lift");
+            var mender = gameplay.Find("Robots/Mender_M7");
+            if (lever == null || lift == null || mender == null) Debug.LogWarning("[BTC Setup] District Zero guides: lever, lift or Mender not found.");
+            foreach (var node in nodes)
+            {
+                var guide = node.gameObject.AddComponent<EnergyLineGuide>();
+                EditorUtil.SetRef(guide, "lever", lever);
+                EditorUtil.SetRef(guide, "lift", lift);
+                EditorUtil.SetRef(guide, "mender", mender != null ? mender.GetComponent<MenderBrain>() : null);
+            }
         }
 
         // ================================================================ transitions, checkpoints, zones
@@ -523,6 +542,7 @@ namespace BelowTheCity.EditorTools
             var cps = EditorUtil.Empty("Checkpoints", gameplay).transform;
             IstanbulPopulator.AddCheckpoint(cps, "dz_arrival", new Vector3(0f, 1.5f, 4f), new Vector3(8f, 3f, 2f), 0f);
             IstanbulPopulator.AddCheckpoint(cps, "dz_plaza", new Vector3(0f, 1.5f, 24f), new Vector3(8f, 3f, 2f), 0f);
+            IstanbulPopulator.AddCheckpoint(cps, "dz_east", new Vector3(25f, 1.5f, 46f), new Vector3(2f, 3f, 8f), 90f);
             IstanbulPopulator.AddCheckpoint(cps, "dz_north", new Vector3(0f, 9.5f, 80f), new Vector3(8f, 3f, 2f), 180f);
 
             // PART 5: chapter 5 start (in front of the core console) + meltdown escape

@@ -23,7 +23,7 @@ namespace BelowTheCity.UI
             timer = interval;
 
             var gps = GPSRoute.Active;
-            bool show = gps != null && gps.HasPath && gps.Corners.Count >= 2 && PlayerLocator.Exists;
+            bool show = gps != null && gps.HasPath && gps.Corners.Count >= 2 && PlayerLocator.IsDriving;   // turn-by-turn only helps in a car
             if (root.activeSelf != show) root.SetActive(show);
             if (!show) return;
 

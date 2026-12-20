@@ -96,7 +96,8 @@ namespace BelowTheCity.Player
         private void UpdateGrounding()
         {
             bool wasGrounded = isGrounded;
-            isGrounded = controller.isGrounded;
+            isGrounded = controller.isGrounded || carriedOnGround;
+            carriedOnGround = false;
 
             if (isGrounded) lastGroundedTime = Time.time;
 
@@ -210,6 +211,19 @@ namespace BelowTheCity.Player
         }
 
         // ---------------- Yardımcılar ----------------
+
+        private bool carriedOnGround;
+
+        /// <summary>
+        /// Asansör gibi bir platform oyuncuyu taşırken çağırır. Yukarı doğru Move, isGrounded'ı false yapar;
+        /// bunu saklamazsak oyuncu "düşüyor" sayılır, hız birikir ve asansör durunca düşme hasarıyla ölür.
+        /// </summary>
+        public void Carry(Vector3 delta)
+        {
+            if (!controller.enabled) return;
+            carriedOnGround |= controller.isGrounded;
+            controller.Move(delta);
+        }
 
         /// <summary>Güvenli ışınlama: CharacterController açıkken transform'u değiştirirsen geri çeker.</summary>
         public void Teleport(Vector3 position, Quaternion rotation)

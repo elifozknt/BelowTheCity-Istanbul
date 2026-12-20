@@ -36,23 +36,23 @@ namespace BelowTheCity.EditorTools
             RenderSettings.skybox = a.Skybox;
 
             var sunGo = EditorUtil.Empty("Sun", parent);
-            sunGo.transform.rotation = Quaternion.Euler(7f, 115f, 0f); // low, from the west
+            sunGo.transform.rotation = Quaternion.Euler(16f, 115f, 0f); // late afternoon, from the west
             var sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.color = new Color(1f, 0.56f, 0.36f);
+            sun.color = new Color(1f, 0.82f, 0.64f);
             sun.intensity = 1.6f;
             sun.shadows = LightShadows.Soft;
             sun.lightmapBakeType = LightmapBakeType.Mixed;
             RenderSettings.sun = sun;
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.55f, 0.36f, 0.62f);
-            RenderSettings.ambientEquatorColor = new Color(0.66f, 0.40f, 0.36f);
-            RenderSettings.ambientGroundColor = new Color(0.12f, 0.10f, 0.16f);
+            RenderSettings.ambientSkyColor = new Color(0.60f, 0.65f, 0.78f);
+            RenderSettings.ambientEquatorColor = new Color(0.64f, 0.59f, 0.54f);
+            RenderSettings.ambientGroundColor = new Color(0.26f, 0.25f, 0.25f);
 
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Exponential;
-            RenderSettings.fogColor = new Color(0.64f, 0.40f, 0.52f);
+            RenderSettings.fogColor = new Color(0.66f, 0.66f, 0.70f);   // same tone as the horizon
             RenderSettings.fogDensity = 0.003f;   // PART 6: thinner haze so the bridge and the Asian shore read from Karaköy
 
             var ls = AssetDatabase.LoadAssetAtPath<LightingSettings>(BTCPaths.Rendering + "/LS_Istanbul.lighting");
@@ -135,8 +135,15 @@ namespace BelowTheCity.EditorTools
             veh.Lens = vlens;
             var follow = vehGo.AddComponent<CinemachineFollow>();
             EditorUtil.SetVector3(follow, "FollowOffset", new Vector3(0f, 3.2f, -8.5f), false);
-            EditorUtil.SetEnumByName(follow, "TrackerSettings.BindingMode", "LazyFollow", false);
-            vehGo.AddComponent<CinemachineRotationComposer>();
+            EditorUtil.SetEnumByName(follow, "TrackerSettings.BindingMode", "LockToTargetNoRoll", false);
+            EditorUtil.SetVector3(follow, "TrackerSettings.PositionDamping", new Vector3(0.1f, 0.2f, 0.25f), false);
+            EditorUtil.SetVector3(follow, "TrackerSettings.RotationDamping", Vector3.zero, false);   // the pivot already smooths the turn
+            var composer = vehGo.AddComponent<CinemachineRotationComposer>();
+            composer.Composition.ScreenPosition = new Vector2(0f, 0.2f);   // car below the centre: the crosshair looks past it
+            composer.Damping = new Vector2(0.1f, 0.1f);
+            var look = vehGo.AddComponent<VehicleCameraLook>();
+            EditorUtil.SetRef(look, "input", player.GetComponent<BelowTheCity.Input.PlayerInputReader>());
+            EditorUtil.SetRef(look, "pivot", EditorUtil.Empty("VehicleCameraPivot", parent).transform);
             var deocc = vehGo.AddComponent<CinemachineDeoccluder>();
             EditorUtil.SetLayerMask(deocc, "CollideAgainst", collide & ~(1 << EditorUtil.Layer("Vehicle")), false);
             EditorUtil.SetString(deocc, "IgnoreTag", "Player", false);

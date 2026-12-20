@@ -54,6 +54,27 @@ namespace BelowTheCity.SideJobs
             if (Instance == this) Instance = null;
         }
 
+        // ---------------------------------------------------------------- availability
+
+        [Tooltip("Side jobs open when this mission is finished, so the first chapter has one thing to do at a time.")]
+        [SerializeField] private string unlockMission = "m1_last_delivery";
+        private bool unlocked;
+
+        private bool ShouldUnlock => string.IsNullOrEmpty(unlockMission) || WorldStateManager.Instance == null ||
+                                     WorldStateManager.Instance.Data.IsMissionCompleted(unlockMission);
+
+        private void Start()
+        {
+            unlocked = ShouldUnlock;
+            RefreshStarters();
+        }
+
+        private void RefreshStarters()
+        {
+            bool on = unlocked && Active == null;
+            foreach (var j in jobs) if (j != null && j.starter != null) j.starter.SetVisible(on);
+        }
+
         // ---------------------------------------------------------------- start / end
 
         public void StartJob(SideJob job)
@@ -64,7 +85,7 @@ namespace BelowTheCity.SideJobs
             Progress = 0;
             ResetContent(job);
             SetContent(job, true);
-            foreach (var j in jobs) if (j != null && j.starter != null) j.starter.SetVisible(false);
+            RefreshStarters();
 
             Remaining = job.timeLimit > 0f ? job.timeLimit : -1f;
             if (job.autoTime)
@@ -110,7 +131,7 @@ namespace BelowTheCity.SideJobs
             Sfx.Play2D(SoundId.JobComplete, 1f);
             Invoke(nameof(HideFinished), 6f);
             finished = job;
-            foreach (var j in jobs) if (j != null && j.starter != null) j.starter.SetVisible(true);
+            RefreshStarters();
             var w = PlayerLocator.Player != null ? PlayerLocator.Player.GetComponent<PlayerWeapon>() : null;
             if (w != null) w.AddAmmo(24);
             Changed?.Invoke();
@@ -128,7 +149,7 @@ namespace BelowTheCity.SideJobs
             GameNotifications.Toast($"İŞ BAŞARISIZ: {reason}");
             Sfx.Play2D(SoundId.JobFail, 1f);
             SetContent(job, false);
-            foreach (var j in jobs) if (j != null && j.starter != null) j.starter.SetVisible(true);
+            RefreshStarters();
             Changed?.Invoke();
         }
 
@@ -196,6 +217,12 @@ namespace BelowTheCity.SideJobs
 
         private void Update()
         {
+            if (!unlocked && ShouldUnlock)
+            {
+                unlocked = true;
+                RefreshStarters();
+                GameNotifications.Toast("Yan işler açıldı. Haritada (M) sarı simgelere bak.");
+            }
             if (Active == null || Remaining < 0f) return;
             if (GameManager.Instance != null && GameManager.Instance.State != GameState.Playing) return;
             Remaining -= Time.deltaTime;

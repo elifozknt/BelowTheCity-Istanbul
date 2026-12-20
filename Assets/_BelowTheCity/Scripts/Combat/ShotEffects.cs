@@ -19,6 +19,7 @@ namespace BelowTheCity.Combat
         private static ShotEffects instance;
         private readonly List<(LineRenderer line, float until)> tracers = new List<(LineRenderer, float)>();
         private readonly List<(Light light, float until)> flashes = new List<(Light, float)>();
+        private readonly List<LineRenderer> flames = new List<LineRenderer>();   // the visible muzzle flash, one per flash light
         private int nextTracer, nextFlash;
 
         public static ShotEffects Instance
@@ -70,6 +71,18 @@ namespace BelowTheCity.Combat
                 l.shadows = LightShadows.None;
                 l.enabled = false;
                 flashes.Add((l, 0f));
+
+                var flame = new GameObject("Flame").AddComponent<LineRenderer>();
+                flame.transform.SetParent(go.transform, false);
+                flame.positionCount = 2;
+                flame.widthCurve = new AnimationCurve(new Keyframe(0f, 0.05f), new Keyframe(0.35f, 0.2f), new Keyframe(1f, 0f));
+                flame.startColor = new Color(1f, 0.95f, 0.7f);
+                flame.endColor = new Color(1f, 0.55f, 0.15f, 0.6f);
+                flame.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                flame.receiveShadows = false;
+                if (tracerMaterial != null) flame.sharedMaterial = tracerMaterial;
+                flame.enabled = false;
+                flames.Add(flame);
             }
         }
 
@@ -93,6 +106,10 @@ namespace BelowTheCity.Combat
                 var (f, _) = flashes[nextFlash];
                 f.transform.position = muzzle;
                 f.enabled = true;
+                var flame = flames[nextFlash];
+                flame.SetPosition(0, muzzle);
+                flame.SetPosition(1, muzzle + (end - muzzle).normalized * 0.45f);
+                flame.enabled = true;
                 flashes[nextFlash] = (f, Time.time + 0.05f);
                 nextFlash = (nextFlash + 1) % flashes.Count;
             }
@@ -107,7 +124,7 @@ namespace BelowTheCity.Combat
         {
             float now = Time.time;
             for (int i = 0; i < tracers.Count; i++) if (tracers[i].line.enabled && now > tracers[i].until) tracers[i].line.enabled = false;
-            for (int i = 0; i < flashes.Count; i++) if (flashes[i].light.enabled && now > flashes[i].until) flashes[i].light.enabled = false;
+            for (int i = 0; i < flashes.Count; i++) if (flashes[i].light.enabled && now > flashes[i].until) flashes[i].light.enabled = flames[i].enabled = false;
         }
     }
 }

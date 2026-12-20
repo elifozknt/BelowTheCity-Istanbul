@@ -28,8 +28,10 @@ namespace BelowTheCity.UI
 
         private void Update()
         {
-            bool onFoot = !PlayerLocator.IsDriving;
-            if (barRoot != null && barRoot.activeSelf != onFoot) barRoot.SetActive(onFoot);
+            if (abilities != null && (abilities.Focusing || abilities.DodgeReady01 < 1f || (lastGrenades >= 0 && abilities.Grenades != lastGrenades))) HudCombat.Poke();
+            bool show = HudCombat.Evaluate(weapon, health) && !PlayerLocator.IsDriving;
+            if (barRoot != null && barRoot.activeSelf != show) barRoot.SetActive(show);
+            if (weaponText != null && weaponText.gameObject.activeSelf != show) weaponText.gameObject.SetActive(show);
             if (abilities != null)
             {
                 if (dodgeFill != null)

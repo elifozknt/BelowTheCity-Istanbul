@@ -24,6 +24,9 @@ namespace BelowTheCity.Combat
         private float weight;
         public Vector3 AimPoint { get; set; }
         public bool Aiming { get; set; }
+        /// <summary>One-handed aim from a car seat: where the gun hand goes (world). Null = normal two-handed aim.</summary>
+        public Vector3? SeatHand { get; set; }
+        public bool SeatRight { get; set; }
         public Transform Gun => gun;
 
         /// <summary>PART 10: weapon switch - the previous gun is hidden, the new one follows the hand.</summary>
@@ -55,6 +58,8 @@ namespace BelowTheCity.Combat
                 return;
             }
             if (gun != null && !gun.gameObject.activeSelf) gun.gameObject.SetActive(true);
+
+            if (SeatHand.HasValue) { AimFromSeat(SeatHand.Value); return; }
 
             Vector3 shoulder = rightUpper.position;
             Vector3 dir = AimPoint - shoulder;
@@ -90,7 +95,22 @@ namespace BelowTheCity.Combat
             }
         }
 
-        private void SolveArm(Transform upper, Transform lower, Transform hand, Vector3 target, Vector3 hint)
+        private void AimFromSeat(Vector3 handPoint)
+        {
+            bool right = SeatRight || leftUpper == null || leftLower == null || leftHand == null;
+            var hand = right ? rightHand : leftHand;
+            SolveArm(right ? rightUpper : leftUpper, right ? rightLower : leftLower, hand, handPoint, Vector3.down);
+            Vector3 dir = AimPoint - hand.position;
+            if (gun == null || dir.sqrMagnitude < 0.04f) return;
+            var rot = Quaternion.LookRotation(dir, Vector3.up);
+            gun.SetPositionAndRotation(hand.position + rot * gripOffset, rot);
+        }
+
+        private void SolveArm(Transform upper, Transform lower, Transform hand, Vector3 target, Vector3 hint) =>
+            SolveLimb(upper, lower, hand, target, hint, weight);
+
+        /// <summary>Two-bone IK for an arm or a leg.</summary>
+        public static void SolveLimb(Transform upper, Transform lower, Transform hand, Vector3 target, Vector3 hint, float weight)
         {
             Vector3 s = upper.position;
             float a = Vector3.Distance(s, lower.position), b = Vector3.Distance(lower.position, hand.position);

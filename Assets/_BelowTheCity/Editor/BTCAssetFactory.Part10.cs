@@ -62,7 +62,6 @@ namespace BelowTheCity.EditorTools
 
             var alive = EditorUtil.Empty("AliveFx", root.transform);
             EditorUtil.Prim(PrimitiveType.Sphere, "SignalOrb", alive.transform, new Vector3(0f, 0.35f, 0f), Vector3.one * 0.22f, a.M("Signal_Glow"), false);
-            EditorUtil.Cylinder("SignalBeam", alive.transform, new Vector3(0f, 0.35f, 0f), 0.03f, 18f, a.M("Signal_Glow"), false);
             var l = EditorUtil.Empty("Light", alive.transform, new Vector3(0f, -0.4f, 0f)).AddComponent<Light>();
             l.type = LightType.Spot;
             l.spotAngle = 70f;
@@ -134,8 +133,7 @@ namespace BelowTheCity.EditorTools
             var hinge = EditorUtil.Empty("LidHinge", root.transform, new Vector3(0f, 0.6f, 0.4f));
             EditorUtil.Box("Lid", hinge.transform, new Vector3(0f, 0.1f, -0.4f), new Vector3(1.22f, 0.2f, 0.82f), body, false);
             EditorUtil.Box("Latch", hinge.transform, new Vector3(0f, 0.08f, -0.82f), new Vector3(0.16f, 0.12f, 0.03f), glowMat, false);
-            var beacon = EditorUtil.Empty("Beacon", root.transform);
-            EditorUtil.Cylinder("Beam", beacon.transform, new Vector3(0f, 0.6f, 0f), 0.06f, 7f, glowMat, false);
+            // no light beam: only the current objective has one. The crate glows and has a map icon.
             var gl = EditorUtil.Empty("Glow", root.transform, new Vector3(0f, 1f, 0f)).AddComponent<Light>();
             gl.type = LightType.Point;
             gl.range = 5f;
@@ -146,16 +144,14 @@ namespace BelowTheCity.EditorTools
             var em = burst.emission;
             em.rateOverTime = 0f;
             em.SetBursts(new[] { new ParticleSystem.Burst(0f, 60) });
-            foreach (var r in beacon.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
 
             var crate = root.AddComponent<SupplyCrate>();
             EditorUtil.SetRef(crate, "lid", hinge.transform);
             EditorUtil.SetRef(crate, "glow", gl);
             EditorUtil.SetRef(crate, "burst", burst);
-            EditorUtil.SetRef(crate, "beacon", beacon);
             EditorUtil.SetBool(crate, "golden", golden);
             root.layer = EditorUtil.Layer("Interactable");
-            AddMapIcon(a, root.transform, "Icon_Crate", golden ? 6f : 4.5f, null, false);
+            AddMapIcon(a, root.transform, "Icon_Crate", golden ? 5f : 3.5f, null, false);
             return SavePrefab(root, $"{PeoplePrefabs}/{root.name}.prefab");
         }
     }
@@ -231,16 +227,16 @@ namespace BelowTheCity.EditorTools
             grenadeCount.rectTransform.offsetMin = new Vector2(4f, 0f); grenadeCount.rectTransform.offsetMax = new Vector2(-8f, -2f);
             grenadeCount.raycastTarget = false;
 
-            // armor bar: just above the ability bar
-            var armorBg = UIFactory.Panel("Armor", t, new Color(0.03f, 0.03f, 0.07f, 0.85f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(-202f, 110f), new Vector2(202f, 124f));
+            // armor bar: just above the health panel
+            var armorBg = UIFactory.Panel("Armor", t, GameplayHUDBuilder.HudBg, Vector2.zero, Vector2.zero,
+                new Vector2(24f, 152f), new Vector2(424f, 176f));
             armorBg.raycastTarget = false;
             var armorFill = UIFactory.Panel("Fill", armorBg.transform, new Color(0.35f, 0.65f, 1f), Vector2.zero, Vector2.one, new Vector2(2f, 2f), new Vector2(-2f, -2f));
             armorFill.type = Image.Type.Filled;
             armorFill.fillMethod = Image.FillMethod.Horizontal;
             armorFill.sprite = Sprite("UI/Skin/UISprite.psd");
             armorFill.raycastTarget = false;
-            var armorLabel = UIFactory.Text("Label", armorBg.transform, "ZIRH", 13f, Color.white, TextAlignmentOptions.Center, FontStyles.Bold);
+            var armorLabel = UIFactory.Text("Label", armorBg.transform, "ZIRH", 17f, Color.white, TextAlignmentOptions.Center, FontStyles.Bold);
             armorLabel.rectTransform.anchorMin = Vector2.zero; armorLabel.rectTransform.anchorMax = Vector2.one;
             armorLabel.rectTransform.offsetMin = Vector2.zero; armorLabel.rectTransform.offsetMax = Vector2.zero;
             armorLabel.raycastTarget = false;

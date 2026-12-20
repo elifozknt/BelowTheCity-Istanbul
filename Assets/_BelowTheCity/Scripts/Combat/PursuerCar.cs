@@ -28,6 +28,21 @@ namespace BelowTheCity.Combat
         [SerializeField, Min(0f)] private float engageAfterSeconds = 25f;
         private float enabledAt;
 
+        [Header("Driving")]
+        [Tooltip("Metres kept behind a driving courier (centre to centre). Each further SUV adds one car length.")]
+        [SerializeField, Min(5f)] private float followGap = 9f;
+        [SerializeField, Min(4f)] private float carSpacing = 7.5f;
+        [SerializeField, Min(5f)] private float stopDistanceOnFoot = 13f;
+
+        private static readonly System.Collections.Generic.List<PursuerCar> Active = new System.Collections.Generic.List<PursuerCar>();
+        private float pushedUntil = -1f;
+        private Rigidbody targetBody;
+        private NavMeshObstacle wreckObstacle;
+
+        /// <summary>Speed that closes the gap and then matches the courier instead of ramming into him (pure, unit-tested).</summary>
+        public static float FollowSpeed(float distance, float gap, float courierSpeed, float maxSpeed) =>
+            Mathf.Clamp(courierSpeed + (distance - gap) * 0.8f, 0f, maxSpeed);
+
         private bool engaged, disengaged;
         public bool Engaged => engaged && !disengaged;
 
@@ -36,6 +51,18 @@ namespace BelowTheCity.Combat
         {
             disengaged = true;
             if (agent != null && agent.enabled && agent.isOnNavMesh) agent.ResetPath();
+        }
+
+        /// <summary>Give up and drive back to where it came from.</summary>
+        public void Retreat()
+        {
+            if (IsWrecked) return;
+            disengaged = true;
+            if (agent == null || !agent.enabled || !agent.isOnNavMesh) return;
+            agent.speed = 12f;
+            agent.angularSpeed = 160f;
+            agent.stoppingDistance = 2f;
+            agent.SetDestination(startPos);
         }
 
         /// <summary>When a parked pursuer joins the chase (pure, unit-tested).</summary>
@@ -55,7 +82,7 @@ namespace BelowTheCity.Combat
         public static event Action<PursuerCar> Wrecked;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => Wrecked = null;
+        private static void ResetStatics() { Wrecked = null; Active.Clear(); }
 
         private void Awake() => EnsureInit();
 
@@ -76,11 +103,13 @@ namespace BelowTheCity.Combat
             health.Died += OnDied;
             health.Damaged += OnShot;
             enabledAt = Time.time;
+            if (!Active.Contains(this)) Active.Add(this);
             if (!IsWrecked) StartDriving();
         }
 
         private void OnDisable()
         {
+            Active.Remove(this);
             if (health == null) return;
             health.Died -= OnDied;
             health.Damaged -= OnShot;
@@ -102,7 +131,9 @@ namespace BelowTheCity.Combat
             agent.acceleration = 14f;
             agent.angularSpeed = 160f;
             agent.autoBraking = true;
-            agent.stoppingDistance = 9f;
+            agent.stoppingDistance = followGap;
+            agent.radius = 1.5f;
+            BelowTheCity.World.RoadNav.UseRoads(agent);
         }
 
         public void ResetPursuer()
@@ -112,6 +143,8 @@ namespace BelowTheCity.Combat
             engaged = false;
             disengaged = false;
             shot = false;
+            pushedUntil = -1f;
+            if (wreckObstacle != null) wreckObstacle.enabled = false;
             health.ResetHealth();
             if (agent.enabled) agent.enabled = false;
             body.isKinematic = true;
@@ -137,13 +170,62 @@ namespace BelowTheCity.Combat
             }
             if (dist > giveUpDistance) { if (agent.hasPath) agent.ResetPath(); return; }
 
-            if (Time.time >= nextPath)
-            {
-                nextPath = Time.time + 0.4f;
-                agent.stoppingDistance = PlayerLocator.IsDriving ? 7f : 13f;
-                agent.SetDestination(target);
-            }
+            Drive(target, dist);
             if (dist < shootRange && weapon != null) Gun(target + Vector3.up * (PlayerLocator.IsDriving ? 0.9f : 1.2f), dist);
+        }
+
+        private void Drive(Vector3 target, float dist)
+        {
+            // how many other SUVs are closer: each one gets its own place in the queue
+            int place = 0;
+            bool blocked = false;
+            foreach (var other in Active)
+            {
+                if (other == this || other == null || other.IsWrecked || !other.Engaged) continue;
+                float theirs = Vector3.Distance(other.transform.position, target);
+                bool first = theirs < dist - 0.01f || (Mathf.Abs(theirs - dist) <= 0.01f && other.GetInstanceID() < GetInstanceID());
+                if (!first) continue;
+                place++;
+                Vector3 to = other.transform.position - transform.position;
+                if (to.magnitude < carSpacing && Vector3.Dot(to.normalized, transform.forward) > 0.2f) blocked = true;
+            }
+
+            bool driving = PlayerLocator.IsDriving;
+            Vector3 velocity = Vector3.zero;
+            if (driving)
+            {
+                var vehicle = PlayerLocator.VehicleTransform;
+                if (targetBody == null || targetBody.transform != vehicle) targetBody = vehicle.GetComponent<Rigidbody>();
+                if (targetBody != null) velocity = targetBody.linearVelocity;
+                velocity.y = 0f;
+            }
+            float gap = (driving ? followGap : stopDistanceOnFoot) + place * carSpacing;
+
+            float wanted = FollowSpeed(dist, gap, velocity.magnitude, speed);
+            // in front of a moving courier: let him pass, then fall in behind
+            if (velocity.magnitude > 4f && dist < 22f && Vector3.Dot(transform.position - target, velocity.normalized) > 2f)
+                wanted = Mathf.Min(wanted, 2f);
+            if (blocked || Time.time < pushedUntil) wanted = 0f;
+            agent.speed = Mathf.MoveTowards(agent.speed, wanted, 18f * Time.deltaTime);
+            // a car turns while it rolls, it does not spin on the spot
+            agent.angularSpeed = Mathf.Lerp(25f, 160f, agent.velocity.magnitude / 6f);
+
+            if (Time.time < nextPath) return;
+            nextPath = Time.time + 0.3f;
+            agent.stoppingDistance = gap;
+            agent.SetDestination(target);
+        }
+
+        /// <summary>The body is kinematic (it would be an immovable wall), so the courier's car shoves it aside here.</summary>
+        private void OnCollisionStay(Collision c)
+        {
+            if (IsWrecked || !PlayerLocator.IsDriving || !agent.enabled || !agent.isOnNavMesh) return;
+            if (c.rigidbody == null || c.rigidbody.transform != PlayerLocator.VehicleTransform) return;
+            Vector3 away = transform.position - c.rigidbody.position;
+            away.y = 0f;
+            pushedUntil = Time.time + 0.8f;
+            agent.velocity = Vector3.zero;
+            agent.Move(away.normalized * (5f * Time.fixedDeltaTime));
         }
 
         private void Gun(Vector3 aim, float dist)
@@ -193,6 +275,8 @@ namespace BelowTheCity.Combat
             var dmg = GetComponent<BelowTheCity.Vehicles.VehicleDamage>();
             if (dmg != null) { dmg.ApplyHit(transform.position + transform.forward * 1.8f, 1f); dmg.ApplyHit(transform.position - transform.right, 1f); }
             Explosion.Explode(transform.position + Vector3.up * 0.8f, 5.5f, 70f, 6f, h.LastAttacker);
+            wreckObstacle = BelowTheCity.World.RoadNav.AddParkedCar(gameObject);
+            wreckObstacle.enabled = true;
             GameNotifications.Toast("Takipçi araç imha edildi!");
             Wrecked?.Invoke(this);
         }

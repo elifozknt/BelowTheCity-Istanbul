@@ -10,7 +10,6 @@ namespace BelowTheCity.UI
     {
         [SerializeField] private GameObject root;
         [SerializeField] private TMP_Text label;
-        [SerializeField] private TMP_Text caption;
         [SerializeField] private Color calm = new Color(1f, 0.85f, 0.35f);
         [SerializeField] private Color danger = new Color(1f, 0.2f, 0.18f);
 
@@ -35,8 +34,6 @@ namespace BelowTheCity.UI
             float pulse = urgent ? 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 10f) : 0f;
             label.color = Color.Lerp(calm, danger, urgent ? 0.6f + 0.4f * pulse : 0f);
             label.transform.localScale = Vector3.one * (1f + (urgent ? 0.06f * pulse : 0f));
-            if (caption != null && m.CurrentObjective != null && caption.text != m.CurrentObjective.description)
-                caption.text = m.CurrentObjective.description;
         }
 
         /// <summary>m:ss (unit-tested).</summary>

@@ -176,8 +176,9 @@ namespace BelowTheCity.EditorTools
             Child(g + "_idle_neutral_01", 0f, 1f);
             Child(g + "_walk_neutral_01", 1.0f, 1f);
             Child(g + "_walk_fast_01", 1.5f, 1f);
-            Child(g + "_run_slow_01", 2.2f, 2.2f / 2.41f);    // player walk speed (2.2 m/s) = light jog
-            Child(g + "_run_fast_01", 5.5f, 5.5f / 5.84f);    // player run speed
+            Child(g + "_walk_fast_01", 1.9f, 1.9f / 1.5f);    // player walk speed: a brisk WALK, never a jog
+            Child(g + "_run_slow_01", 3.2f, 3.2f / 2.41f);
+            Child(g + "_run_fast_01", 6.2f, 6.2f / 5.84f);    // player run speed (Shift)
             sm.defaultState = loco;
 
             var air = sm.AddState("Airborne", new Vector3(320f, 60f, 0f));

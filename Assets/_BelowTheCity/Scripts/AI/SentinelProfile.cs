@@ -37,6 +37,11 @@ namespace BelowTheCity.AI
         [Min(0f)] public float captureTime = 0.7f;
         [Min(0f)] public float captureDamage = 100f;
 
+        [Header("Stun (only robots that can be stunned)")]
+        [Tooltip("Damage that shuts the robot down for a while. It never dies.")]
+        [Min(1f)] public float stunDamage = 80f;
+        [Min(1f)] public float stunTime = 12f;
+
         [Header("Team")]
         [Min(0f)] public float alertRadius = 25f;
     }

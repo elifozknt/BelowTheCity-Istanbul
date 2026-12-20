@@ -35,6 +35,9 @@ namespace BelowTheCity.Missions
         public bool IsTimed => RemainingTime >= 0f;
         public float TimeLimit => CurrentObjective != null ? CurrentObjective.timeLimit : 0f;
 
+        /// <summary>The current objective has to be done in a vehicle and the player is on foot (e.g. after a restart).</summary>
+        public bool NeedsVehicle => CurrentObjective != null && CurrentObjective.requireVehicle && PlayerLocator.Exists && !PlayerLocator.IsDriving;
+
         private ObjectiveDefinition timedFor;
 
         /// <summary>PART 8: SideJobManager points the GPS at its own targets while a job runs.</summary>
@@ -99,20 +102,21 @@ namespace BelowTheCity.Missions
             ObjectiveIndex = 0;
             World.SetMissionProgress(mission.missionId, 0);
             GameNotifications.Message(mission.giverName, mission.startMessage);
-            GameNotifications.Toast($"YENİ GÖREV: {mission.title}");
             MissionStarted?.Invoke(mission);
             AdvanceAndSkipSatisfied();
         }
 
         private void OnReported(ObjectiveType type, string targetId, bool inVehicle)
         {
-            var objective = CurrentObjective;
-            if (!MissionLogic.Matches(objective, type, targetId, inVehicle)) return;
+            if (ActiveMission == null) return;
+            int match = MissionLogic.FindMatch(ActiveMission.objectives, ObjectiveIndex, type, targetId, inVehicle);
+            if (match < 0) return;
+            var objective = ActiveMission.objectives[match];
 
             if (!string.IsNullOrEmpty(objective.onCompleteMessage))
                 GameNotifications.Message(ActiveMission.giverName, objective.onCompleteMessage);
 
-            ObjectiveIndex++;
+            ObjectiveIndex = match + 1;
             World.SetMissionProgress(ActiveMission.missionId, ObjectiveIndex);
 
             AdvanceAndSkipSatisfied();
@@ -149,6 +153,14 @@ namespace BelowTheCity.Missions
             else { Broadcast(); AllMissionsCompleted?.Invoke(); }
 
             if (autosaveOnMissionComplete) Autosave(done.missionId);
+        }
+
+        /// <summary>A story fight was won: dying later must not replay it.</summary>
+        public void SaveAfterFight(string missionId, string fightId)
+        {
+            if (ActiveMission == null || ActiveMission.missionId != missionId) return;   // mission over: already saved
+            if (GameManager.Instance != null && GameManager.Instance.State != GameState.Playing) return;
+            Autosave(fightId);
         }
 
         private static void Autosave(string reason)
@@ -191,6 +203,12 @@ namespace BelowTheCity.Missions
             var over = MarkerOverride != null ? MarkerOverride() : null;
             if (over.HasValue) { position = over.Value; return true; }
             var objective = CurrentObjective;
+            if (NeedsVehicle && BelowTheCity.Vehicles.Vehicle.TryFindNearestFree(PlayerLocator.Position, out var vehicle))
+            {
+                position = vehicle.transform.position + Vector3.up * 2.5f;
+                return true;
+            }
+            if (objective != null && ObjectiveGuide.TryGet(objective.targetId, out _, out position)) return true;
             if (objective == null || !MissionTarget.TryGet(objective.MarkerId, out var target)) return false;
             position = target.MarkerPosition;
             return true;

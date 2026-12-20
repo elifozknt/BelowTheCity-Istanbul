@@ -147,9 +147,21 @@ namespace BelowTheCity.EditorTools
                     EditorUtil.Box("Marking", root, new Vector3(x, 0.027f, z), new Vector3(0.18f, 0.01f, 3f), a.M("Road_Marking"), false);
                 }
             }
+            // Streets as a NavMesh area of their own: cars and the driving route prefer them
+            EditorUtil.EnsureNavArea(BelowTheCity.World.RoadNav.RoadArea, "Road");
+            foreach (float z in StreetZ) RoadArea(root, new Vector3(0f, 0f, z), new Vector3(212f, 1.2f, RoadWidth));
+            foreach (float x in AvenueX) RoadArea(root, new Vector3(x, 0f, -45.5f), new Vector3(RoadWidth, 1.2f, 119f));
             // Tram rails on the middle avenue
             foreach (float rx in new[] { 9.3f, 10.7f })
                 EditorUtil.Box("TramRail", root, new Vector3(rx, 0.03f, -44f), new Vector3(0.08f, 0.03f, 116f), a.M("Metal_Dark"), false);
+        }
+
+        private static void RoadArea(Transform parent, Vector3 center, Vector3 size)
+        {
+            var volume = EditorUtil.Empty("RoadArea", parent, center).AddComponent<Unity.AI.Navigation.NavMeshModifierVolume>();
+            volume.center = Vector3.zero;
+            volume.size = size;
+            volume.area = BelowTheCity.World.RoadNav.RoadArea;
         }
 
         internal static void Slab(BTCAssets a, Transform parent, float x0, float x1, float z0, float z1, string mat = "Sidewalk")
@@ -475,8 +487,9 @@ namespace BelowTheCity.EditorTools
                     bool alongX = Mathf.Abs(s.z - 16.5f) < 0.1f || Mathf.Abs(s.z + 43.5f) < 0.1f;
                     float yaw = (alongX ? 90f : 0f) + (rng.Next(2) == 0 ? 0f : 180f);
                     bool van = i++ % 4 == 3;
-                    BTCAssetFactory.CreateParkedLuxCar(a, dyn, s + Vector3.up * 0.02f, yaw, van, BTCAssetFactory.RandomLuxPaint(a, rng),
+                    var parked = BTCAssetFactory.CreateParkedLuxCar(a, dyn, s + Vector3.up * 0.02f, yaw, van, BTCAssetFactory.RandomLuxPaint(a, rng),
                         a.M("Car_Chrome"), BTCAssetFactory.RandomUnderglow(a, rng));
+                    if (parked != null) BelowTheCity.World.RoadNav.AddParkedCar(parked);
                 }
                 return;
             }

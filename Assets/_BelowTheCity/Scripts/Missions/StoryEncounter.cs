@@ -18,6 +18,8 @@ namespace BelowTheCity.Missions
         [SerializeField] private string missionId = "m1_last_delivery";
         [Tooltip("Objective target ids during which the content is live.")]
         [SerializeField] private string[] activeDuring = new string[0];
+        [Tooltip("At these objectives the pursuit cars give up and drive away.")]
+        [SerializeField] private string[] retreatDuring = new string[0];
         [Tooltip("Reported as ObjectiveType.Defeat when all enemies below are down (empty = no report).")]
         [SerializeField] private string defeatId;
         [SerializeField] private GameObject[] content = new GameObject[0];
@@ -26,7 +28,7 @@ namespace BelowTheCity.Missions
         [SerializeField] private bool slowMotionOnClear = true;
 
         private readonly List<EnemyBrain> enemies = new List<EnemyBrain>();
-        private bool live, cleared;
+        private bool live, cleared, retreated;
         private float nextCheck;
 
         public bool IsLive => live;
@@ -72,17 +74,27 @@ namespace BelowTheCity.Missions
             if (Time.unscaledTime < nextCheck) return;
             nextCheck = Time.unscaledTime + 0.25f;
             var mm = MissionManager.Instance;
-            bool want = mm != null && ShouldBeLive(mm.ActiveMission != null ? mm.ActiveMission.missionId : null,
-                mm.CurrentObjective != null ? mm.CurrentObjective.targetId : null, missionId, activeDuring);
-            if (want == live) return;
-            live = want;
-            if (live) Begin(); else { SetContent(false); if (Current == this) Current = null; }
-            Changed?.Invoke(this);
+            string mission = mm != null && mm.ActiveMission != null ? mm.ActiveMission.missionId : null;
+            string target = mm != null && mm.CurrentObjective != null ? mm.CurrentObjective.targetId : null;
+            bool want = ShouldBeLive(mission, target, missionId, activeDuring);
+            bool retreat = ShouldBeLive(mission, target, missionId, retreatDuring);
+            if (want != live)
+            {
+                live = want;
+                if (live) Begin(announce: !retreat); else { SetContent(false); if (Current == this) Current = null; }
+                Changed?.Invoke(this);
+            }
+            if (live && retreat && !retreated)
+            {
+                retreated = true;
+                foreach (var g in content)
+                    if (g != null) foreach (var p in g.GetComponentsInChildren<PursuerCar>()) p.Retreat();
+            }
         }
 
-        private void Begin()
+        private void Begin(bool announce)
         {
-            cleared = false;
+            cleared = retreated = false;
             liveSince = Time.time;
             lowSince = -1f;
             unreachableSince.Clear();
@@ -98,7 +110,7 @@ namespace BelowTheCity.Missions
             }
             SetContent(true);
             Remaining = CountAlive();
-            if (!string.IsNullOrEmpty(startMessage)) GameNotifications.Message(messageSender, startMessage);
+            if (announce && !string.IsNullOrEmpty(startMessage)) GameNotifications.Message(messageSender, startMessage);
             if (Remaining == 0 && !string.IsNullOrEmpty(defeatId)) Clear();   // nothing to fight: never block the story
         }
 
@@ -171,7 +183,7 @@ namespace BelowTheCity.Missions
             Remaining = CountAlive();
             Changed?.Invoke(this);
             if (string.IsNullOrEmpty(defeatId)) return;
-            if (Remaining > 0) { GameNotifications.Toast($"Kalan silahlı: {Remaining}"); return; }
+            if (Remaining > 0) return;   // the HUD counter shows how many are left
             Clear();
         }
 
@@ -183,6 +195,7 @@ namespace BelowTheCity.Missions
                 if (g != null) foreach (var p in g.GetComponentsInChildren<PursuerCar>()) p.Disengage();
             if (slowMotionOnClear) SlowMotion.Trigger(0.25f, 1.1f);
             MissionEvents.Report(ObjectiveType.Defeat, defeatId);
+            if (MissionManager.Instance != null) MissionManager.Instance.SaveAfterFight(missionId, defeatId);
         }
     }
 }

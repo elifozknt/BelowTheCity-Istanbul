@@ -171,7 +171,8 @@ namespace Unity.Cinemachine
     public enum BindingMode { LockToTargetOnAssign, LockToTargetWithWorldUp, LockToTargetNoRoll, LockToTarget, WorldSpace, LazyFollow }
     [Serializable] public struct TrackerSettings { public BindingMode BindingMode; public Vector3 PositionDamping; public float RotationDamping; }
     public class CinemachineFollow : CinemachineComponentBase { public Vector3 FollowOffset; public TrackerSettings TrackerSettings; }
-    public class CinemachineRotationComposer : CinemachineComponentBase { public Vector3 TargetOffset; public Vector2 Damping; }
+    public struct ScreenComposerSettings { public Vector2 ScreenPosition; public static ScreenComposerSettings Default => default; }
+    public class CinemachineRotationComposer : CinemachineComponentBase { public Vector3 TargetOffset; public Vector2 Damping; public ScreenComposerSettings Composition; }
     public class CinemachineHardLookAt : CinemachineComponentBase { }
     public abstract class CinemachineExtension : MonoBehaviour { }
     public class CinemachineDeoccluder : CinemachineExtension { public LayerMask CollideAgainst; public string IgnoreTag; public float MinimumDistanceFromTarget; }
@@ -311,6 +312,7 @@ namespace Unity.AI.Navigation
 {
     using UnityEngine.AI;
     public enum CollectObjects { All = 0, Volume = 1, Children = 2, MarkedWithModifier = 3 }
+    public class NavMeshModifierVolume : MonoBehaviour { public Vector3 center { get; set; } public Vector3 size { get; set; } public int area { get; set; } }
     public class NavMeshSurface : MonoBehaviour
     {
         public int agentTypeID { get; set; } public CollectObjects collectObjects { get; set; } public Vector3 size { get; set; } public Vector3 center { get; set; }

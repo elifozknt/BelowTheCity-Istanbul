@@ -63,7 +63,7 @@ namespace BelowTheCity.Combat
 
             if (hit && weapon != null)
             {
-                float dmg = CombatMath.Falloff(weapon.damage, dist, weapon.range);
+                float dmg = CombatMath.Falloff(weapon.damage, dist, weapon.range) * Difficulty.CurrentNpcDamage;
                 if (PlayerLocator.IsDriving)
                 {
                     var car = PlayerLocator.VehicleTransform.GetComponent<BelowTheCity.Vehicles.VehicleDamage>();

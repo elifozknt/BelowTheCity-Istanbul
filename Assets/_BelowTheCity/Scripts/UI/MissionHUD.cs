@@ -1,11 +1,12 @@
 using System.Collections;
 using BelowTheCity.Missions;
+using BelowTheCity.SideJobs;
 using TMPro;
 using UnityEngine;
 
 namespace BelowTheCity.UI
 {
-    /// <summary>Top-left mission tracker. Updates only on mission events.</summary>
+    /// <summary>Top-left mission tracker: one objective at a time.</summary>
     public sealed class MissionHUD : MonoBehaviour
     {
         [SerializeField] private GameObject root;
@@ -14,6 +15,8 @@ namespace BelowTheCity.UI
         [SerializeField] private RectTransform punchTarget;
 
         private Coroutine punch;
+        private bool hasObjective, shownNeedsVehicle;
+        private string shownGuide;
 
         private void OnEnable()
         {
@@ -31,38 +34,47 @@ namespace BelowTheCity.UI
         private void OnObjectiveChanged(MissionDefinition mission, ObjectiveDefinition current, int index)
         {
             bool show = mission != null && current != null;
+            hasObjective = show;
             root.SetActive(show);
             if (!show) return;
 
             var db = ChapterDatabase.Instance;
             int chapter = db != null ? db.IndexOfMission(mission.missionId) : -1;
             title.text = (chapter >= 0 ? $"BÖLÜM {chapter + 1}  •  " : "") + mission.title.ToUpperInvariant();
-            objective.text = Checklist(mission, index);
+            Refresh();
             if (punch != null) StopCoroutine(punch);
             if (isActiveAndEnabled) punch = StartCoroutine(Punch());
         }
 
-        /// <summary>Step-by-step list, built for readability (PART 10): finished steps in soft green, the current one large,
-        /// bright and bold, the next ones light grey (no faint alpha, no strike-through). Long missions show a window
-        /// around the current step. (Pure, unit-tested.)</summary>
-        public static string Checklist(MissionDefinition mission, int current, int window = 3)
+        /// <summary>Only the current step, plus a small counter. The full list is on the phone (Tab). (Pure, unit-tested.)</summary>
+        public static string CurrentStep(MissionDefinition mission, int current, bool needsVehicle = false, string guide = null)
         {
-            if (mission == null || mission.objectives.Count == 0) return "";
-            var sb = new System.Text.StringBuilder();
-            int n = mission.objectives.Count;
-            int start = Mathf.Clamp(current - 1, 0, Mathf.Max(0, n - window));
-            int end = Mathf.Min(n, start + window);
-            if (start > 0) sb.Append($"<color=#7CF29A><size=85%>{start} adım tamam</size></color>\n");
-            for (int i = start; i < end; i++)
-            {
-                string d = mission.objectives[i].description;
-                if (i < current) sb.Append($"<color=#7CF29A>• </color><color=#9FB3A6><size=88%>{d}</size></color>");
-                else if (i == current) sb.Append($"<color=#5FF0F5><b>›</b></color> <color=#FFFFFF><b><size=108%>{d}</size></b></color>");
-                else sb.Append($"<color=#C3C8D6><size=90%>• {d}</size></color>");
-                if (i < end - 1) sb.Append('\n');
-            }
-            sb.Append($"\n<color=#8F96AB><size=78%>ADIM {Mathf.Min(current + 1, n)}/{n}</size></color>");
-            return sb.ToString();
+            if (mission == null || current < 0 || current >= mission.objectives.Count) return "";
+            string text = needsVehicle ? NeedVehicleText : !string.IsNullOrEmpty(guide) ? guide : mission.objectives[current].description;
+            return $"<b>{text}</b>\n<color=#AEB4C4><size=70%>Adım {current + 1}/{mission.objectives.Count}</size></color>";
+        }
+
+        public const string NeedVehicleText = "Bir araca bin (F)";
+
+        // A running side job has its own panel in the same place: never show two objectives at once.
+        private void Update()
+        {
+            var m = MissionManager.Instance;
+            if (m == null) return;
+            if (m.NeedsVehicle != shownNeedsVehicle || GuideText(m) != shownGuide) Refresh();
+            bool show = hasObjective && (SideJobManager.Instance == null || SideJobManager.Instance.Active == null);
+            if (root.activeSelf != show) root.SetActive(show);
+        }
+
+        private static string GuideText(MissionManager m) =>
+            m.CurrentObjective != null && ObjectiveGuide.TryGet(m.CurrentObjective.targetId, out var text, out _) ? text : null;
+
+        private void Refresh()
+        {
+            var m = MissionManager.Instance;
+            shownNeedsVehicle = m.NeedsVehicle;
+            shownGuide = GuideText(m);
+            objective.text = CurrentStep(m.ActiveMission, m.ObjectiveIndex, shownNeedsVehicle, shownGuide);
         }
 
         private IEnumerator Punch()

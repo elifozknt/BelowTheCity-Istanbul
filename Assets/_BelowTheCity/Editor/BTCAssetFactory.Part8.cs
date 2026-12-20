@@ -133,6 +133,8 @@ namespace BelowTheCity.EditorTools
                 rifle.SetActive(false);
                 arms = animator.gameObject.AddComponent<ArmAim>();
                 ConfigureArms(arms, bones, gun.transform);
+                var seated = animator.GetComponent<BelowTheCity.Character.SeatedPose>();
+                if (seated != null) EditorUtil.SetRef(seated, "arms", arms);
             }
             else
             {

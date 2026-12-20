@@ -17,6 +17,9 @@ namespace BelowTheCity.EditorTools
     {
         private static Sprite Sprite(string n) => AssetDatabase.GetBuiltinExtraResource<Sprite>(n);
 
+        /// <summary>One background for every HUD panel.</summary>
+        internal static readonly Color HudBg = new Color(0.03f, 0.03f, 0.06f, 0.72f);
+
         public static void Build(BTCAssets a, Canvas canvas, GameObject player, Vector3 mapCenter, float mapSize)
         {
             var t = canvas.transform;
@@ -39,30 +42,46 @@ namespace BelowTheCity.EditorTools
 
             // ---------------- Toast (top-centre)
             var toast = UIFactory.Panel("Toast", t, new Color(0.04f, 0.02f, 0.08f, 0.8f),
-                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-380f, -190f), new Vector2(380f, -40f));
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-336f, -144f), new Vector2(336f, -24f));
             NoRaycast(toast);
             var group = toast.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
             var sender = UIFactory.Text("Sender", toast.transform, "", 20f, new Color(1f, 0.78f, 0.45f), TextAlignmentOptions.TopLeft, FontStyles.Bold);
-            Stretch(sender.rectTransform, new Vector2(0f, 0.65f), Vector2.one, new Vector2(20f, 0f), new Vector2(-20f, -8f));
+            Stretch(sender.rectTransform, new Vector2(0f, 0.7f), Vector2.one, new Vector2(20f, 0f), new Vector2(-20f, -8f));
             var body = UIFactory.Text("Body", toast.transform, "", 22f, UIFactory.TextMain, TextAlignmentOptions.Left);
             Stretch(body.rectTransform, Vector2.zero, new Vector2(1f, 0.7f), new Vector2(20f, 8f), new Vector2(-20f, 0f));
+            body.enableAutoSizing = true;   // long messages shrink a little instead of leaving the box
+            body.fontSizeMin = 18f;
+            body.fontSizeMax = 24f;
             var toastC = canvas.gameObject.AddComponent<NotificationToast>();
             EditorUtil.SetRef(toastC, "group", group);
             EditorUtil.SetRef(toastC, "sender", sender);
             EditorUtil.SetRef(toastC, "body", body);
 
-            // ---------------- Health + noise (bottom-left)
-            var status = UIFactory.Rect("Status", t, Vector2.zero, Vector2.zero, new Vector2(40f, 96f), new Vector2(400f, 150f));
-            var hpBg = Bar("HealthBg", status, new Color(1f, 1f, 1f, 0.12f), new Vector2(0f, 0.55f), Vector2.one);
-            var hpFill = Bar("HealthFill", hpBg.rectTransform, new Color(1f, 0.35f, 0.5f), Vector2.zero, Vector2.one, filled: true);
+            // ---------------- Health (bottom-left, always visible) + noise (underground only)
+            var status = UIFactory.Panel("Status", t, HudBg, Vector2.zero, Vector2.zero, new Vector2(24f, 24f), new Vector2(424f, 104f));
+            NoRaycast(status);
+            var hpLabel = UIFactory.Text("HealthLabel", status.transform, "CAN", 26f, UIFactory.TextMain, TextAlignmentOptions.Left, FontStyles.Bold);
+            Stretch(hpLabel.rectTransform, new Vector2(0f, 0.45f), Vector2.one, new Vector2(18f, 0f), new Vector2(-18f, -4f));
+            hpLabel.raycastTarget = false;
+            var hpText = UIFactory.Text("HealthNumber", status.transform, "", 28f, Color.white, TextAlignmentOptions.Right, FontStyles.Bold);
+            Stretch(hpText.rectTransform, new Vector2(0f, 0.45f), Vector2.one, new Vector2(18f, 0f), new Vector2(-18f, -4f));
+            hpText.raycastTarget = false;
+            var hpBg = Bar("HealthBg", status.transform, new Color(1f, 1f, 1f, 0.16f), Vector2.zero, new Vector2(1f, 0.45f));
+            hpBg.rectTransform.offsetMin = new Vector2(16f, 12f);
+            hpBg.rectTransform.offsetMax = new Vector2(-16f, 0f);
+            var hpFill = Bar("HealthFill", hpBg.rectTransform, PlayerStatusHUD.HealthColor(1f), Vector2.zero, Vector2.one, filled: true);
             hpFill.fillAmount = 1f;
-            var nzBg = Bar("NoiseBg", status, new Color(1f, 1f, 1f, 0.08f), Vector2.zero, new Vector2(0.6f, 0.38f));
+
+            var noise = UIFactory.Panel("Noise", t, HudBg, Vector2.zero, Vector2.zero, new Vector2(24f, 110f), new Vector2(424f, 146f));
+            NoRaycast(noise);
+            var nzLabel = UIFactory.Text("NoiseLabel", noise.transform, "GÜRÜLTÜ", 18f, UIFactory.TextMain, TextAlignmentOptions.Left, FontStyles.Bold);
+            Stretch(nzLabel.rectTransform, Vector2.zero, new Vector2(0.36f, 1f), new Vector2(18f, 0f), Vector2.zero);
+            nzLabel.raycastTarget = false;
+            var nzBg = Bar("NoiseBg", noise.transform, new Color(1f, 1f, 1f, 0.16f), new Vector2(0.36f, 0.3f), new Vector2(1f, 0.7f));
+            nzBg.rectTransform.offsetMax = new Vector2(-16f, 0f);
             var nzFill = Bar("NoiseFill", nzBg.rectTransform, UIFactory.Accent2, Vector2.zero, Vector2.one, filled: true);
             nzFill.fillAmount = 0f;
-            var nzLabel = UIFactory.Text("NoiseLabel", status, "SES", 16f, new Color(1f, 1f, 1f, 0.6f), TextAlignmentOptions.Left, FontStyles.Bold);
-            Stretch(nzLabel.rectTransform, new Vector2(0.62f, 0f), new Vector2(1f, 0.38f), Vector2.zero, Vector2.zero);
-            nzLabel.raycastTarget = false;
             var flash = UIFactory.Panel("DamageFlash", t, new Color(1f, 0f, 0.1f, 0f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             flash.sprite = null;
             NoRaycast(flash);
@@ -70,7 +89,9 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetRef(statusC, "health", player.GetComponent<PlayerHealth>());
             EditorUtil.SetRef(statusC, "noise", player.GetComponent<PlayerNoiseEmitter>());
             EditorUtil.SetRef(statusC, "healthFill", hpFill);
+            EditorUtil.SetRef(statusC, "healthText", hpText);
             EditorUtil.SetRef(statusC, "noiseFill", nzFill);
+            EditorUtil.SetRef(statusC, "noiseRoot", noise.gameObject);
             EditorUtil.SetRef(statusC, "damageFlash", flash);
 
             // ---------------- Minimap (top-right) + full map
@@ -144,7 +165,7 @@ namespace BelowTheCity.EditorTools
             fullImage.texture = a.MinimapTexture;
             fullImage.raycastTarget = false;
             var legend = UIFactory.Text("Legend", fullRoot.transform,
-                "HARİTA   <color=#4CF2FF>• Sen</color>   <color=#FF9A26>• Araç</color>   <color=#FFD133>• Hedef / yan iş</color>   <color=#FF2626>• Düşman</color>   <color=#7690FF>• Sandık</color>   <color=#767E96>— Yol</color>   (M: kapat)",
+                "HARİTA   <color=#4CF2FF>• Sen</color>   <color=#FF9A26>• Araç</color>   <color=#FFD133>• Hedef</color>   <color=#FFC71A>• Yan iş</color>   <color=#FF2626>• Düşman</color>   <color=#7690FF>• Sandık</color>   <color=#767E96>— Yol</color>   (M: kapat)",
                 20f, UIFactory.TextMain, TextAlignmentOptions.Center, FontStyles.Bold);
             Stretch(legend.rectTransform, new Vector2(0f, 1f), Vector2.one, new Vector2(0f, -55f), new Vector2(0f, -10f));
             legend.raycastTarget = false;
@@ -194,6 +215,8 @@ namespace BelowTheCity.EditorTools
             var beaconC = beacon.gameObject.AddComponent<ObjectiveBeacon>();
             EditorUtil.SetRef(beaconC, "visual", beaconVisual);
             EditorUtil.SetRef(beaconC, "pulse", ringGo.transform);
+            EditorUtil.SetRef(beaconC, "beam", beam);
+            EditorUtil.SetRef(beaconC, "glow", bl);
 
             // ---------------- On-screen objective marker
             var marker = UIFactory.Rect("ObjectiveMarker", t, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-18f, -18f), new Vector2(18f, 18f));

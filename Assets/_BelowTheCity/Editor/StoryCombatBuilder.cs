@@ -9,9 +9,9 @@ namespace BelowTheCity.EditorTools
     /// <summary>
     /// PART 9: action inside Chapter 1 ("Son Teslimat"), in the hand-made map's coordinates
     /// (RealMapScene moves every object to its set piece, like the side jobs):
-    ///   1. two black SUVs chase the delivery van from the garage (shoot from the window or ram them),
-    ///   2. ambush at Karaköy pier: 5 gunmen, red barrels,
-    ///   3. after the hand-over: reinforcements + a third SUV; protect Kemal Usta.
+    ///   1. half way to the pier two black SUVs appear behind the van (shoot from the window or ram them),
+    ///   2. ambush at Karaköy pier: the SUVs leave, 2 gunmen, red barrels,
+    ///   3. after the hand-over: 4 gunmen + a third SUV; protect Kemal Usta.
     /// </summary>
     internal static class StoryCombatBuilder
     {
@@ -29,20 +29,18 @@ namespace BelowTheCity.EditorTools
             // ---- 1. chase: live while driving to the pier and during the ambush there
             var chase = Group("Ch1_Chase");
             var suvs = Container(chase, "PursuitSUVs");
-            // PART 10.3: they wait on the Galata street (on the way to the pier), not inside the garage
-            Pursuer(suvs, new Vector3(-46f, 0.3f, -30f), 90f);
-            Pursuer(suvs, new Vector3(-55f, 0.3f, -30f), 90f);
-            Encounter(chase, "chase", new Vector3(-86f, 0.2f, -48f), new[] { "pier_dropoff", "pier_ambush" }, null,
-                "Deniz! Galata yolunda iki siyah SUV bekliyor, paketin peşindeler! Yaklaşınca peşine düşecekler. SOL TIK ile camdan ateş et — sunroof'taki adamı vurursan SUV hemen çöker!",
-                new GameObject[] { suvs.gameObject });
+            // PART 11: on the street the courier has just left, around the corner behind him
+            Pursuer(suvs, new Vector3(42f, 0.3f, -40f), 90f);
+            Pursuer(suvs, new Vector3(33f, 0.3f, -40f), 90f);
+            Encounter(chase, "chase", new Vector3(42f, 0.2f, -36f), new[] { "pier_dropoff", "pier_ambush" }, null,
+                "Deniz, arkanda iki siyah cip var, paketin peşindeler! İskeleye sür. Sol tıkla camdan ateş edebilirsin.",
+                new GameObject[] { suvs.gameObject }, retreat: new[] { "pier_ambush" });
 
             // ---- 2. ambush at the pier
             var ambush = Group("Ch1_PierAmbush");
             var gunmen = Container(ambush, "Gunmen");
             Enemy(gunmen, A.EnemyGuardMale, new Vector3(-44f, 0.2f, 24f), 90f);
-            Enemy(gunmen, A.EnemyGuardFemale, new Vector3(-2f, 0.2f, 24f), -90f);
-            Enemy(gunmen, A.EnemyGuardMale, new Vector3(-34f, 0.2f, 18f), 45f);
-            Enemy(gunmen, A.EnemySoldier, new Vector3(8f, 0.2f, 20f), -60f);
+            Enemy(gunmen, A.EnemyGuardFemale, new Vector3(-46f, 0.2f, 18f), 90f);   // both on one side: the first gunfight
             var props = Container(ambush, "Props");
             Barrel(props, new Vector3(-38f, 0.2f, 21f));
             Barrel(props, new Vector3(-37.2f, 0.2f, 21.6f));
@@ -52,7 +50,7 @@ namespace BelowTheCity.EditorTools
             Spawn(props, A.HealthPickup, new Vector3(-36f, 0.2f, 30f));
             Spawn(props, A.AmmoPickup, new Vector3(-24f, 0.2f, 30f));
             Encounter(ambush, "ambush", new Vector3(-20f, 0.2f, 28f), new[] { "pier_ambush" }, "pier_ambush",
-                "PUSU! İskelede 4 silahlı adam var! Arabadan in, siper al (Sağ tık nişan, Sol tık ateş). Kırmızı varilleri vurursan patlar!",
+                "Pusu var evlat! Arabadan in, siper al. Kırmızı variller patlar!",
                 new GameObject[] { gunmen.gameObject, props.gameObject }, "Kemal Usta");
 
             // ---- 3. reinforcements after the hand-over
@@ -99,12 +97,13 @@ namespace BelowTheCity.EditorTools
             var droneBox = Container(chase, "Drone");
             var drone = IstanbulPopulator.Spawn(A.Drone, droneBox, new Vector3(-38f, 7.2f, 10.5f), Quaternion.Euler(0f, 180f, 0f));
             EditorUtil.SetRefs(drone.GetComponent<SignalDrone>(), "route", wps);
+            drone.AddComponent<DroneGuide>();
             var escort = Container(chase, "EscortSUV");
             Pursuer(escort, new Vector3(-50f, 0.3f, -32f), 90f);
             var extras = Container(chase, "Pickups");
             Spawn(extras, A.AmmoPickup, new Vector3(-30f, 0.2f, 12.5f));
             Encounter(chase, "drone", new Vector3(-36f, 0.2f, 8f), new[] { "drone_down", "drone_core" }, null,
-                "Sinyal bir drondan geliyor ve kaçıyor! Arabaya atla, peşine düş. Yaklaşınca nişan al ya da camdan ateş et (Sol tık). Uzaklaşırsan seni bekler.",
+                "Sinyal kaçan bir dronda! Arabaya atla ve peşine düş.",
                 new GameObject[] { droneBox.gameObject, escort.gameObject, extras.gameObject }, "Bilinmeyen Numara");
 
             // ---- siege at Galata Tower
@@ -126,7 +125,7 @@ namespace BelowTheCity.EditorTools
             Spawn(props, A.AmmoPickup, new Vector3(-10f, 2.55f, 4f));
             Spawn(props, A.HealthPickup, new Vector3(-25f, 2.55f, -22f));
             Encounter(siege, "siege", new Vector3(-25f, 2.6f, -18f), new[] { "galata_siege" }, "galata_siege",
-                "Kulenin önü dolu! 5 silahlı var. Variller meydanın ortasında — iyi kullan. El bombası: G.",
+                "Kulenin önünde 5 silahlı var. Meydandaki varilleri kullan.",
                 new GameObject[] { men.gameObject, props.gameObject }, "Bilinmeyen Numara", "m2_unknown_signal");
         }
 
@@ -177,13 +176,14 @@ namespace BelowTheCity.EditorTools
             IstanbulPopulator.Spawn(prefab, parent, pos, Quaternion.identity);
 
         private static void Encounter(Transform group, string name, Vector3 pos, string[] during, string defeatId, string message,
-            GameObject[] content, string sender = "Karaköy Kargo — Şef", string missionId = "m1_last_delivery")
+            GameObject[] content, string sender = "Karaköy Kargo — Şef", string missionId = "m1_last_delivery", string[] retreat = null)
         {
             var go = EditorUtil.Empty("Encounter_" + name, group, pos);   // not at the origin: MoveGameplay moves it like any object
             var e = go.AddComponent<StoryEncounter>();
             if (name == "drone") missionId = "m2_unknown_signal";
             EditorUtil.SetString(e, "missionId", missionId);
             EditorUtil.SetStrings(e, "activeDuring", during);
+            if (retreat != null) EditorUtil.SetStrings(e, "retreatDuring", retreat);
             EditorUtil.SetString(e, "defeatId", defeatId ?? "");
             EditorUtil.SetRefs(e, "content", content);
             EditorUtil.SetString(e, "messageSender", sender);

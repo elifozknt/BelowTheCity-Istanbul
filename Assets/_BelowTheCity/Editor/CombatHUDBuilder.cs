@@ -48,13 +48,13 @@ namespace BelowTheCity.EditorTools
             rep.rectTransform.offsetMax = new Vector2(-40f, 230f);
             rep.raycastTarget = false;
 
-            // ---- side-job panel (left, mid-height)
-            var job = UIFactory.Panel("SideJobPanel", t, new Color(0.08f, 0.05f, 0.0f, 0.72f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
-                new Vector2(30f, 10f), new Vector2(580f, 150f));
+            // ---- side-job panel (top-left, replaces the story objective while a job runs)
+            var job = UIFactory.Panel("SideJobPanel", t, GameplayHUDBuilder.HudBg, new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(24f, -184f), new Vector2(604f, -24f));   // same place as the story objective: one at a time
             job.raycastTarget = false;
             var title = UIFactory.Text("Title", job.transform, "YAN İŞ", 22f, new Color(1f, 0.8f, 0.25f), TextAlignmentOptions.TopLeft, FontStyles.Bold);
             Stretch(title.rectTransform, new Vector2(0f, 0.62f), Vector2.one, new Vector2(18f, 0f), new Vector2(-110f, -8f));
-            var step = UIFactory.Text("Step", job.transform, "", 21f, UIFactory.TextMain, TextAlignmentOptions.TopLeft);
+            var step = UIFactory.Text("Step", job.transform, "", 26f, UIFactory.TextMain, TextAlignmentOptions.TopLeft);
             Stretch(step.rectTransform, Vector2.zero, new Vector2(1f, 0.64f), new Vector2(18f, 8f), new Vector2(-18f, 0f));
             var timer = UIFactory.Text("Timer", job.transform, "", 30f, new Color(1f, 0.85f, 0.35f), TextAlignmentOptions.TopRight, FontStyles.Bold);
             Stretch(timer.rectTransform, new Vector2(0.7f, 0.6f), Vector2.one, Vector2.zero, new Vector2(-16f, -6f));
@@ -78,13 +78,13 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetRefs(indicator, "pivots", pivots);
             EditorUtil.SetRefs(indicator, "bars", marks);
 
-            var remaining = UIFactory.Text("RemainingEnemies", t, "", 26f, new Color(1f, 0.35f, 0.3f), TextAlignmentOptions.Top, FontStyles.Bold);
-            remaining.rectTransform.anchorMin = new Vector2(0.5f, 1f);
-            remaining.rectTransform.anchorMax = new Vector2(0.5f, 1f);
-            remaining.rectTransform.offsetMin = new Vector2(-220f, -150f);
-            remaining.rectTransform.offsetMax = new Vector2(220f, -112f);
+            var remainingPanel = UIFactory.Panel("RemainingEnemies", t, GameplayHUDBuilder.HudBg, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(-160f, -280f), new Vector2(160f, -236f));
+            remainingPanel.raycastTarget = false;
+            var remaining = UIFactory.Text("Text", remainingPanel.transform, "", 26f, new Color(1f, 0.45f, 0.4f), TextAlignmentOptions.Center, FontStyles.Bold);
+            Stretch(remaining.rectTransform);
             remaining.raycastTarget = false;
-            remaining.gameObject.SetActive(false);
+            remainingPanel.gameObject.SetActive(false);
 
             // PART 10.5: markers for the last gunmen
             var markers = new RectTransform[3];
@@ -117,6 +117,7 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetRef(hud, "jobTimer", timer);
             EditorUtil.SetRef(hud, "reputation", rep);
             EditorUtil.SetRef(hud, "remainingText", remaining);
+            EditorUtil.SetRef(hud, "remainingRoot", remainingPanel.gameObject);
             EditorUtil.SetRefs(hud, "enemyMarkers", markers);
             EditorUtil.SetRefs(hud, "enemyMarkerTexts", markerTexts);
         }

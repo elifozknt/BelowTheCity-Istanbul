@@ -12,6 +12,8 @@ namespace BelowTheCity.Save
         public string checkpointId;
         public Vector3 position;
         public float yaw;
+        /// <summary>Vehicle driven when saving (empty = on foot). position/yaw are then the vehicle's.</summary>
+        public string vehicleId = "";
         public WorldStateData worldState = new WorldStateData();
         public string savedAtUtc;
     }

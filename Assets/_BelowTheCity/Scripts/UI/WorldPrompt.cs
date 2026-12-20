@@ -19,6 +19,10 @@ namespace BelowTheCity.UI
         [SerializeField] private TMP_Text label;
         [SerializeField] private float heightOffset = 0.6f;
 
+        [Tooltip("The text keeps the size it has at this distance from the camera.")]
+        [SerializeField, Min(1f)] private float referenceDistance = 9f;
+
+        private Vector3 baseScale;
         private Transform target;
         private float targetTop;
         private string text;
@@ -27,6 +31,8 @@ namespace BelowTheCity.UI
         private IInteractable focused;
         private Transform focusedTransform;
         private IDrivable nearVehicle;
+
+        private void Awake() => baseScale = worldCanvas.transform.localScale;
 
         private void OnEnable()
         {
@@ -83,7 +89,10 @@ namespace BelowTheCity.UI
             if (cachedCamera == null) cachedCamera = Camera.main;
 
             worldCanvas.transform.position = target.position + Vector3.up * (targetTop + heightOffset);
-            if (cachedCamera != null) worldCanvas.transform.rotation = cachedCamera.transform.rotation;
+            if (cachedCamera == null) return;
+            worldCanvas.transform.rotation = cachedCamera.transform.rotation;
+            float depth = Vector3.Dot(worldCanvas.transform.position - cachedCamera.transform.position, cachedCamera.transform.forward);
+            worldCanvas.transform.localScale = baseScale * Mathf.Clamp(depth / referenceDistance, 0.08f, 1.5f);
         }
     }
 }

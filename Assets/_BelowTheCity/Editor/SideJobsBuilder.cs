@@ -303,23 +303,24 @@ namespace BelowTheCity.EditorTools
             col.size = new Vector3(2.2f, 3f, 2.2f);
             col.center = new Vector3(0f, 1.5f, 0f);
             var visual = EditorUtil.Empty("Visual", root.transform);
-            EditorUtil.Cylinder("Beam", visual.transform, Vector3.zero, 0.35f, 9f, A.M("Job_Beam"), false);
-            EditorUtil.Cylinder("Ring", visual.transform, Vector3.zero, 1.1f, 0.06f, A.M("Job_Beam"), false);
-            var label = BTCAssetFactory.Label3D(visual.transform, "Label", new Vector3(0f, 3.2f, 0f), 3.2f, new Color(1f, 0.85f, 0.3f),
+            var near = EditorUtil.Empty("Near", visual.transform);   // shown close up; from far away the job is a map icon only
+            EditorUtil.Cylinder("Ring", near.transform, Vector3.zero, 1.1f, 0.06f, A.M("Job_Beam"), false);
+            var label = BTCAssetFactory.Label3D(near.transform, "Label", new Vector3(0f, 3.2f, 0f), 3.2f, new Color(1f, 0.85f, 0.3f),
                 $"YAN İŞ\n<size=70%>{job.title}</size>");
             label.fontStyle = TMPro.FontStyles.Bold;
-            var l = EditorUtil.Empty("Light", visual.transform, new Vector3(0f, 2f, 0f)).AddComponent<Light>();
+            var l = EditorUtil.Empty("Light", near.transform, new Vector3(0f, 2f, 0f)).AddComponent<Light>();
             l.type = LightType.Point;
             l.range = 8f;
             l.intensity = 3f;
             l.color = new Color(1f, 0.75f, 0.25f);
             l.shadows = LightShadows.None;
             foreach (var r in visual.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            BTCAssetFactory.AddMapIcon(A, visual.transform, "Icon_Job", 9f, null, false);
+            BTCAssetFactory.AddMapIcon(A, visual.transform, "Icon_Job", 6f, null, false);
 
             var s = root.AddComponent<SideJobStarter>();
             EditorUtil.SetRef(s, "job", job);
             EditorUtil.SetRef(s, "visual", visual);
+            EditorUtil.SetRef(s, "nearVisual", near);
             EditorUtil.SetRef(s, "label", label);
             root.layer = EditorUtil.Layer("Interactable");
             return s;

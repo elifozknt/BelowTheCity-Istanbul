@@ -52,7 +52,8 @@ namespace BelowTheCity.AI
 
         // ---------------- IInteractable ----------------
         public string InteractionPrompt => $"{displayName} ile konuş";
-        public bool CanInteract(GameObject interactor) => !fsm.IsIn(React) && !fsm.IsIn(Interact);
+        public bool CanInteract(GameObject interactor) =>
+            !fsm.IsIn(React) && !fsm.IsIn(Interact) && BelowTheCity.Missions.StoryEncounter.Current == null;   // no small talk in a gunfight
 
         void IInteractable.Interact(GameObject interactor)
         {

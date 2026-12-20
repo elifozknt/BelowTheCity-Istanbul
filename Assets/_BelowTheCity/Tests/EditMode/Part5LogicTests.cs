@@ -126,33 +126,47 @@ namespace BelowTheCity.Tests
     public class ChecklistTests
     {
         [Test]
-        public void MarksDoneCurrentAndNextSteps()
+        public void ShowsOnlyTheCurrentStep()
         {
             var m = ScriptableObject.CreateInstance<MissionDefinition>();
-            m.objectives = new List<ObjectiveDefinition>
-            {
-                new ObjectiveDefinition { description = "A" }, new ObjectiveDefinition { description = "B" }, new ObjectiveDefinition { description = "C" }
-            };
-            string s = MissionHUD.Checklist(m, 1);
-            StringAssert.Contains("A</size>", s);                       // done: soft green, no strike-through
-            StringAssert.DoesNotContain("<s>", s);
-            StringAssert.Contains("<b><size=108%>B</size></b>", s);     // current: big and bold
-            StringAssert.Contains("• C", s);
-            StringAssert.Contains("ADIM 2/3", s);
-            StringAssert.DoesNotContain("alpha", s);
+            foreach (var d in new[] { "FIRST", "SECOND", "THIRD" }) m.objectives.Add(new ObjectiveDefinition { description = d });
+            string s = MissionHUD.CurrentStep(m, 1);
+            StringAssert.Contains("<b>SECOND</b>", s);
+            StringAssert.Contains("Adım 2/3", s);
+            StringAssert.DoesNotContain("FIRST", s);
+            StringAssert.DoesNotContain("THIRD", s);
+            Assert.AreEqual("", MissionHUD.CurrentStep(m, 3));
+            Assert.AreEqual("", MissionHUD.CurrentStep(null, 0));
             Object.DestroyImmediate(m);
         }
 
         [Test]
-        public void LongMissionsShowAWindow()
+        public void TellsThePlayerToGetACarFirst()
         {
             var m = ScriptableObject.CreateInstance<MissionDefinition>();
-            for (int i = 0; i < 8; i++) m.objectives.Add(new ObjectiveDefinition { description = "S" + i });
-            string s = MissionHUD.Checklist(m, 6);
-            StringAssert.Contains("adım tamam", s);
-            StringAssert.DoesNotContain("S0", s);
-            StringAssert.Contains("S6", s);
+            m.objectives.Add(new ObjectiveDefinition { description = "DRIVE", requireVehicle = true });
+            StringAssert.Contains(MissionHUD.NeedVehicleText, MissionHUD.CurrentStep(m, 0, needsVehicle: true));
+            StringAssert.Contains("DRIVE", MissionHUD.CurrentStep(m, 0));
             Object.DestroyImmediate(m);
+        }
+    }
+
+    public class HealthHudTests
+    {
+        [Test]
+        public void FlashGrowsWithDamageButNeverBlinds()
+        {
+            Assert.AreEqual(0f, PlayerStatusHUD.FlashStrength(0f, 150f));
+            Assert.Less(PlayerStatusHUD.FlashStrength(2f, 150f), 0.06f);
+            Assert.Greater(PlayerStatusHUD.FlashStrength(25f, 150f), PlayerStatusHUD.FlashStrength(8f, 150f));
+            Assert.LessOrEqual(PlayerStatusHUD.FlashStrength(1000f, 150f), 0.3f);
+        }
+
+        [Test]
+        public void ColorWarnsAtHalfAndAtAQuarter()
+        {
+            Assert.AreNotEqual(PlayerStatusHUD.HealthColor(1f), PlayerStatusHUD.HealthColor(0.4f));
+            Assert.AreNotEqual(PlayerStatusHUD.HealthColor(0.4f), PlayerStatusHUD.HealthColor(0.1f));
         }
     }
 
