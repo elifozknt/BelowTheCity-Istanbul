@@ -110,6 +110,8 @@ namespace BelowTheCity.Abilities
             if (health != null) health.Invulnerable = true;
             Sfx.Play2D(SoundId.SlowMoWhoosh, 0.45f);
             Changed?.Invoke();
+            var bridge = GetComponentInChildren<PlayerAnimatorBridge>();
+            bool rolled = bridge != null && bridge.PlayRoll();   // Mixamo roll clip if there is one
             Quaternion baseRot = visual != null ? visual.localRotation : Quaternion.identity;
             Vector3 localDir = transform.InverseTransformDirection(dir);
             float t = 0f;
@@ -119,7 +121,7 @@ namespace BelowTheCity.Abilities
                 t += dt;
                 float k = DodgeCurve(t / dodgeTime);
                 cc.Move(dir * (dodgeDistance / dodgeTime) * k * dt);
-                if (visual != null)   // lean into the dash, then come back up
+                if (visual != null && !rolled)   // no roll clip: lean into the dash, then come back up
                     visual.localRotation = baseRot * Quaternion.AngleAxis(Mathf.Sin(Mathf.Clamp01(t / dodgeTime) * Mathf.PI) * 28f,
                         Vector3.Cross(Vector3.up, localDir).normalized);
                 yield return null;

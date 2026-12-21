@@ -13,6 +13,9 @@ namespace BelowTheCity.Player
         private static readonly int GroundedHash = Animator.StringToHash("Grounded");
         private static readonly int JumpHash = Animator.StringToHash("Jump");
         private static readonly int DrivingHash = Animator.StringToHash("Driving");
+        private static readonly int CrouchHash = Animator.StringToHash("Crouch");
+        private static readonly int RollHash = Animator.StringToHash("Roll");
+        private bool hasCrouch, hasRoll, checkedParams;
 
         [SerializeField] private PlayerController player;
         [SerializeField] private Animator animator;
@@ -36,6 +39,30 @@ namespace BelowTheCity.Player
             if (player == null || !HasAnimator) return;
             animator.SetFloat(SpeedHash, player.PlanarSpeed, speedDampTime, Time.deltaTime);
             animator.SetBool(GroundedHash, player.IsGrounded);
+            CheckParams();
+            if (hasCrouch) animator.SetBool(CrouchHash, player.IsCrouching);
+        }
+
+        private void CheckParams()
+        {
+            if (checkedParams) return;
+            checkedParams = true;
+            foreach (var p in animator.parameters)
+            {
+                if (p.nameHash == CrouchHash) hasCrouch = true;
+                if (p.nameHash == RollHash) hasRoll = true;
+            }
+        }
+
+        /// <summary>Plays the Mixamo roll if the controller has one. False: the dodge leans the body by code instead.</summary>
+        public bool PlayRoll()
+        {
+            if (!HasAnimator) return false;
+            CheckParams();
+            if (!hasRoll) return false;
+            foreach (var c in animator.runtimeAnimatorController.animationClips)
+                if (c != null && c.name == "Teacher_roll") { animator.SetTrigger(RollHash); return true; }
+            return false;
         }
 
         private void OnJumped()
@@ -43,7 +70,7 @@ namespace BelowTheCity.Player
             if (HasAnimator) animator.SetTrigger(JumpHash);
         }
 
-        public void SetAnimator(Animator newAnimator) => animator = newAnimator;
+        public void SetAnimator(Animator newAnimator) { animator = newAnimator; checkedParams = false; hasCrouch = hasRoll = false; }
 
         /// <summary>Seated driving pose (the courier stays visible behind the wheel).</summary>
         public void SetDriving(bool driving)

@@ -43,6 +43,7 @@ namespace BelowTheCity.Player
             travelled = 0f;
 
             float radius = (controller.IsSprinting ? sprintRadius : walkRadius) * SurfaceLoudness();
+            if (controller.IsCrouching && controller.Settings != null) radius *= controller.Settings.crouchNoise;
             Emit(radius, NoiseType.Footstep);
         }
 

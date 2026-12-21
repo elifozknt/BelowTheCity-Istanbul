@@ -75,7 +75,7 @@ namespace BelowTheCity.AI
             DistanceToPlayer = distance;
 
             // 1) Range
-            if (distance > viewDistance) return false;
+            if (distance > viewDistance * PlayerLocator.Visibility) return false;   // crouching: seen from closer only
 
             // 2) Vision cone (horizontal angle)
             Vector3 flatTo = new Vector3(toTarget.x, 0f, toTarget.z);

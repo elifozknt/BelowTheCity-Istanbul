@@ -31,5 +31,12 @@ namespace BelowTheCity.Player
         [Range(0f, 0.3f)] public float coyoteTime = 0.12f;
         [Tooltip("A jump pressed this long before landing still fires.")]
         [Range(0f, 0.3f)] public float jumpBufferTime = 0.12f;
+
+        [Header("Crouch / sneak (X)")]
+        [Min(0f)] public float crouchSpeed = 1.3f;
+        [Tooltip("Robots see a crouching player only this far (x their view distance).")]
+        [Range(0.1f, 1f)] public float crouchVisibility = 0.55f;
+        [Tooltip("Footstep noise while crouching (x the walking radius).")]
+        [Range(0f, 1f)] public float crouchNoise = 0.3f;
     }
 }

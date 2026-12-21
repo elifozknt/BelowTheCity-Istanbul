@@ -36,6 +36,9 @@ namespace BelowTheCity.EditorTools
         internal static readonly (string role, string[] keys, bool loop)[] TeacherClipRoles =
         {
             ("jump", new[] { "jump", "fall" }, true),    // first: "Falling Idle" is the jump, not the idle; loops while airborne
+            ("crouchwalk", new[] { "crouched walk", "crouch walk", "sneak" }, true),   // before "walk"
+            ("crouchidle", new[] { "crouch idle", "crouching idle", "crouched idle" }, true),   // before "idle"
+            ("roll", new[] { "roll", "dodge" }, false),
             ("idle", new[] { "idle" }, true),
             ("walk", new[] { "walk" }, true),
             ("run", new[] { "run", "jog" }, true),
@@ -319,7 +322,8 @@ namespace BelowTheCity.EditorTools
                      {
                          ("Speed", AnimatorControllerParameterType.Float), ("Grounded", AnimatorControllerParameterType.Bool),
                          ("Jump", AnimatorControllerParameterType.Trigger), ("Driving", AnimatorControllerParameterType.Bool),
-                         ("Phone", AnimatorControllerParameterType.Bool), ("Cheer", AnimatorControllerParameterType.Trigger)
+                         ("Phone", AnimatorControllerParameterType.Bool), ("Cheer", AnimatorControllerParameterType.Trigger),
+                         ("Crouch", AnimatorControllerParameterType.Bool), ("Roll", AnimatorControllerParameterType.Trigger)
                      })
                 ac.AddParameter(n, t);
 
@@ -356,6 +360,42 @@ namespace BelowTheCity.EditorTools
             land.hasExitTime = false;
             land.duration = 0.15f;
             land.AddCondition(AnimatorConditionMode.If, 0f, "Grounded");
+
+            // X: sneaking. Crouch Idle / Crouched Walking blend by Speed (only when both clips are in the Mixamo folder).
+            if (clips.TryGetValue("crouchidle", out var cIdle) && clips.TryGetValue("crouchwalk", out var cWalk))
+            {
+                var crouch = ac.CreateBlendTreeInController("Crouch", out BlendTree ct, 0);
+                ct.blendType = BlendTreeType.Simple1D;
+                ct.blendParameter = "Speed";
+                ct.useAutomaticThresholds = false;
+                ct.AddChild(cIdle, 0f);
+                ct.AddChild(cWalk, 1.3f);
+                crouch.iKOnFeet = true;
+                var down = loco.AddTransition(crouch);
+                down.hasExitTime = false;
+                down.duration = 0.2f;
+                down.AddCondition(AnimatorConditionMode.If, 0f, "Crouch");
+                var up = crouch.AddTransition(loco);
+                up.hasExitTime = false;
+                up.duration = 0.2f;
+                up.AddCondition(AnimatorConditionMode.IfNot, 0f, "Crouch");
+            }
+
+            // C: dodge roll (plays once, then back to walking)
+            if (clips.TryGetValue("roll", out var rollClip))
+            {
+                var roll = sm.AddState("Roll", new Vector3(320f, -40f, 0f));
+                roll.motion = rollClip;
+                roll.speed = 1.4f;
+                var toRoll = sm.AddAnyStateTransition(roll);
+                toRoll.AddCondition(AnimatorConditionMode.If, 0f, "Roll");
+                toRoll.duration = 0.05f;
+                toRoll.canTransitionToSelf = false;
+                var back = roll.AddTransition(loco);
+                back.hasExitTime = true;
+                back.exitTime = 0.85f;
+                back.duration = 0.15f;
+            }
 
             var drive = sm.AddState("Driving", new Vector3(320f, 160f, 0f));
             drive.motion = clips.TryGetValue("drive", out var d) ? d : clips["idle"];

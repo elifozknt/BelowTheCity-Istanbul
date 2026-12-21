@@ -13,6 +13,8 @@ namespace BelowTheCity.Core
         public static IDrivable Vehicle { get; set; }
 
         public static bool Exists => Player != null;
+        /// <summary>1 = normal; lower while sneaking (robots' view distance is multiplied by it).</summary>
+        public static float Visibility { get; set; } = 1f;
         public static bool IsDriving => Vehicle != null && (Vehicle as Component) != null;
         public static Vector3 Position => Player != null ? Player.position : Vector3.zero;
         public static Transform VehicleTransform => IsDriving ? ((Component)Vehicle).transform : null;
@@ -47,6 +49,7 @@ namespace BelowTheCity.Core
         {
             Player = null;
             Vehicle = null;
+            Visibility = 1f;
         }
     }
 }

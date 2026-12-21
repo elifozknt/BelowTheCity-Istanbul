@@ -42,6 +42,8 @@ namespace BelowTheCity.Player
         public float PlanarSpeed => planarVelocity.magnitude;
         public bool IsGrounded => isGrounded;
         public bool IsSprinting { get; private set; }
+        /// <summary>X toggles sneaking: slow, quiet, harder for robots to see.</summary>
+        public bool IsCrouching { get; private set; }
         /// <summary>PART 8: while aiming, the body faces the camera (strafe) instead of the walking direction.</summary>
         public float? AimYaw { get; set; }
         public PlayerMotorSettings Settings => settings;
@@ -58,19 +60,28 @@ namespace BelowTheCity.Player
 
         private void OnEnable()
         {
-            if (input != null) input.JumpPressed += OnJumpPressed;
+            if (input != null) { input.JumpPressed += OnJumpPressed; input.CrouchPressed += ToggleCrouch; }
             PlayerLocator.Register(transform);   // NPC'ler, GPS, görevler oyuncuyu buradan bulur
         }
 
         private void OnDisable()
         {
-            if (input != null) input.JumpPressed -= OnJumpPressed;
+            if (input != null) { input.JumpPressed -= OnJumpPressed; input.CrouchPressed -= ToggleCrouch; }
+            SetCrouch(false);
             PlayerLocator.Unregister(transform);
         }
 
         // Space'e basıldığı ANI kaydediyoruz; zıplamayı hemen yapmıyoruz.
         // Böylece "jump buffer" yapabiliyoruz (aşağıda 5. adım).
-        private void OnJumpPressed() => lastJumpPressedTime = Time.time;
+        private void OnJumpPressed() { lastJumpPressedTime = Time.time; SetCrouch(false); }
+
+        private void ToggleCrouch() => SetCrouch(!IsCrouching && controlEnabled && isGrounded);
+
+        private void SetCrouch(bool on)
+        {
+            IsCrouching = on;
+            PlayerLocator.Visibility = on && settings != null ? settings.crouchVisibility : 1f;
+        }
 
         private void Update()
         {
@@ -124,7 +135,8 @@ namespace BelowTheCity.Player
             Vector3 direction = cameraYaw * new Vector3(move.x, 0f, move.y);
 
             IsSprinting = input.SprintHeld && move.sqrMagnitude > 0.01f;
-            float speed = IsSprinting ? settings.runSpeed : settings.walkSpeed;
+            if (IsSprinting && IsCrouching) SetCrouch(false);   // Shift stands up and runs
+            float speed = IsSprinting ? settings.runSpeed : IsCrouching ? settings.crouchSpeed : settings.walkSpeed;
 
             // direction'ın uzunluğu = çubuğa ne kadar bastığın (0..1).
             // Gamepad çubuğunu yarım itersen yarım hızla yürürsün.
@@ -246,6 +258,7 @@ namespace BelowTheCity.Player
                 planarVelocity = Vector3.zero;
                 verticalVelocity = 0f;
                 IsSprinting = false;
+                SetCrouch(false);
             }
         }
     }
