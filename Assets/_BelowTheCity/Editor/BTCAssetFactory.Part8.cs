@@ -54,6 +54,8 @@ namespace BelowTheCity.EditorTools
             a.Mat["Tracer"] = Unlit("Tracer", new Color(1f, 0.85f, 0.55f));
             a.Mat["Gun_Metal"] = Lit("Gun_Metal", new Color(0.09f, 0.09f, 0.1f), 0.55f, 0.85f, null);
             a.Mat["Gun_Grip"] = Lit("Gun_Grip", new Color(0.05f, 0.05f, 0.05f), 0.2f, 0f, null);
+            a.Mat["Gun_Steel"] = Lit("Gun_Steel", new Color(0.32f, 0.33f, 0.35f), 0.75f, 1f, null);
+            a.Mat["Gun_Accent"] = Lit("Gun_Accent", new Color(1f, 0.55f, 0.15f), 0.6f, 0f, new Color(4f, 2.2f, 0.6f));
             a.Mat["Pickup_Ammo"] = Lit("Pickup_Ammo", new Color(0.18f, 0.24f, 0.14f), 0.35f, 0.3f, null);
             a.Mat["Pickup_White"] = Lit("Pickup_White", new Color(0.92f, 0.92f, 0.9f), 0.5f, 0f, null);
             a.Mat["Pickup_Red"] = Lit("Pickup_Red", new Color(0.8f, 0.05f, 0.05f), 0.5f, 0f, new Color(2.5f, 0.1f, 0.1f));
@@ -85,49 +87,108 @@ namespace BelowTheCity.EditorTools
             return w;
         }
 
-        /// <summary>Original low-poly pistol / rifle from boxes. Returns the gun root; muzzle at its +Z tip.</summary>
+        /// <summary>
+        /// Original pistol / rifle from boxes and cylinders: two-tone metal, slide serrations, rails, a holo sight
+        /// and light strips ("Accent...") that glow in the chosen look's colour (GunAccent). Muzzle at the +Z tip.
+        /// </summary>
         private static GameObject BuildGun(BTCAssets a, Transform parent, bool rifle, out Transform muzzle)
         {
             var gun = EditorUtil.Empty(rifle ? "Rifle" : "Pistol", parent);
             var metal = a.M("Gun_Metal");
+            var steel = a.M("Gun_Steel");
             var grip = a.M("Gun_Grip");
+            var accent = a.M("Gun_Accent");
+            var t = gun.transform;
+            GameObject Tube(string n, Vector3 c, float diameter, float length, Material m) =>
+                EditorUtil.Prim(PrimitiveType.Cylinder, n, t, c, new Vector3(diameter, length * 0.5f, diameter), m, false, Quaternion.Euler(90f, 0f, 0f));
             if (rifle)
             {
-                EditorUtil.Box("Receiver", gun.transform, new Vector3(0f, 0.02f, 0.12f), new Vector3(0.05f, 0.08f, 0.34f), metal, false);
-                EditorUtil.Box("Barrel", gun.transform, new Vector3(0f, 0.04f, 0.42f), new Vector3(0.025f, 0.025f, 0.3f), metal, false);
-                EditorUtil.Box("Handguard", gun.transform, new Vector3(0f, 0.025f, 0.33f), new Vector3(0.045f, 0.055f, 0.2f), grip, false);
-                EditorUtil.Box("Magazine", gun.transform, new Vector3(0f, -0.07f, 0.16f), new Vector3(0.03f, 0.13f, 0.06f), metal, false,
-                    Quaternion.Euler(12f, 0f, 0f));
-                EditorUtil.Box("Grip", gun.transform, new Vector3(0f, -0.05f, 0.02f), new Vector3(0.03f, 0.1f, 0.04f), grip, false,
+                EditorUtil.Box("Receiver", t, new Vector3(0f, 0.02f, 0.12f), new Vector3(0.05f, 0.08f, 0.34f), metal, false);
+                EditorUtil.Box("Ejection", t, new Vector3(0.026f, 0.035f, 0.14f), new Vector3(0.004f, 0.025f, 0.07f), steel, false);
+                Tube("Barrel", new Vector3(0f, 0.04f, 0.45f), 0.022f, 0.32f, steel);
+                Tube("MuzzleBrake", new Vector3(0f, 0.04f, 0.6f), 0.034f, 0.05f, metal);
+                EditorUtil.Box("Handguard", t, new Vector3(0f, 0.03f, 0.35f), new Vector3(0.05f, 0.06f, 0.22f), grip, false);
+                for (int i = 0; i < 4; i++)   // vent slots
+                    EditorUtil.Box("Vent" + i, t, new Vector3(0.026f, 0.03f, 0.27f + i * 0.05f), new Vector3(0.003f, 0.02f, 0.025f), metal, false);
+                EditorUtil.Box("TopRail", t, new Vector3(0f, 0.067f, 0.2f), new Vector3(0.024f, 0.012f, 0.42f), steel, false);
+                for (int i = 0; i < 8; i++)
+                    EditorUtil.Box("RailTooth" + i, t, new Vector3(0f, 0.076f, 0.02f + i * 0.05f), new Vector3(0.026f, 0.006f, 0.012f), metal, false);
+                // holographic sight: frame + glowing lens
+                EditorUtil.Box("SightBase", t, new Vector3(0f, 0.085f, 0.12f), new Vector3(0.03f, 0.015f, 0.07f), metal, false);
+                EditorUtil.Box("SightFrame", t, new Vector3(0f, 0.115f, 0.14f), new Vector3(0.036f, 0.045f, 0.012f), metal, false);
+                EditorUtil.Box("AccentLens", t, new Vector3(0f, 0.115f, 0.14f), new Vector3(0.026f, 0.032f, 0.004f), accent, false);
+                EditorUtil.Box("Magazine", t, new Vector3(0f, -0.07f, 0.17f), new Vector3(0.03f, 0.13f, 0.06f), metal, false,
+                    Quaternion.Euler(14f, 0f, 0f));
+                EditorUtil.Box("MagBase", t, new Vector3(0f, -0.135f, 0.19f), new Vector3(0.034f, 0.015f, 0.066f), steel, false,
+                    Quaternion.Euler(14f, 0f, 0f));
+                EditorUtil.Box("Grip", t, new Vector3(0f, -0.05f, 0.02f), new Vector3(0.03f, 0.1f, 0.04f), grip, false,
                     Quaternion.Euler(-15f, 0f, 0f));
-                EditorUtil.Box("Stock", gun.transform, new Vector3(0f, 0f, -0.14f), new Vector3(0.04f, 0.09f, 0.2f), grip, false);
-                EditorUtil.Box("Sight", gun.transform, new Vector3(0f, 0.08f, 0.14f), new Vector3(0.02f, 0.03f, 0.08f), metal, false);
+                EditorUtil.Box("TriggerGuard", t, new Vector3(0f, -0.035f, 0.07f), new Vector3(0.008f, 0.008f, 0.06f), metal, false);
+                EditorUtil.Box("Stock", t, new Vector3(0f, 0f, -0.14f), new Vector3(0.04f, 0.08f, 0.2f), grip, false);
+                EditorUtil.Box("ButtPad", t, new Vector3(0f, -0.005f, -0.245f), new Vector3(0.044f, 0.1f, 0.015f), metal, false);
+                EditorUtil.Box("AccentL", t, new Vector3(-0.026f, 0.03f, 0.35f), new Vector3(0.003f, 0.008f, 0.2f), accent, false);
+                EditorUtil.Box("AccentR", t, new Vector3(0.026f, 0.03f, 0.35f), new Vector3(0.003f, 0.008f, 0.2f), accent, false);
+                EditorUtil.Box("AccentStock", t, new Vector3(0.021f, 0.02f, -0.14f), new Vector3(0.003f, 0.006f, 0.16f), accent, false);
             }
             else
             {
-                EditorUtil.Box("Slide", gun.transform, new Vector3(0f, 0.035f, 0.07f), new Vector3(0.03f, 0.035f, 0.18f), metal, false);
-                EditorUtil.Box("Frame", gun.transform, new Vector3(0f, 0.008f, 0.06f), new Vector3(0.028f, 0.02f, 0.15f), grip, false);
-                EditorUtil.Box("Grip", gun.transform, new Vector3(0f, -0.045f, 0.0f), new Vector3(0.03f, 0.1f, 0.045f), grip, false,
+                EditorUtil.Box("Slide", t, new Vector3(0f, 0.035f, 0.07f), new Vector3(0.03f, 0.035f, 0.18f), metal, false);
+                for (int i = 0; i < 5; i++)   // rear slide serrations
+                    EditorUtil.Box("Serration" + i, t, new Vector3(0f, 0.04f, 0.0f + i * 0.011f), new Vector3(0.032f, 0.022f, 0.004f), steel, false);
+                Tube("BarrelTip", new Vector3(0f, 0.035f, 0.163f), 0.014f, 0.012f, steel);
+                EditorUtil.Box("Frame", t, new Vector3(0f, 0.008f, 0.06f), new Vector3(0.028f, 0.02f, 0.15f), grip, false);
+                EditorUtil.Box("Rail", t, new Vector3(0f, -0.004f, 0.11f), new Vector3(0.024f, 0.008f, 0.05f), steel, false);
+                EditorUtil.Box("Grip", t, new Vector3(0f, -0.045f, 0.0f), new Vector3(0.03f, 0.1f, 0.045f), grip, false,
                     Quaternion.Euler(-14f, 0f, 0f));
-                EditorUtil.Box("Trigger", gun.transform, new Vector3(0f, -0.012f, 0.035f), new Vector3(0.008f, 0.02f, 0.03f), metal, false);
+                EditorUtil.Box("GripPanel", t, new Vector3(0.016f, -0.045f, 0.0f), new Vector3(0.003f, 0.07f, 0.03f), steel, false,
+                    Quaternion.Euler(-14f, 0f, 0f));
+                EditorUtil.Box("Trigger", t, new Vector3(0f, -0.012f, 0.035f), new Vector3(0.008f, 0.02f, 0.03f), metal, false);
+                EditorUtil.Box("TriggerGuard", t, new Vector3(0f, -0.024f, 0.045f), new Vector3(0.006f, 0.006f, 0.045f), metal, false);
+                EditorUtil.Box("FrontSight", t, new Vector3(0f, 0.056f, 0.15f), new Vector3(0.006f, 0.008f, 0.008f), accent, false);
+                EditorUtil.Box("AccentL", t, new Vector3(-0.016f, 0.035f, 0.09f), new Vector3(0.002f, 0.006f, 0.1f), accent, false);
+                EditorUtil.Box("AccentR", t, new Vector3(0.016f, 0.035f, 0.09f), new Vector3(0.002f, 0.006f, 0.1f), accent, false);
             }
-            muzzle = EditorUtil.Empty("Muzzle", gun.transform, new Vector3(0f, rifle ? 0.04f : 0.035f, rifle ? 0.58f : 0.17f)).transform;
+            foreach (var r in gun.GetComponentsInChildren<Renderer>()) if (r.name == "FrontSight") r.name = "AccentFrontSight";
+            muzzle = EditorUtil.Empty("Muzzle", t, new Vector3(0f, rifle ? 0.04f : 0.035f, rifle ? 0.63f : 0.17f)).transform;
             foreach (var r in gun.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
+            gun.AddComponent<GunAccent>();
             return gun;
         }
 
-        /// <summary>Sniper rifle: the rifle body with a long barrel and a scope. Muzzle at the new tip.</summary>
+        /// <summary>Sniper rifle: the rifle body with a long fluted barrel, a big scope with glowing lenses and a bipod.</summary>
         private static GameObject BuildSniper(BTCAssets a, Transform parent, out Transform muzzle)
         {
             var gun = BuildGun(a, parent, true, out muzzle);
             gun.name = "Sniper";
+            var t = gun.transform;
             var metal = a.M("Gun_Metal");
-            EditorUtil.Box("LongBarrel", gun.transform, new Vector3(0f, 0.04f, 0.68f), new Vector3(0.02f, 0.02f, 0.3f), metal, false);
-            EditorUtil.Box("Scope", gun.transform, new Vector3(0f, 0.11f, 0.12f), new Vector3(0.035f, 0.035f, 0.2f), metal, false);
-            var mag = gun.transform.Find("Magazine");
+            var steel = a.M("Gun_Steel");
+            var accent = a.M("Gun_Accent");
+            foreach (var n in new[] { "SightBase", "SightFrame", "AccentLens", "MuzzleBrake" })
+            {
+                var c = t.Find(n);
+                if (c != null) Object.DestroyImmediate(c.gameObject);
+            }
+            var mag = t.Find("Magazine");
             if (mag != null) mag.localScale = new Vector3(mag.localScale.x, mag.localScale.y * 0.5f, mag.localScale.z);
+            GameObject Tube(string n, Vector3 c, float d, float l, Material m) =>
+                EditorUtil.Prim(PrimitiveType.Cylinder, n, t, c, new Vector3(d, l * 0.5f, d), m, false, Quaternion.Euler(90f, 0f, 0f));
+            Tube("LongBarrel", new Vector3(0f, 0.04f, 0.74f), 0.02f, 0.32f, steel);
+            Tube("Suppressor", new Vector3(0f, 0.04f, 0.93f), 0.036f, 0.1f, metal);
+            Tube("ScopeTube", new Vector3(0f, 0.125f, 0.12f), 0.034f, 0.26f, metal);
+            Tube("ScopeFront", new Vector3(0f, 0.125f, 0.265f), 0.05f, 0.04f, metal);
+            Tube("ScopeRear", new Vector3(0f, 0.125f, -0.02f), 0.042f, 0.03f, metal);
+            Tube("AccentLensFront", new Vector3(0f, 0.125f, 0.287f), 0.042f, 0.004f, accent);
+            Tube("AccentLensRear", new Vector3(0f, 0.125f, -0.037f), 0.034f, 0.004f, accent);
+            EditorUtil.Box("ScopeRingA", t, new Vector3(0f, 0.095f, 0.05f), new Vector3(0.02f, 0.03f, 0.02f), steel, false);
+            EditorUtil.Box("ScopeRingB", t, new Vector3(0f, 0.095f, 0.2f), new Vector3(0.02f, 0.03f, 0.02f), steel, false);
+            EditorUtil.Box("Turret", t, new Vector3(0f, 0.152f, 0.12f), new Vector3(0.018f, 0.02f, 0.018f), steel, false);
+            EditorUtil.Box("BipodL", t, new Vector3(-0.025f, -0.04f, 0.5f), new Vector3(0.008f, 0.12f, 0.008f), metal, false, Quaternion.Euler(-20f, 0f, 12f));
+            EditorUtil.Box("BipodR", t, new Vector3(0.025f, -0.04f, 0.5f), new Vector3(0.008f, 0.12f, 0.008f), metal, false, Quaternion.Euler(-20f, 0f, -12f));
             foreach (var r in gun.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
-            muzzle.localPosition = new Vector3(0f, 0.04f, 0.84f);
+            muzzle.localPosition = new Vector3(0f, 0.04f, 0.99f);
+            Object.DestroyImmediate(gun.GetComponent<GunAccent>());
+            gun.AddComponent<GunAccent>();   // collect the new strips too
             return gun;
         }
 
