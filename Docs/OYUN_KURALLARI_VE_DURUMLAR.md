@@ -46,6 +46,9 @@ Karakter **MetaPerson Creator** ile yapıldı (Humanoid iskelet). Animasyonlar *
 ### 5 görünüm + 5 silah kaplaması (ana menü ve duraklatma ekranındaki STİL paneli, oyunda L tuşu)
 Silah kaplamaları: Mat siyah, Krom, Altın, Kamuflaj, Neon mor (`GunSkin.cs`, `StylePicker.cs`). Dünya görünümleri: Gün batımı (sahnenin kendi ışığı), Gündüz, Gece, Neon, Sisli sabah. Güneşi, ortam ışığını, sisi, gökyüzünü ve renk ayarını değiştirir. Seçim kaydedilir. Yer altı sahneleri kendi ışığını korur. Silahların ışık şeritleri seçilen görünümün rengine bürünür. Dosyalar: `WorldLook.cs`, `GunAccent.cs`.
 
+### Silah dükkânı (K tuşu ya da Esc → soldaki panel)
+Para birimi **İtibar ★**: yan işler, erzak sandıkları ve her yenilen düşman (+25) verir. Satılanlar: Tüfek 300 ★ (varsa 2 şarjör), Cephane +60 80 ★, El bombası ×2 100 ★, Zırh +50 120 ★, İlk yardım +50 can 100 ★, Altın mermi +%15 hasar 250 ★. Parası yetmeyen buton soluk görünür. Dosya: `WeaponShop.cs`.
+
 ### Silahlar (1 / 2 / 3 tuşları)
 
 Her silah bir **ScriptableObject** (`ScriptableObjects/Combat/WPN_*.asset`). Değerler Inspector'dan değişir.
@@ -116,6 +119,7 @@ Guard (nöbet) → Alert (ses ya da görüş) → Combat (yaklaşıp ateş eder)
 | 3. silah (keskin nişancı) ve 1/2/3 ile değiştirme | Hocanın isteği: tek atış ve 3 atış silahlar | `PlayerWeapon.cs`, `WPN_PlayerSniper.asset` |
 | Detaylı silah modelleri (ray, holografik nişangâh, dürbün, ışık şeritleri) | Silahlar sade kutulardı | `BTCAssetFactory.Part8.cs` (`BuildGun`, `BuildSniper`) |
 | 5 görünüm (gündüz, gece, neon…) | Oyuncu seçip oynayabilsin | `WorldLook.cs`, `GunAccent.cs`, `SettingsMenuController.cs` |
+| Silah dükkânı (K) | Tüfeği ve cephaneyi itibarla satın alabilmek | `WeaponShop.cs`, `PlayerAbilities.cs` (düşman başına +25 ★) |
 | Yumruk (B) | Mermi bitince de dövüşebilmek, sessiz saldırı | `PlayerAbilities.cs`, `PlayerInputReader.cs`, `BTCAssetFactory.Part6Teacher.cs` |
 | Eğilerek gizlice yürüme, yuvarlanma animasyonu | Karaktere işe yarar özellik: 3. bölümde robotlardan saklanmak | `PlayerController.cs`, `NPCPerception.cs`, `PlayerAnimatorBridge.cs` |
 | Canın kendiliğinden dolmasının kaldırılması | Hocanın geri bildirimi | `PlayerHealth.cs` |

@@ -161,7 +161,7 @@ namespace BelowTheCity.Combat
         private void SelectPrimary() => SelectSlot(0);
         private void SelectSecondary()
         {
-            if (!HasSecondary) { GameNotifications.Toast("Tüfek yok — erzak sandıklarında bulabilirsin."); return; }
+            if (!HasSecondary) { GameNotifications.Toast("Tüfek yok — erzak sandığından çıkar ya da K ile dükkândan al."); return; }
             SelectSlot(1);
         }
         private void SelectTertiary() => SelectSlot(2);

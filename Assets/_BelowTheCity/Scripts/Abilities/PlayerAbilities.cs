@@ -81,6 +81,7 @@ namespace BelowTheCity.Abilities
                 input.GrenadePressed += ThrowGrenade;
                 input.PunchPressed += Punch;
                 input.CycleLookPressed += CycleLook;
+                input.ShopPressed += OpenShop;
             }
             if (weapon != null) weapon.HitConfirmed += OnHit;
             EnemyBrain.Killed += OnEnemyKilled;
@@ -95,6 +96,7 @@ namespace BelowTheCity.Abilities
                 input.GrenadePressed -= ThrowGrenade;
                 input.PunchPressed -= Punch;
                 input.CycleLookPressed -= CycleLook;
+                input.ShopPressed -= OpenShop;
             }
             if (weapon != null) weapon.HitConfirmed -= OnHit;
             EnemyBrain.Killed -= OnEnemyKilled;
@@ -112,6 +114,12 @@ namespace BelowTheCity.Abilities
             int next = (BelowTheCity.World.WorldLook.Current + 1) % BelowTheCity.World.WorldLook.Count;
             BelowTheCity.World.WorldLook.Select(next);
             BelowTheCity.Core.GameNotifications.Toast("Görünüm: " + BelowTheCity.World.WorldLook.CurrentName + "  (L ile değiştir)");
+        }
+
+        // K: the pause screen holds the SİLAH DÜKKÂNI panel (left side)
+        private void OpenShop()
+        {
+            if (Playing && GameManager.Instance != null) GameManager.Instance.TogglePause();
         }
 
         // ------------------------------------------------------------ punch
@@ -311,6 +319,7 @@ namespace BelowTheCity.Abilities
         {
             AddFocus(focusPerKill);
             if (health != null && healPerKill > 0f) health.Heal(healPerKill);
+            BelowTheCity.SideJobs.Reputation.Value += 25;   // spent in the SİLAH DÜKKÂNI (K)
         }
 
         private void Update()

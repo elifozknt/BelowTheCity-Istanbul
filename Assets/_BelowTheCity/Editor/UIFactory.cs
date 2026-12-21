@@ -247,6 +247,28 @@ namespace BelowTheCity.EditorTools
             return picker;
         }
 
+        /// <summary>SİLAH DÜKKÂNI panel, left side of the pause screen: wallet, one button per offer, a status line.</summary>
+        public static WeaponShop ShopPanel(Transform parent)
+        {
+            var panel = Panel("ShopPanel", parent, PanelBg, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
+                new Vector2(60f, -380f), new Vector2(580f, 380f));
+            Column(panel.gameObject, 8f, 24, TextAnchor.UpperLeft);
+            Text("Title", panel.transform, "SİLAH DÜKKÂNI", 40f, Accent, TextAlignmentOptions.Left, FontStyles.Bold, 52f);
+            var wallet = Text("Wallet", panel.transform, "İtibar: 0 ★", 28f, new Color(1f, 0.82f, 0.3f), TextAlignmentOptions.Left, FontStyles.Bold, 40f);
+            var buttons = new Button[WeaponShop.Offers.Length];
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                buttons[i] = Button("Offer" + i, panel.transform, WeaponShop.Offers[i].name, 56f);
+                buttons[i].GetComponentInChildren<TMP_Text>().fontSize = 24f;
+            }
+            var status = Text("Status", panel.transform, "", 18f, new Color(1f, 1f, 1f, 0.7f), TextAlignmentOptions.TopLeft, FontStyles.Italic, 70f);
+            var shop = panel.gameObject.AddComponent<WeaponShop>();
+            EditorUtil.SetRefs(shop, "buttons", buttons);
+            EditorUtil.SetRef(shop, "wallet", wallet);
+            EditorUtil.SetRef(shop, "status", status);
+            return shop;
+        }
+
         public static SettingsMenuController SettingsPanel(Transform canvas)
         {
             var panel = Panel("SettingsPanel", canvas, PanelBg, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
