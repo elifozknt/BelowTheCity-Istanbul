@@ -295,7 +295,7 @@ namespace BelowTheCity.EditorTools
             }
         }
 
-        /// <summary>Red lanyard + ID badge and sunglasses pushed up on the hair, attached to bones in the bind pose.</summary>
+        /// <summary>Optional sunglasses on the eyes, attached to the head bone in the bind pose.</summary>
         private static void AddCourierAccessories(BTCAssets a, Transform model)
         {
             var spine2 = FindDeep(model, "Bip01 Spine2");
@@ -306,47 +306,56 @@ namespace BelowTheCity.EditorTools
         }
 
         /// <summary>PART 6: shared by the courier (Rocketbox bones) and the teacher (Humanoid bones).</summary>
-        private static void AddAccessories(BTCAssets a, Transform model, Transform spine2, Transform neck, Transform head)
+        /// <summary>
+        /// Sunglasses worn on the eyes (lenses, bridge, temple arms), grouped under one "Sunglasses" object so
+        /// they can be put on and taken off in game (STİL panel → GÖZLÜK, AccessoryToggle). No lanyard/badge.
+        /// Eye bones are used when the rig has them; otherwise the eyes are estimated from the head bone.
+        /// </summary>
+        private static void AddAccessories(BTCAssets a, Transform model, Transform spine2, Transform neck, Transform head,
+            Transform leftEye = null, Transform rightEye = null)
         {
-
             Vector3 fwd = model.forward, right = model.right, up = model.up;
-            var red = Lit("Courier_Lanyard", new Color(0.62f, 0.06f, 0.07f), 0.25f, 0f, null);
-            var card = Lit("Courier_Badge", new Color(0.93f, 0.93f, 0.92f), 0.55f, 0f, null);
-            var lens = Lit("Courier_Sunglasses", new Color(0.03f, 0.03f, 0.035f), 0.92f, 0.2f, null);
-            var frame = Lit("Courier_Frame", new Color(0.12f, 0.07f, 0.04f), 0.6f, 0.1f, null);
+            var lens = Lit("Courier_Sunglasses", new Color(0.03f, 0.03f, 0.035f), 0.95f, 0.3f, null);
+            var frame = Lit("Courier_Frame", new Color(0.08f, 0.06f, 0.05f), 0.7f, 0.4f, null);
 
-            GameObject Part(string name, Transform bone, Vector3 worldPos, Vector3 size, Material m, Quaternion rot)
+            Vector3 eyes;
+            float spread;
+            if (leftEye != null && rightEye != null)
             {
-                var go = EditorUtil.Box(name, model, Vector3.zero, size, m, false);
+                eyes = (leftEye.position + rightEye.position) * 0.5f;
+                spread = Mathf.Clamp(Vector3.Distance(leftEye.position, rightEye.position) * 0.5f, 0.026f, 0.04f);
+            }
+            else
+            {
+                eyes = head.position + up * 0.085f + fwd * 0.085f;   // estimate: eye line ~8.5 cm above and in front of the head bone
+                spread = 0.032f;
+            }
+            Vector3 c = eyes + fwd * 0.03f;   // lenses just in front of the eyes
+
+            var group = new GameObject("Sunglasses");
+            group.transform.SetPositionAndRotation(c, Quaternion.LookRotation(fwd, up));
+            group.transform.SetParent(head, true);
+
+            void Part(string name, Vector3 worldPos, Vector3 size, Material m, Quaternion rot)
+            {
+                var go = EditorUtil.Box(name, group.transform, Vector3.zero, size, m, false);
                 go.transform.position = worldPos;
                 go.transform.rotation = rot;
-                go.transform.SetParent(bone, true);
                 go.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
-                return go;
             }
 
-            // lanyard: two straps from the sides of the neck down to the badge on the chest
-            Vector3 n = neck.position, s = spine2.position;
-            Vector3 badge = new Vector3(n.x, s.y + (n.y - s.y) * 0.05f, n.z) + fwd * 0.155f + right * 0.03f;
-            foreach (float side in new[] { -1f, 1f })
+            var face = Quaternion.LookRotation(fwd, up);
+            Part("Lens_L", c - right * spread, new Vector3(0.05f, 0.034f, 0.005f), lens, face);
+            Part("Lens_R", c + right * spread, new Vector3(0.05f, 0.034f, 0.005f), lens, face);
+            Part("Bridge", c + up * 0.01f, new Vector3(spread * 2f + 0.05f, 0.006f, 0.007f), frame, face);
+            foreach (float side in new[] { -1f, 1f })   // temple arms back to the ears
             {
-                Vector3 top = n + right * (0.065f * side) + fwd * 0.07f + up * 0.02f;
-                Vector3 bottom = badge + up * 0.06f + right * (0.012f * side);
-                Vector3 mid = (top + bottom) * 0.5f;
-                var dir = bottom - top;
-                Part("Lanyard_" + (side < 0 ? "L" : "R"), spine2, mid, new Vector3(0.018f, dir.magnitude, 0.004f), red,
-                    Quaternion.LookRotation(fwd, -dir.normalized));
+                Vector3 hinge = c + right * side * (spread + 0.027f) + up * 0.01f;
+                Part("Arm_" + (side < 0 ? "L" : "R"), hinge - fwd * 0.055f, new Vector3(0.005f, 0.006f, 0.11f), frame, face);
             }
-            Part("Badge", spine2, badge, new Vector3(0.065f, 0.09f, 0.006f), card, Quaternion.LookRotation(fwd, up));
-            Part("Badge_Stripe", spine2, badge + up * 0.032f + fwd * 0.004f, new Vector3(0.066f, 0.022f, 0.002f), red, Quaternion.LookRotation(fwd, up));
 
-            // sunglasses resting on the hair above the forehead
-            Vector3 h = head.position;
-            Vector3 c = h + up * 0.15f + fwd * 0.115f;   // measured: forehead/hairline surface ~0.11 m in front of the head bone at +0.15 m
-            var tilt = Quaternion.LookRotation(fwd, up) * Quaternion.Euler(-35f, 0f, 0f);
-            Part("Sunglasses_L", head, c - right * 0.034f, new Vector3(0.055f, 0.038f, 0.006f), lens, tilt);
-            Part("Sunglasses_R", head, c + right * 0.034f, new Vector3(0.055f, 0.038f, 0.006f), lens, tilt);
-            Part("Sunglasses_Bridge", head, c + up * 0.012f, new Vector3(0.13f, 0.007f, 0.007f), frame, tilt);
+            var toggle = model.gameObject.AddComponent<BelowTheCity.Character.AccessoryToggle>();
+            EditorUtil.SetRef(toggle, "glasses", group);
         }
 
         private static Transform FindDeep(Transform t, string name)

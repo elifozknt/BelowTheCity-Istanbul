@@ -14,6 +14,8 @@ namespace BelowTheCity.UI
         [SerializeField] private Button[] lookButtons;
         [SerializeField] private Button[] skinButtons;
         [SerializeField] private TMP_Text summary;
+        [Tooltip("Puts the hero's sunglasses on / takes them off (AccessoryToggle).")]
+        [SerializeField] private Button glassesButton;
 
         private static readonly Color Selected = new Color(1f, 0.45f, 0.62f, 0.55f);
         private static readonly Color Normal = new Color(1f, 1f, 1f, 0.08f);
@@ -32,6 +34,16 @@ namespace BelowTheCity.UI
             }
         }
 
+        private void Start()
+        {
+            if (glassesButton != null)
+                glassesButton.onClick.AddListener(() =>
+                {
+                    BelowTheCity.Character.AccessoryToggle.GlassesOn = !BelowTheCity.Character.AccessoryToggle.GlassesOn;
+                    Refresh();
+                });
+        }
+
         private void OnEnable()
         {
             WorldLook.Changed += OnChanged;
@@ -46,6 +58,13 @@ namespace BelowTheCity.UI
         {
             Paint(lookButtons, WorldLook.Current);
             Paint(skinButtons, GunSkin.Current);
+            if (glassesButton != null)
+            {
+                bool on = BelowTheCity.Character.AccessoryToggle.GlassesOn;
+                var label = glassesButton.GetComponentInChildren<TMP_Text>();
+                if (label != null) label.text = on ? "Gözlük: takılı  (çıkar)" : "Gözlük: yok  (tak)";
+                if (glassesButton.targetGraphic != null) glassesButton.targetGraphic.color = on ? Selected : Normal;
+            }
             if (summary != null) summary.text = $"Görünüm: {WorldLook.CurrentName}   •   Silah: {GunSkin.CurrentName}";
         }
 
