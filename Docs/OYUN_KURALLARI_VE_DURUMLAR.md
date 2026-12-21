@@ -21,7 +21,7 @@ Karakter **MetaPerson Creator** ile yapıldı (Humanoid iskelet). Animasyonlar *
 | Havada yön verme | Space + W | Havada ivme 10 m/s² (yerde 20). Inspector'dan ayarlanır: `SO_PlayerMotor` → Air Acceleration. | `SO_PlayerMotor.asset` |
 | Eğilme (gizlice yürüme) | X | Yavaş (1,3 m/s), ayak sesi %30, robotlar seni görüş mesafelerinin sadece %55'inden görür. Shift ya da Space ayağa kaldırır. Mixamo "Crouched Walking" + "Crouch Idle" varsa onlar oynar. | `PlayerController.cs` (`SetCrouch`), `NPCPerception.cs` satır 78, `SO_PlayerMotor` |
 | Yuvarlanma | C | Kısa sürede hızlı kaçış, o sırada hasar almaz. Mixamo yuvarlanma klibi varsa o oynar, yoksa gövde kodla eğilir. | `PlayerAbilities.cs` (`DodgeRoutine`), `PlayerAnimatorBridge.PlayRoll` |
-| Yumruk | B | Mermi harcamaz, yakın mesafe (1,6 m), 35 hasar: bir muhafız 3 yumrukta düşer. Silahtan çok daha sessiz (6 m). Mixamo "Cross Punch" klibi oynar. | `PlayerAbilities.cs` (`PunchRoutine`), `PlayerAnimatorBridge.PlayPunch` |
+| Yumruk | B | Mermi harcamaz, yakın mesafe (1,6 m), 35 hasar: bir muhafız 3 yumrukta düşer. Silahtan çok daha sessiz (6 m). Mixamo "Cross Punch" klibi oynar. Vurulan geri savrulur; siviller bağırıp kaçar (canları yok, ölmezler). | `PlayerAbilities.cs` (`PunchRoutine`), `PlayerAnimatorBridge.PlayPunch` |
 | Nişan alma | Sağ tık | Kollar kodla silaha doğru bükülür (iki kemikli IK). | `ArmAim.cs` |
 | Araba sürme | F | Oturma pozu kodla kurulur: kalça koltuğa, eller direksiyona, ayaklar pedala. | `SeatedPose.cs` |
 | Kol ve bacak açıklığı | — | Mixamo yürüyüşü ince bir manken için yapılmış. Kollar gövdeye sürtmesin diye 9°, ayaklar çarpışmasın diye 2° açılır. Inspector'dan ayarlanır. | `LimbSpacing.cs` |
@@ -43,8 +43,8 @@ Karakter **MetaPerson Creator** ile yapıldı (Humanoid iskelet). Animasyonlar *
 | Ateş etmek ses çıkarır | Siviller kaçar, bekçiler bakmaya gelir | `WeaponDefinition` → noiseRadius |
 | Hızlı araba | 18 km/s üstü ve 9 m'den yakınsa siviller kaçar | `SO_Civilian` |
 
-### 5 görünüm (Ayarlar → GÖRÜNÜM)
-Gün batımı (sahnenin kendi ışığı), Gündüz, Gece, Neon, Sisli sabah. Güneşi, ortam ışığını, sisi, gökyüzünü ve renk ayarını değiştirir. Seçim kaydedilir. Yer altı sahneleri kendi ışığını korur. Silahların ışık şeritleri seçilen görünümün rengine bürünür. Dosyalar: `WorldLook.cs`, `GunAccent.cs`.
+### 5 görünüm + 5 silah kaplaması (ana menü ve duraklatma ekranındaki STİL paneli, oyunda L tuşu)
+Silah kaplamaları: Mat siyah, Krom, Altın, Kamuflaj, Neon mor (`GunSkin.cs`, `StylePicker.cs`). Dünya görünümleri: Gün batımı (sahnenin kendi ışığı), Gündüz, Gece, Neon, Sisli sabah. Güneşi, ortam ışığını, sisi, gökyüzünü ve renk ayarını değiştirir. Seçim kaydedilir. Yer altı sahneleri kendi ışığını korur. Silahların ışık şeritleri seçilen görünümün rengine bürünür. Dosyalar: `WorldLook.cs`, `GunAccent.cs`.
 
 ### Silahlar (1 / 2 / 3 tuşları)
 

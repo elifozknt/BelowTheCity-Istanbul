@@ -63,7 +63,8 @@ Detailed steps: `Docs/SETUP_PART1.md` … `Docs/SETUP_PART10.md`
 | Weapon: pistol / rifle / sniper | 1 / 2 / 3 | D-pad → |
 | Crouch (sneak) / dodge roll | X / C | — |
 | Punch (no ammo, quiet) | B | — |
-| Look: sunset / day / night / neon / fog | Settings → GÖRÜNÜM | — |
+| Look: sunset / day / night / neon / fog | L, or the STİL panel on the main menu and pause screen | — |
+| Gun finish: black / chrome / gold / camo / neon | STİL panel | — |
 | Shoot from vehicle | Left click | RB |
 | Dodge / Focus / Grenade | C / V / G | R3 / D-pad left / LB |
 | Weapon 1-2 | 1 / 2 | D-pad right |

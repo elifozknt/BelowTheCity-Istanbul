@@ -216,6 +216,37 @@ namespace BelowTheCity.EditorTools
 
         // ---------------- Composite panels shared by both scenes ----------------
 
+        /// <summary>STİL panel: five world looks and five gun finishes as big buttons, right side of the screen.</summary>
+        public static StylePicker StylePanel(Transform parent)
+        {
+            var panel = Panel("StylePanel", parent, PanelBg, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
+                new Vector2(-520f, -430f), new Vector2(-60f, 430f));
+            Column(panel.gameObject, 6f, 24, TextAnchor.UpperLeft);
+            Text("Title", panel.transform, "STİL", 40f, Accent, TextAlignmentOptions.Left, FontStyles.Bold, 52f);
+            Text("LookHeader", panel.transform, "DÜNYA GÖRÜNÜMÜ", 22f, Accent2, TextAlignmentOptions.Left, FontStyles.Bold, 32f);
+            string[] looks = { "Gün batımı", "Gündüz", "Gece", "Neon", "Sisli sabah" };
+            var lookButtons = new Button[looks.Length];
+            for (int i = 0; i < looks.Length; i++)
+            {
+                lookButtons[i] = Button("Look" + i, panel.transform, looks[i], 50f);
+                lookButtons[i].GetComponentInChildren<TMP_Text>().fontSize = 24f;
+            }
+            Text("SkinHeader", panel.transform, "SİLAH KAPLAMASI", 22f, Accent2, TextAlignmentOptions.Left, FontStyles.Bold, 40f);
+            string[] skins = { "Mat siyah", "Krom", "Altın", "Kamuflaj", "Neon mor" };
+            var skinButtons = new Button[skins.Length];
+            for (int i = 0; i < skins.Length; i++)
+            {
+                skinButtons[i] = Button("Skin" + i, panel.transform, skins[i], 50f);
+                skinButtons[i].GetComponentInChildren<TMP_Text>().fontSize = 24f;
+            }
+            var summary = Text("Summary", panel.transform, "", 18f, new Color(1f, 1f, 1f, 0.6f), TextAlignmentOptions.Left, FontStyles.Italic, 34f);
+            var picker = panel.gameObject.AddComponent<StylePicker>();
+            EditorUtil.SetRefs(picker, "lookButtons", lookButtons);
+            EditorUtil.SetRefs(picker, "skinButtons", skinButtons);
+            EditorUtil.SetRef(picker, "summary", summary);
+            return picker;
+        }
+
         public static SettingsMenuController SettingsPanel(Transform canvas)
         {
             var panel = Panel("SettingsPanel", canvas, PanelBg, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),

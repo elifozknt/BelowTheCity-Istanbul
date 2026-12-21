@@ -51,6 +51,7 @@ namespace BelowTheCity.EditorTools
             var chapterMenu = ChapterBuilder.BuildChapterMenu(t, main.transform);   // PART 5
             UIFactory.Text("Build", main.transform, "v1.0 • 5 bölüm", 18f, new Color(1f, 1f, 1f, 0.45f), TextAlignmentOptions.Left, FontStyles.Normal, 40f);
 
+            UIFactory.StylePanel(t);   // world look + gun finish, always visible on the menu
             var settings = UIFactory.SettingsPanel(t);
 
             var creditsPanel = UIFactory.Panel("CreditsPanel", t, UIFactory.PanelBg, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
