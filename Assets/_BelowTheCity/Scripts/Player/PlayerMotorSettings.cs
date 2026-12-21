@@ -14,7 +14,7 @@ namespace BelowTheCity.Player
         [Tooltip("How fast planar velocity reaches the target speed on the ground (m/s^2).")]
         [Min(0f)] public float groundAcceleration = 20f;
         [Tooltip("Same, but while airborne (lower = less air control).")]
-        [Min(0f)] public float airAcceleration = 4f;
+        [Min(0f)] public float airAcceleration = 10f;
         [Tooltip("Seconds to turn toward the movement direction.")]
         [Range(0.01f, 0.5f)] public float rotationSmoothTime = 0.1f;
 

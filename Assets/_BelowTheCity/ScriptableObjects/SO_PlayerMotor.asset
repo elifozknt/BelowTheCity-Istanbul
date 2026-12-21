@@ -15,7 +15,7 @@ MonoBehaviour:
   walkSpeed: 1.9
   runSpeed: 6.2
   groundAcceleration: 20
-  airAcceleration: 4
+  airAcceleration: 10
   rotationSmoothTime: 0.1
   jumpHeight: 1.2
   gravity: -20
