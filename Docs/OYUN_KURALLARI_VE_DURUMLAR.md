@@ -1,0 +1,117 @@
+# Oyun kuralları, durumlar ve kim ne yaptı
+
+Bu belge, hocanın demoda sorduğu dört soruya cevap verir:
+1. Ana karakter nasıl hareket ediyor?
+2. Oyunun kuralları neler?
+3. Hangi durumlar (state) var, birinden diğerine nasıl geçiliyor?
+4. Hangi kısımları kim yaptı?
+
+Satır ve dosya adları, kodda nereye bakılacağını gösterir.
+
+---
+
+## 1. Ana karakterin hareketleri (Ahmet Hoca)
+
+Karakter **MetaPerson Creator** ile yapıldı (Humanoid iskelet). Animasyonlar **Mixamo**'dan alındı. Hareketi kod yapar, animasyon sadece görüntüdür.
+
+| Hareket | Tuş | Nasıl çalışıyor | Dosya |
+|---|---|---|---|
+| Durma / yürüme / koşma | WASD, Shift | Animator **blend tree**: `Speed` parametresi 0 → Idle, 1,9 m/s → Walking, 6,2 m/s → Running. Hız, karakterin gerçek hızından gelir, kayma olmaz. | `BTCAssetFactory.Part6Teacher.cs` (`CreateTeacherController`), `PlayerAnimatorBridge.cs` |
+| Zıplama | Space | `Jump` tetikleyicisi → **Airborne** durumu (Mixamo "Falling Idle"). Yere inince `Grounded` → yürümeye döner. Coyote time ve jump buffer: kenardan düştükten 0,12 sn sonra bile zıplanır. | `PlayerController.cs` (`HandleJumpAndGravity`) |
+| Havada yön verme | Space + W | Havada ivme 10 m/s² (yerde 20). Inspector'dan ayarlanır: `SO_PlayerMotor` → Air Acceleration. | `SO_PlayerMotor.asset` |
+| Nişan alma | Sağ tık | Kollar kodla silaha doğru bükülür (iki kemikli IK). | `ArmAim.cs` |
+| Araba sürme | F | Oturma pozu kodla kurulur: kalça koltuğa, eller direksiyona, ayaklar pedala. | `SeatedPose.cs` |
+| Kol ve bacak açıklığı | — | Mixamo yürüyüşü ince bir manken için yapılmış. Kollar gövdeye sürtmesin diye 9°, ayaklar çarpışmasın diye 2° açılır. Inspector'dan ayarlanır. | `LimbSpacing.cs` |
+
+**Paytak yürüme neden oldu, nasıl düzeldi:** MetaPerson modelinde bacaklar hafif açık, ayak uçları 22° dışa dönüktü. Unity bunu "normal duruş" sandığı için her animasyonu ördek yürüyüşüyle oynattı. Kurulum artık modelin dinlenme pozunda bacakları düz, ayak uçlarını önde kaydediyor (`StraightenTeacherLegs`).
+
+---
+
+## 2. Oyunun kuralları
+
+| Kural | Değer | Nereden ayarlanır |
+|---|---|---|
+| Oyuncunun canı | 150 | `PlayerHealth` (Inspector) |
+| Can **kendiliğinden dolmaz**. İlk yardım çantası (+40), erzak sandığı ödülü ya da yeniden başlama doldurur. | regenPerSecond = 0 | `PlayerHealth` |
+| Robot yakalarsa | 100 hasar (çoğu zaman yakalanma = Game Over) | `SO_Sentinel` → captureDamage |
+| Yüksekten düşme | Hız eşiğini aşarsa hasar | `PlayerHealth` |
+| Boğaz'a düşme | Ölüm | `PlayerHealth` → killHeight |
+| 5. bölüm kaçışı | 150 saniye | Görev verisi |
+| Ateş etmek ses çıkarır | Siviller kaçar, bekçiler bakmaya gelir | `WeaponDefinition` → noiseRadius |
+| Hızlı araba | 18 km/s üstü ve 9 m'den yakınsa siviller kaçar | `SO_Civilian` |
+
+### Silahlar (1 / 2 / 3 tuşları)
+
+Her silah bir **ScriptableObject** (`ScriptableObjects/Combat/WPN_*.asset`). Değerler Inspector'dan değişir.
+
+| Tuş | Silah | Hasar | Bekçi (100 can) | Paralı asker (140 can) | Özellik |
+|---|---|---|---|---|---|
+| 1 | Tabanca | 34 | **3 atış** | 5 atış | Başta var. Mermi bitince yavaşça yedek bulur. |
+| 2 | Tüfek | 24 | 5 atış (otomatik) | 6 atış | Erzak sandığından çıkar. |
+| 3 | Keskin nişancı tüfeği | 150 | **Tek atış** | **Tek atış** | Başta var. Yavaş (1,1 sn), şarjörde 5 mermi. |
+
+Kafaya isabet 2,5 kat hasar verir. Menzilin son %40'ında hasar yarıya kadar düşer (`CombatMath.Falloff`).
+
+---
+
+## 3. Durumlar (State Machine)
+
+### Oyunun genel durumu: `GameStateMachine.cs`
+
+```
+Boot → MainMenu → Loading → Playing ⇄ Paused
+                              Playing → GameOver → Loading (tekrar dene)
+                              Playing → Victory  → Loading (ana menü)
+```
+Kural tablosu `GameStateMachine.cs` satır 36–43'te. Örnek: oyun bittiyse (GameOver) duraklatma açılamaz, sadece yeniden yüklenir. Tek yönetici `GameManager` olduğu için menüler kendi başına durum değiştiremez.
+
+### Nöbetçi robot (Sentinel): `SentinelStates.cs`, 9 durum
+
+| Durum | Ne yapar | Ne zaman çıkar |
+|---|---|---|
+| Idle | Bekler | Kısa süre sonra devriyeye |
+| Patrol | Noktalar arasında dolaşır | Ses duyarsa → Investigate, görürse şüphe dolar |
+| Investigate | Sesin geldiği yere gider | Bir şey bulamazsa → Search |
+| Chase | Oyuncuyu kovalar (4,8 m/s) | Yaklaşırsa → Capture, kaybederse → Search |
+| Capture | 1,5 m'de 0,7 sn kalırsa yakalar | 100 hasar |
+| Search | Son görülen yerin etrafını arar | Bulamazsa → Return |
+| Return | Devriye yoluna döner | → Patrol |
+| Stunned | Ateş edilirse 12 sn kapanır (sadece District Zero) | Süre bitince → Search |
+| Offline | Enerji hattı kesilince kapanır | Hat gelince → Idle |
+
+**Görme:** menzil 13 m + açı 95° + **Raycast** (arada duvar varsa görmez): `NPCPerception.cs` satır 78, 83, 86. **Şüphe ölçeri:** görünce saniyede 0,9 dolar, görmeyince 0,25 azalır. %100 olunca Chase başlar. **Duyma:** `NoiseSystem` (ayak sesi, araba, silah). **Haber verme:** kovalamaya başlayan robot 25 m içindeki robotlara haber verir (`SentinelBrain.cs` satır 222, `alertRadius`).
+
+### Sivil: `CivilianStates.cs`, 6 durum
+Idle → Wander (dolaşır) → Observe (merakla bakar) → React (silah ya da hızlı araba görünce kaçar) → Return (sakinleşip yerine döner). Interact: görev konuşması.
+
+### Mender (dost robot): `MenderStates.cs`, 6 durum
+Idle → Follow (oyuncuyu izler) → Navigate (hatta gider) → Repair (7 sn onarır, robotlar onu rahatsız eder) → Recharge.
+
+### Silahlı düşman: `EnemyBrain.cs`, 4 durum
+Guard (nöbet) → Alert (ses ya da görüş) → Combat (yaklaşıp ateş eder) → Dead (cephane bırakır).
+
+---
+
+## 4. Kim ne yaptı
+
+> **Not:** Bu bölüm dürüst olmalı. Hoca "anlatamadığın kısım sıfır puan" diyor. Kod yapay zekâ ile yazıldıysa bu söylenmeli ve anlatılabilmeli. Şartname yapay zekâ kodunu "anladığın sürece" kabul ediyor, ama "oyun kodu, özellikle NPC/AI mantığı senin olmalı" da diyor. Bu konuyu hocaya açıkça sorun.
+
+### Temel oyun (ilk sürüm)
+- Hikâye, 5 bölüm ve görev akışı
+- İstanbul / Metro / District Zero sahneleri
+- NPC türleri ve durum makineleri (Sentinel, sivil, Mender, silahlı düşman)
+- Araba sürme, sesler, menüler, kurulum araçları
+
+### Sonradan eklenenler ve düzeltmeler (Claude yapay zekâ desteğiyle yazıldı, anlaşılıp oyunda test edildi)
+| Ne | Neden | Dosya |
+|---|---|---|
+| Ahmet Hoca karakteri (MetaPerson + Mixamo kurulumu) | Ana karakter hocaya benzesin | `BTCAssetFactory.Part6Teacher.cs` |
+| Paytak yürüme düzeltmesi (dinlenme pozu + kol/bacak açıklığı) | Animasyon Mixamo'da düzgün, oyunda bozuktu | `Part6Teacher.cs` → `StraightenTeacherLegs`, `LimbSpacing.cs` |
+| 3. silah (keskin nişancı) ve 1/2/3 ile değiştirme | Hocanın isteği: tek atış ve 3 atış silahlar | `PlayerWeapon.cs`, `WPN_PlayerSniper.asset` |
+| Canın kendiliğinden dolmasının kaldırılması | Hocanın geri bildirimi | `PlayerHealth.cs` |
+| Havada yön kontrolü | Space + W ile ileri gitmiyordu | `SO_PlayerMotor.asset` |
+| Arabada oturma pozu, arabadan ateş | Kafa tavandan çıkıyordu, atış yönü belli değildi | `SeatedPose.cs`, `DriveBy.cs` |
+| Hız göstergesi düzeltmesi | Bağlantı kopuktu, görünmüyordu | `BTCAssetFactory.cs` |
+| Robotların ateşle kapanması (stun), asansör, ışıklar | 3. ve 4. bölüm oynanabilirliği | `SentinelStates.cs`, `MovingPlatform.cs` |
+
+*(Bu listeyi kendi bildiğin gerçek duruma göre düzelt. Bir satırı sen yazmadıysan "ben yaptım" deme.)*

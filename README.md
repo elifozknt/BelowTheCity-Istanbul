@@ -60,6 +60,7 @@ Detailed steps: `Docs/SETUP_PART1.md` … `Docs/SETUP_PART10.md`
 | Run / jump | Shift / Space | Left stick press / A |
 | Enter–exit vehicle | F | Y |
 | Aim / fire / reload | Right click / Left click / R | LT / RT / B |
+| Weapon: pistol / rifle / sniper | 1 / 2 / 3 | D-pad → |
 | Shoot from vehicle | Left click | RB |
 | Dodge / Focus / Grenade | C / V / G | R3 / D-pad left / LB |
 | Weapon 1-2 | 1 / 2 | D-pad right |
@@ -95,6 +96,9 @@ Full table and honest status: `Docs/RUBRIC_CHECKLIST.md`
 - Design: `Docs/ARCHITECTURE.md` · `Docs/GDD.md`
 - Submission: `Docs/VIDEO_PLAN.md` · `Docs/DEMO_QA.md` · `Docs/ASSET_CREDITS.md` · `Docs/STUDENT_GUIDE_PART1.md` · `PROGRESS.md`
 - Tools: `tools/gen_textures.py`, `tools/gen_audio.py`, `tools/gen_inputactions.py`, `tools/compilecheck/`
+
+## Rules, state machines, who made what
+Main character movement, game rules, weapons (one-shot sniper, three-shot pistol), every state machine and the contribution list: `Docs/OYUN_KURALLARI_VE_DURUMLAR.md` (Turkish).
 
 ## Credits
 - Characters and their animations: Microsoft Rocketbox Avatar Library (MIT, © 2020 Microsoft).
