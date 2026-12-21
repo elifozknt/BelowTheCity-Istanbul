@@ -1,0 +1,206 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7175414451008556831
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8517523117729845856}
+  - component: {fileID: 1453060253218341431}
+  - component: {fileID: 5953861658759307652}
+  - component: {fileID: 8841241192029487966}
+  - component: {fileID: 2334287092783951543}
+  - component: {fileID: 2360286261888155244}
+  - component: {fileID: 1734757964751848334}
+  - component: {fileID: 3451005804114281584}
+  - component: {fileID: 2364877084089372810}
+  - component: {fileID: 3064915844507659549}
+  - component: {fileID: 9186688654726802509}
+  - component: {fileID: 7771969490710576625}
+  m_Layer: 0
+  m_Name: BTC_Bootstrap
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8517523117729845856
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7175414451008556831}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1453060253218341431
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7175414451008556831}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a667874541146348a4ad15c5b9928b0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BelowTheCity.Runtime::BelowTheCity.Core.GameManager
+  mainMenuScene: BTC_MainMenu
+  firstGameplayScene: BTC_Istanbul
+  inputActions: {fileID: -944628639613478452, guid: f8d97bdd8b151ef43a60f7d2cb1e55db, type: 3}
+  pauseActionPath: Global/Pause
+  playerDiedChannel: {fileID: 11400000, guid: 6e6bae2fc0f68364b92f9f30a726b48a, type: 2}
+  victoryChannel: {fileID: 11400000, guid: f2b01109908af144ba13880bac933ecc, type: 2}
+--- !u!114 &5953861658759307652
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7175414451008556831}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a4060d0c8530b64eb2c76f8c2d44c4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BelowTheCity.Runtime::BelowTheCity.Core.WorldStateManager
+  energyNodesRequired: 3
+--- !u!114 &8841241192029487966
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7175414451008556831}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ec7178f32f44e746bd06c6490cb0214, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BelowTheCity.Runtime::BelowTheCity.Save.SaveManager
+  fileName: btc_save_0.json
+--- !u!114 &2334287092783951543
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7175414451008556831}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3441cfe6a31f1744db7950e96299c24b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BelowTheCity.Runtime::BelowTheCity.Core.SceneTransitionManager
+  fadeDuration: 0.6
+  fadeColor: {r: 0, g: 0, b: 0, a: 1}
+--- !u!114 &2360286261888155244
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7175414451008556831}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ca4c780270a09b4c812c1f132a7684f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BelowTheCity.Runtime::BelowTheCity.Audio.AudioManager
+  mixer: {fileID: 0}
+  musicGroup: {fileID: 0}
+  sfxGroup: {fileID: 0}
+  environmentGroup: {fileID: 0}
+  defaultVolume: 0.8
+  musicCrossfade: 1.5
+  sfxVoices: 16
+  musicLevel: 0.55
+  ambienceLevel: 0.5
+--- !u!114 &1734757964751848334
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7175414451008556831}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31a928ced7bba3741a435aa386cef11f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BelowTheCity.Runtime::BelowTheCity.Missions.MissionManager
+  database: {fileID: 11400000, guid: 16d1c9c7a661ab642872cac4b0cfc6a3, type: 2}
+  autosaveOnMissionComplete: 1
+--- !u!114 &3451005804114281584
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7175414451008556831}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2394bdcf07bea2f4f9db4fabc69aa802, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BelowTheCity.Runtime::BelowTheCity.Core.CampaignEnding
+  victoryChannel: {fileID: 11400000, guid: f2b01109908af144ba13880bac933ecc, type: 2}
+  delay: 6
+  finalMessage: "\u015Eehir uyand\u0131. Yer alt\u0131ndaki enerji art\u0131k \u0130stanbul'u
+    besliyor. Every city has another city beneath it."
+--- !u!114 &2364877084089372810
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7175414451008556831}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: edae1fec5d9e21743861db3248034fae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BelowTheCity.Runtime::BelowTheCity.Audio.GameAudioDirector
+  footstepVolume: 0.55
+  sprintFootstepVolume: 0.85
+--- !u!114 &3064915844507659549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7175414451008556831}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f03d5db57ccc51d488b203b681a25ebf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BelowTheCity.Runtime::BelowTheCity.Missions.ChapterTracker
+--- !u!114 &9186688654726802509
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7175414451008556831}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4cab751706882644b803f2909004bde, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BelowTheCity.Runtime::BelowTheCity.Performance.GraphicsQuality
+  vSync: 1
+  frameCapWithoutVSync: 120
+--- !u!114 &7771969490710576625
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7175414451008556831}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38bdbeb348794d1439726c73512e93ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BelowTheCity.Runtime::BelowTheCity.Performance.PerformanceOverlay
+  benchmarkSeconds: 30

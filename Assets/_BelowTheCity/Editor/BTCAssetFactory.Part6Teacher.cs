@@ -82,10 +82,6 @@ namespace BelowTheCity.EditorTools
             importer.importCameras = false;
             importer.importLights = false;
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
-            // Remaps from another computer point to materials this project does not have (pink model):
-            // drop every old remap so the FBX's own materials come back, then rebuild ours below.
-            foreach (var id in importer.GetExternalObjectMap().Keys.ToList())
-                if (id.type == typeof(Material)) importer.RemoveRemap(id);
             importer.SaveAndReimport();
 
             // Own URP materials: the FBX import would lose the normal / smoothness maps and make hair opaque.
@@ -261,14 +257,12 @@ namespace BelowTheCity.EditorTools
                 ch[ch.Length - 1].timeScale = timeScale;
                 tree.children = ch;
             }
-            // Mixamo in-place clips: Walking ≈ 1.5 m/s, Running ≈ 4.5 m/s natural pace (0.7 s cycle ≈ 170 steps/min).
-            // The sprint plays the run only slightly faster (≈ 195 steps/min): at 1.5x the legs spun like a cartoon.
+            // Mixamo in-place clips: Walking ≈ 1.5 m/s, Running ≈ 3.6 m/s natural pace
             Child(clips["idle"], 0f, 1f);
             Child(clips["walk"], 1.5f, 1f);
-            Child(clips["walk"], 1.9f, 1.15f);
-            Child(clips["run"], 4.2f, 1f);
-            Child(clips["run"], 6.2f, 1.15f);
-            loco.iKOnFeet = true;          // plants the feet (less sliding) on the retargeted Mixamo clips
+            Child(clips["walk"], 1.9f, 1.25f);
+            Child(clips["run"], 3.6f, 1f);
+            Child(clips["run"], 6.2f, 1.5f);
             sm.defaultState = loco;
 
             var air = sm.AddState("Airborne", new Vector3(320f, 60f, 0f));
@@ -384,9 +378,6 @@ namespace BelowTheCity.EditorTools
             seat.Apply();
             return true;
         }
-
-        // Kept so an older copy of TeacherLook.cs left in a project still compiles.
-        internal static Material LitMaterial(string name, Color color, float smoothness, float metallic) => Lit(name, color, smoothness, metallic, null);
 
         /// <summary>Scale that brings a character to ~1.78 m when its measured height is clearly wrong (cm/inch exports).</summary>
         internal static float TeacherScaleFix(float measuredHeight)

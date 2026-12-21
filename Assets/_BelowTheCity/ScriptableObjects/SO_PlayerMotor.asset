@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2128ec3179b63a4eba51d187fccdd56, type: 3}
+  m_Name: SO_PlayerMotor
+  m_EditorClassIdentifier: BelowTheCity.Runtime::BelowTheCity.Player.PlayerMotorSettings
+  walkSpeed: 1.9
+  runSpeed: 6.2
+  groundAcceleration: 20
+  airAcceleration: 4
+  rotationSmoothTime: 0.1
+  jumpHeight: 1.2
+  gravity: -20
+  groundedStickVelocity: -2
+  maxFallSpeed: 40
+  coyoteTime: 0.12
+  jumpBufferTime: 0.12

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 231c1587ddd8c8445a836b8a6501c42d, type: 3}
+  m_Name: WPN_PlayerRifle
+  m_EditorClassIdentifier: BelowTheCity.Runtime::BelowTheCity.Combat.WeaponDefinition
+  displayName: "T\xFCfek"
+  damage: 24
+  fireInterval: 0.11
+  automatic: 1
+  magazine: 30
+  startReserve: 90
+  maxReserve: 240
+  reloadTime: 1.8
+  range: 140
+  hipSpread: 2.2
+  aimSpread: 0.6
+  headshotMultiplier: 2.5
+  impactForce: 4
+  noiseRadius: 60

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a56b0a0dfe1673429dfbcc98e32df15, type: 3}
+  m_Name: SO_Vehicle_Van
+  m_EditorClassIdentifier: BelowTheCity.Runtime::BelowTheCity.Vehicles.VehicleSettings
+  motorTorque: 1200
+  brakeTorque: 3000
+  handbrakeTorque: 6000
+  idleBrakeTorque: 150
+  maxForwardSpeedKmh: 110
+  maxReverseSpeedKmh: 25
+  reverseSwitchSpeedKmh: 3
+  maxSteerAngle: 32
+  highSpeedSteerFactor: 0.4
+  steerSpeed: 120
+  centerOfMassOffset: {x: 0, y: -0.45, z: 0.1}
+  downforce: 40

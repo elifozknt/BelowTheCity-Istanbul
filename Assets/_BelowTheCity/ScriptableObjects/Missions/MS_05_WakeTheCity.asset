@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4f9ad1f853cc7e45a9d0509171376f4, type: 3}
+  m_Name: MS_05_WakeTheCity
+  m_EditorClassIdentifier: BelowTheCity.Runtime::BelowTheCity.Missions.MissionDefinition
+  missionId: m5_wake_the_city
+  title: "\u015Eehri Uyand\u0131r"
+  summary: "Bariyer a\xE7\u0131ld\u0131. \xC7ekirde\u011Fi uyand\u0131r ve y\xFCzeye
+    d\xF6n."
+  giverName: Bilinmeyen Numara
+  startMessage: "Bariyer d\xFC\u015Ft\xFC. \xC7ekirde\u011Fe git. \u0130stanbul'u
+    yeniden ayd\u0131nlat."
+  completeMessage: 
+  completionFlag: mission.core.active.done
+  objectives:
+  - description: "Enerji \xE7ekirde\u011Fini uyand\u0131r (E)"
+    type: 1
+    targetId: core_console
+    markerTargetId: 
+    requireVehicle: 0
+    optional: 0
+    onCompleteMessage: 
+    timeLimit: 0
+    timeoutReason: 
+  - description: "Y\xFCzey asans\xF6r\xFCne ko\u015F!"
+    type: 4
+    targetId: BTC_Istanbul
+    markerTargetId: surface_lift
+    requireVehicle: 0
+    optional: 0
+    onCompleteMessage: 
+    timeLimit: 150
+    timeoutReason: "\xC7ekirdek patlad\u0131. District Zero'dan \xE7\u0131kamad\u0131n."

@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 203e775b250f3ea4fa60eefbccdc4bc2, type: 3}
+  m_Name: BTC_Chapters
+  m_EditorClassIdentifier: BelowTheCity.Runtime::BelowTheCity.Missions.ChapterDatabase
+  missions: {fileID: 11400000, guid: 16d1c9c7a661ab642872cac4b0cfc6a3, type: 2}
+  chapters:
+  - title: Son Teslimat
+    tagline: "Mesainin son paketi. Saat i\u015Fliyor."
+    missionId: m1_last_delivery
+    scene: BTC_Istanbul
+    spawnId: 
+    flags: []
+    repairedNodes: []
+    surfacePowerRestored: 0
+  - title: Bilinmeyen Sinyal
+    tagline: "\u015Eehir karard\u0131. Sinyal bir dronda \u2014 ve dron ka\xE7\u0131yor."
+    missionId: m2_unknown_signal
+    scene: BTC_Istanbul
+    spawnId: ch2_karakoy
+    flags:
+    - mission.delivery.done
+    repairedNodes: []
+    surfacePowerRestored: 0
+  - title: Station Zero
+    tagline: "Haritalarda olmayan bir istasyon. Bek\xE7ileri uyumuyor."
+    missionId: m3_station_zero
+    scene: BTC_Istanbul
+    spawnId: metro_exit_taksim
+    flags:
+    - mission.delivery.done
+    - mission.signal.done
+    repairedNodes: []
+    surfacePowerRestored: 0
+  - title: "Makinelerin Alt\u0131nda"
+    tagline: "\u015Eehrin alt\u0131ndaki \u015Fehir. \xDC\xE7 hat, bir robot, hi\xE7
+      zaman yok."
+    missionId: m4_machines_below
+    scene: BTC_DistrictZero
+    spawnId: dz_arrival
+    flags:
+    - mission.delivery.done
+    - mission.signal.done
+    - mission.station.found
+    repairedNodes: []
+    surfacePowerRestored: 0
+  - title: "\u015Eehri Uyand\u0131r"
+    tagline: "\xC7ekirdek uyan\u0131nca geri d\xF6n\xFC\u015F yok. Ko\u015F."
+    missionId: m5_wake_the_city
+    scene: BTC_DistrictZero
+    spawnId: dz_core_plaza
+    flags:
+    - mission.delivery.done
+    - mission.signal.done
+    - mission.station.found
+    - mission.machines.done
+    - dz.mender.awake
+    - dz.bridge.extended
+    repairedNodes:
+    - node_A
+    - node_B
+    - node_C
+    surfacePowerRestored: 1

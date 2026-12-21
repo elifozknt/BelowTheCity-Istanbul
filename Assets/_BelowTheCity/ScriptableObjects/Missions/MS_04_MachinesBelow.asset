@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4f9ad1f853cc7e45a9d0509171376f4, type: 3}
+  m_Name: MS_04_MachinesBelow
+  m_EditorClassIdentifier: BelowTheCity.Runtime::BelowTheCity.Missions.MissionDefinition
+  missionId: m4_machines_below
+  title: "Makinelerin Alt\u0131nda"
+  summary: "\u0130stanbul'un elektri\u011Fi buradan, District Zero'dan geliyor. \xDC\xE7
+    enerji hatt\u0131 kopuk, \u015Fehir bu y\xFCzden karanl\u0131k. Mender'\u0131
+    uyand\u0131r, \xFC\xE7 hatt\u0131 onar."
+  giverName: Bilinmeyen Numara
+  startMessage: "Buras\u0131 District Zero: \u0130stanbul'un elektri\u011Fi buradan
+    geliyor. \xDC\xE7 hat kopmu\u015F: bat\u0131, do\u011Fu, kuzey. \xD6nce Mender'\u0131
+    uyand\u0131r, o dost bir robot."
+  completeMessage: "\xDC\xE7 hat \xE7evrimi\xE7i. \u0130stanbul'a enerji ak\u0131yor\u2026
+    ama \u015Fehri as\u0131l uyand\u0131racak olan \xE7ekirdek."
+  completionFlag: mission.machines.done
+  objectives:
+  - description: "Ge\xE7itten District Zero'ya in"
+    type: 4
+    targetId: BTC_DistrictZero
+    markerTargetId: district_entrance
+    requireVehicle: 0
+    optional: 0
+    onCompleteMessage: 
+    timeLimit: 0
+    timeoutReason: 
+  - description: "Robot Mender'\u0131 uyand\u0131r (E)"
+    type: 1
+    targetId: mender_wake
+    markerTargetId: 
+    requireVehicle: 0
+    optional: 0
+    onCompleteMessage: "Mender: N\xF6bet\xE7i robotlar\u0131n kodunu \xE7\xF6zd\xFCm.
+      Yakla\u015F\u0131rlarsa ate\u015F et, 12 saniye kapan\u0131rlar."
+    timeLimit: 0
+    timeoutReason: 
+  - description: "Bat\u0131 hatt\u0131: enerji h\xFCcresini yuvaya koy (E)"
+    type: 5
+    targetId: node_A
+    markerTargetId: 
+    requireVehicle: 0
+    optional: 0
+    onCompleteMessage: "Bat\u0131 tamam. Do\u011Fu hatt\u0131n\u0131 yaln\u0131z
+      Mender onarabilir: onu oraya g\xF6t\xFCr, \xE7al\u0131\u015F\u0131rken robotlar\u0131
+      durdur."
+    timeLimit: 0
+    timeoutReason: 
+  - description: "Do\u011Fu hatt\u0131: Mender onar\u0131rken robotlara ate\u015F
+      et"
+    type: 5
+    targetId: node_B
+    markerTargetId: 
+    requireVehicle: 0
+    optional: 0
+    onCompleteMessage: "Do\u011Fu tamam. Son hat kuzeyde, yukar\u0131da. Asans\xF6re
+      bin."
+    timeLimit: 0
+    timeoutReason: 
+  - description: "Kuzey hatt\u0131: asans\xF6rle \xE7\u0131k, konsolu \xE7al\u0131\u015Ft\u0131r
+      (E)"
+    type: 5
+    targetId: node_C
+    markerTargetId: 
+    requireVehicle: 0
+    optional: 0
+    onCompleteMessage: 
+    timeLimit: 0
+    timeoutReason: 
