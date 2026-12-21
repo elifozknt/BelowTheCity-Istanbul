@@ -1,16 +1,18 @@
 <b>BELOW THE CITY: İSTANBUL</b>
 CSE 4213 Game Programming — Final Project (3D Track)
 
-<b>Geliştirme</b>
-[Öğrenci Adı Soyadı] — Gameplay, NPC/AI, level design
-[Öğrenci Adı Soyadı] — ...
+<b>Geliştirenler</b>
+Elif Özkanat
+Gülsüm Ceylan
 
 <b>Motor ve paketler</b>
 Unity 6.3 LTS • Universal Render Pipeline • Input System • Cinemachine • TextMeshPro
 
 <b>Ana karakter</b>
-Model ve animasyonlar: Microsoft Rocketbox Avatar Library (Male_Adult_04), © 2020 Microsoft, MIT lisansı.
-Kıyafet renkleri, kart askısı ve güneş gözlüğü bu projede uyarlandı.
+Hoca avatarı: MetaPerson Creator (Avatar SDK), kişinin onayıyla; ücretsiz export, ticari olmayan kullanım.
+Animasyonlar: Adobe Mixamo (Idle, Walking, Running, Falling Idle, Crouched Walking, Low Crouching Idle, Quick Roll, Cross Punch).
+Yedek karakter: Microsoft Rocketbox Avatar Library (Male_Adult_04), © 2020 Microsoft, MIT lisansı.
+İsteğe bağlı güneş gözlüğü bu projede kodla eklendi.
 
 <b>Şehir halkı ve düşmanlar</b>
 Microsoft Rocketbox Avatar Library: Male_Adult_02/06/10, Female_Adult_01/05/09, Business_Male_02, Business_Female_01,
@@ -20,8 +22,7 @@ Security_Male_01, Security_Female_01, Military_Male_01 ve kadın animasyonları.
 Gerçek İstanbul haritası: Harita verisi © OpenStreetMap katkıcıları, ODbL lisansı (openstreetmap.org/copyright).
 
 <b>Assetler</b>
-Araçlar, bina cepheleri, Boğaz köprüsü ve kaza sesleri bu projede kodla üretildi (CC0).
-Hoca karakteri (varsa): MetaPerson Creator (Avatar SDK) ile, kişinin onayıyla; animasyonlar Adobe Mixamo.
+Araçlar, bina cepheleri, Boğaz köprüsü, silahlar ve dükkân resimleri, kaza sesleri bu projede kodla üretildi (CC0).
 Karakter dışındaki tüm geometri, dokular, müzik ve ses efektleri bu proje içinde kodla üretildi (CC0).
 Müzik: "Galata Sunset", "Station Zero", "Machine City", "Wake the City" — prosedürel sentez.
 Font: LiberationSans (SIL OFL). Ayrıntı: Docs/ASSET_CREDITS.md

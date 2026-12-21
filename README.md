@@ -2,6 +2,8 @@
 *Every city has another city beneath it.*
 
 
+**Developers:** Elif Özkanat, Gülsüm Ceylan
+
 Final project for CSE 4213 Game Programming. Track: **3D**. Engine: Unity **6.3 LTS**. Packages: URP, Input System, Cinemachine 3, AI Navigation.
 
 A delivery courier in Istanbul follows a mysterious signal. It leads to a metro station that is on no map, and from there to District Zero, a high-tech city beneath Istanbul. **Dual World Energy System:** energy lines repaired underground change the Istanbul on the surface.
