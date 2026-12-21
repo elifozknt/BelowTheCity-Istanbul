@@ -24,7 +24,7 @@ The game can be played from start to finish: 5 missions, 3 NPC types, 4 scenes, 
   - Teacher avatar (MetaPerson Creator) with Mixamo idle/walk/run animations.
 - **PART 10.1–10.5:** chapter 2 is now a drone chase + Galata Tower siege (the scanning round was removed). Fixes for chapter 1 getting stuck; easier hits, aim assist and enemy health bars; markers for the last gunmen.
 - **PART 10** (`Docs/SETUP_PART10.md`):
-  - Abilities: dodge (C), focus / slow motion (V), grenade (G), weapon switch (1/2), adrenaline, armor.
+  - Abilities: dodge (C), focus / slow motion (V), grenade (G), weapon switch (1–5), adrenaline, armor.
   - **Supply crates:** opening animation with a spinning reward reel (common / rare / legendary).
   - **Readable minimap** rendered from the scene.
   - **Mission panel** with large text.
@@ -62,12 +62,12 @@ Detailed steps: `Docs/SETUP_PART1.md` … `Docs/SETUP_PART10.md`
 | Run / jump | Shift / Space | Left stick press / A |
 | Enter–exit vehicle | F | Y |
 | Aim / fire / reload | Right click / Left click / R | LT / RT / B |
-| Weapon: pistol / rifle / sniper | 1 / 2 / 3 | D-pad → |
 | Crouch (sneak) / dodge roll | X / C | — |
 | Punch (no ammo, quiet) | B | — |
-| Five guns: pistol / rifle / sniper / shotgun / SMG | 1 – 5, or Esc → SİLAH SEÇ | — |
+| Five guns: pistol / rifle / sniper / shotgun / SMG | 1 – 5; T opens the weapon menu; or Esc → SİLAH SEÇ | — |
+| Focus (slow motion) / grenade | V / G | — |
 | Sunglasses on / off | STİL panel → KARAKTER | — |
-| Weapon shop (pay with reputation ★) | K, or the left side of the pause screen | — |
+| Weapon shop (pay with reputation) | K, or the left side of the pause screen | — |
 | Look: sunset / day / night / neon / fog | L, or the STİL panel on the main menu and pause screen | — |
 | Gun finish: black / chrome / gold / camo / neon | STİL panel | — |
 | Shoot from vehicle | Left click | RB |
@@ -81,7 +81,8 @@ Detailed steps: `Docs/SETUP_PART1.md` … `Docs/SETUP_PART10.md`
 | Scanner / phone / map | Q / Tab / M | RB / D-pad ↑ / Select |
 | Pause | Esc / P | Start |
 | FPS counter / 30 s benchmark | F2 / F10 | — |
-| Developer: quick save / load / AI labels | F5 / F9 / F3 | — |
+| NPC AI state labels | F3 | — |
+| Developer: quick save / load (Editor only) | F5 / F9 | — |
 
 ## Rubric mapping
 Full table and honest status: `Docs/RUBRIC_CHECKLIST.md`

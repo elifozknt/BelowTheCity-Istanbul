@@ -14,11 +14,16 @@ namespace BelowTheCity.DevTools
     {
         [SerializeField] private Transform player;
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
         private void Update()
         {
             var kb = Keyboard.current;
-            if (kb == null || player == null || SaveManager.Instance == null) return;
+            if (kb == null) return;
+
+            // F3: show / hide AI state labels above every NPC (also in the release build, for the demo video)
+            if (kb.f3Key.wasPressedThisFrame) NPCDebugLabel.GlobalVisible = !NPCDebugLabel.GlobalVisible;
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (player == null || SaveManager.Instance == null) return;
 
             if (kb.f5Key.wasPressedThisFrame)
             {
@@ -29,9 +34,7 @@ namespace BelowTheCity.DevTools
 
             if (kb.f9Key.wasPressedThisFrame) GameManager.Instance?.ContinueGame();
 
-            // F3: show / hide AI state labels above every NPC
-            if (kb.f3Key.wasPressedThisFrame) NPCDebugLabel.GlobalVisible = !NPCDebugLabel.GlobalVisible;
-        }
 #endif
+        }
     }
 }
