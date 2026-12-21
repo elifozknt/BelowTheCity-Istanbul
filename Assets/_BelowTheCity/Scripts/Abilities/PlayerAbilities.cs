@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
+using BelowTheCity.AI;
 using BelowTheCity.Audio;
+using BelowTheCity.Interfaces;
 using BelowTheCity.Combat;
 using BelowTheCity.Core;
 using BelowTheCity.Input;
@@ -15,6 +17,7 @@ namespace BelowTheCity.Abilities
     ///  - ODAK (V): bullet time while the meter lasts; kills and headshots refill it.
     ///  - EL BOMBASI (G): throw a grenade along the camera; 2.2 s fuse, big blast.
     ///  - ADRENALİN (passive): every kill gives back a little health.
+    ///  - YUMRUK (B): close-range punch, no ammo, quiet; 3 punches drop a guard.
     /// </summary>
     public sealed class PlayerAbilities : MonoBehaviour
     {
@@ -41,6 +44,12 @@ namespace BelowTheCity.Abilities
         [SerializeField, Min(1)] private int maxGrenades = 6;
         [SerializeField, Min(1f)] private float throwSpeed = 17f;
 
+        [Header("Yumruk (punch)")]
+        [SerializeField, Min(0f)] private float punchDamage = 35f;
+        [SerializeField, Min(0.3f)] private float punchRange = 1.6f;
+        [SerializeField, Min(0.1f)] private float punchCooldown = 0.65f;
+        [SerializeField, Min(0f)] private float punchNoise = 6f;
+
         [Header("Adrenalin")]
         [SerializeField, Min(0f)] private float healPerKill = 12f;
 
@@ -54,7 +63,8 @@ namespace BelowTheCity.Abilities
         public event Action Changed;
 
         private CharacterController cc;
-        private float lastDodge = -100f, nextGrenade;
+        private float lastDodge = -100f, nextGrenade, nextPunch;
+        public bool Punching { get; private set; }
 
         private void Awake()
         {
@@ -69,6 +79,7 @@ namespace BelowTheCity.Abilities
                 input.DodgePressed += Dodge;
                 input.FocusPressed += ToggleFocus;
                 input.GrenadePressed += ThrowGrenade;
+                input.PunchPressed += Punch;
             }
             if (weapon != null) weapon.HitConfirmed += OnHit;
             EnemyBrain.Killed += OnEnemyKilled;
@@ -81,6 +92,7 @@ namespace BelowTheCity.Abilities
                 input.DodgePressed -= Dodge;
                 input.FocusPressed -= ToggleFocus;
                 input.GrenadePressed -= ThrowGrenade;
+                input.PunchPressed -= Punch;
             }
             if (weapon != null) weapon.HitConfirmed -= OnHit;
             EnemyBrain.Killed -= OnEnemyKilled;
@@ -89,6 +101,57 @@ namespace BelowTheCity.Abilities
 
         private static bool Playing => GameManager.Instance == null || GameManager.Instance.State == GameState.Playing;
         private bool OnFoot => !PlayerLocator.IsDriving && (controller == null || controller.enabled) && (health == null || health.IsAlive);
+
+        // ------------------------------------------------------------ punch
+
+        private void Punch()
+        {
+            if (!Playing || !OnFoot || Dodging || Punching || Time.time < nextPunch) return;
+            nextPunch = Time.time + punchCooldown;
+            StartCoroutine(PunchRoutine());
+        }
+
+        private IEnumerator PunchRoutine()
+        {
+            Punching = true;
+            var bridge = GetComponentInChildren<PlayerAnimatorBridge>();
+            bool animated = bridge != null && bridge.PlayPunch();   // Mixamo punch clip if there is one
+            Sfx.Play2D(SoundId.Throw, 0.5f);
+            Quaternion baseRot = visual != null ? visual.localRotation : Quaternion.identity;
+            const float windUp = 0.18f;
+            float t = 0f;
+            while (t < windUp)   // the fist travels before it lands
+            {
+                t += Time.deltaTime;
+                if (visual != null && !animated)
+                    visual.localRotation = baseRot * Quaternion.AngleAxis(Mathf.Sin(t / windUp * Mathf.PI * 0.5f) * 14f, Vector3.right);
+                yield return null;
+            }
+
+            Vector3 fwd = transform.forward;
+            Vector3 centre = transform.position + Vector3.up * 1.1f + fwd * (punchRange * 0.6f);
+            bool hit = false;
+            var done = new System.Collections.Generic.HashSet<IDamageable>();
+            foreach (var c in Physics.OverlapSphere(centre, punchRange * 0.55f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (c.transform.IsChildOf(transform)) continue;   // never the courier
+                var target = c.GetComponentInParent<IDamageable>();
+                if (target == null || !target.IsAlive || !done.Add(target)) continue;
+                target.TakeDamage(punchDamage, c.ClosestPoint(centre), gameObject);
+                if (c.attachedRigidbody != null && !c.attachedRigidbody.isKinematic)
+                    c.attachedRigidbody.AddForce(fwd * 4f, ForceMode.VelocityChange);
+                hit = true;
+            }
+            if (hit)
+            {
+                Sfx.Play(SoundId.Impact, centre, 0.9f);
+                NoiseSystem.Emit(transform.position, punchNoise, NoiseType.Distraction, gameObject);
+            }
+
+            yield return new WaitForSeconds(0.12f);
+            if (visual != null && !animated) visual.localRotation = baseRot;
+            Punching = false;
+        }
 
         // ------------------------------------------------------------ dodge
 

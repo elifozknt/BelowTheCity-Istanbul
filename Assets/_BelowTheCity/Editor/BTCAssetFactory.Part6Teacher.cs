@@ -39,6 +39,7 @@ namespace BelowTheCity.EditorTools
             ("crouchwalk", new[] { "crouched walk", "crouch walk", "sneak" }, true),   // before "walk"
             ("crouchidle", new[] { "crouch idle", "crouching idle", "crouched idle" }, true),   // before "idle"
             ("roll", new[] { "roll", "dodge" }, false),
+            ("punch", new[] { "punch", "jab", "hook" }, false),
             ("idle", new[] { "idle" }, true),
             ("walk", new[] { "walk" }, true),
             ("run", new[] { "run", "jog" }, true),
@@ -323,7 +324,8 @@ namespace BelowTheCity.EditorTools
                          ("Speed", AnimatorControllerParameterType.Float), ("Grounded", AnimatorControllerParameterType.Bool),
                          ("Jump", AnimatorControllerParameterType.Trigger), ("Driving", AnimatorControllerParameterType.Bool),
                          ("Phone", AnimatorControllerParameterType.Bool), ("Cheer", AnimatorControllerParameterType.Trigger),
-                         ("Crouch", AnimatorControllerParameterType.Bool), ("Roll", AnimatorControllerParameterType.Trigger)
+                         ("Crouch", AnimatorControllerParameterType.Bool), ("Roll", AnimatorControllerParameterType.Trigger),
+                         ("Punch", AnimatorControllerParameterType.Trigger)
                      })
                 ac.AddParameter(n, t);
 
@@ -394,6 +396,22 @@ namespace BelowTheCity.EditorTools
                 var back = roll.AddTransition(loco);
                 back.hasExitTime = true;
                 back.exitTime = 0.85f;
+                back.duration = 0.15f;
+            }
+
+            // B: punch (plays once, then back to walking)
+            if (clips.TryGetValue("punch", out var punchClip))
+            {
+                var punch = sm.AddState("Punch", new Vector3(320f, -100f, 0f));
+                punch.motion = punchClip;
+                punch.speed = 1.5f;
+                var toPunch = sm.AddAnyStateTransition(punch);
+                toPunch.AddCondition(AnimatorConditionMode.If, 0f, "Punch");
+                toPunch.duration = 0.05f;
+                toPunch.canTransitionToSelf = false;
+                var back = punch.AddTransition(loco);
+                back.hasExitTime = true;
+                back.exitTime = 0.8f;
                 back.duration = 0.15f;
             }
 

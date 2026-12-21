@@ -252,6 +252,14 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },                {
+                    "name": "Punch",
+                    "type": "Button",
+                    "id": "c8c77817-852b-4798-8815-404bbe5f44c1",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 },
                 {
                     "name": "NextWeapon",
@@ -778,6 +786,17 @@
                     "processors": "",
                     "groups": "",
                     "action": "Crouch",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "7202b5e2-b6cb-4ceb-a3e4-27c0340de0f2",
+                    "path": "<Keyboard>/b",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Punch",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

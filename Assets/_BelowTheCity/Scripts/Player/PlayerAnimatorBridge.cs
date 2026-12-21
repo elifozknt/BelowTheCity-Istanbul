@@ -15,7 +15,8 @@ namespace BelowTheCity.Player
         private static readonly int DrivingHash = Animator.StringToHash("Driving");
         private static readonly int CrouchHash = Animator.StringToHash("Crouch");
         private static readonly int RollHash = Animator.StringToHash("Roll");
-        private bool hasCrouch, hasRoll, checkedParams;
+        private static readonly int PunchHash = Animator.StringToHash("Punch");
+        private bool hasCrouch, hasRoll, hasPunch, checkedParams;
 
         [SerializeField] private PlayerController player;
         [SerializeField] private Animator animator;
@@ -51,6 +52,7 @@ namespace BelowTheCity.Player
             {
                 if (p.nameHash == CrouchHash) hasCrouch = true;
                 if (p.nameHash == RollHash) hasRoll = true;
+                if (p.nameHash == PunchHash) hasPunch = true;
             }
         }
 
@@ -65,12 +67,23 @@ namespace BelowTheCity.Player
             return false;
         }
 
+        /// <summary>Plays the Mixamo punch if the controller has one. False: the punch leans the body by code instead.</summary>
+        public bool PlayPunch()
+        {
+            if (!HasAnimator) return false;
+            CheckParams();
+            if (!hasPunch) return false;
+            foreach (var c in animator.runtimeAnimatorController.animationClips)
+                if (c != null && c.name == "Teacher_punch") { animator.SetTrigger(PunchHash); return true; }
+            return false;
+        }
+
         private void OnJumped()
         {
             if (HasAnimator) animator.SetTrigger(JumpHash);
         }
 
-        public void SetAnimator(Animator newAnimator) { animator = newAnimator; checkedParams = false; hasCrouch = hasRoll = false; }
+        public void SetAnimator(Animator newAnimator) { animator = newAnimator; checkedParams = false; hasCrouch = hasRoll = hasPunch = false; }
 
         /// <summary>Seated driving pose (the courier stays visible behind the wheel).</summary>
         public void SetDriving(bool driving)

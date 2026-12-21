@@ -21,6 +21,7 @@ Karakter **MetaPerson Creator** ile yapıldı (Humanoid iskelet). Animasyonlar *
 | Havada yön verme | Space + W | Havada ivme 10 m/s² (yerde 20). Inspector'dan ayarlanır: `SO_PlayerMotor` → Air Acceleration. | `SO_PlayerMotor.asset` |
 | Eğilme (gizlice yürüme) | X | Yavaş (1,3 m/s), ayak sesi %30, robotlar seni görüş mesafelerinin sadece %55'inden görür. Shift ya da Space ayağa kaldırır. Mixamo "Crouched Walking" + "Crouch Idle" varsa onlar oynar. | `PlayerController.cs` (`SetCrouch`), `NPCPerception.cs` satır 78, `SO_PlayerMotor` |
 | Yuvarlanma | C | Kısa sürede hızlı kaçış, o sırada hasar almaz. Mixamo yuvarlanma klibi varsa o oynar, yoksa gövde kodla eğilir. | `PlayerAbilities.cs` (`DodgeRoutine`), `PlayerAnimatorBridge.PlayRoll` |
+| Yumruk | B | Mermi harcamaz, yakın mesafe (1,6 m), 35 hasar: bir muhafız 3 yumrukta düşer. Silahtan çok daha sessiz (6 m). Mixamo "Cross Punch" klibi oynar. | `PlayerAbilities.cs` (`PunchRoutine`), `PlayerAnimatorBridge.PlayPunch` |
 | Nişan alma | Sağ tık | Kollar kodla silaha doğru bükülür (iki kemikli IK). | `ArmAim.cs` |
 | Araba sürme | F | Oturma pozu kodla kurulur: kalça koltuğa, eller direksiyona, ayaklar pedala. | `SeatedPose.cs` |
 | Kol ve bacak açıklığı | — | Mixamo yürüyüşü ince bir manken için yapılmış. Kollar gövdeye sürtmesin diye 9°, ayaklar çarpışmasın diye 2° açılır. Inspector'dan ayarlanır. | `LimbSpacing.cs` |
@@ -115,6 +116,7 @@ Guard (nöbet) → Alert (ses ya da görüş) → Combat (yaklaşıp ateş eder)
 | 3. silah (keskin nişancı) ve 1/2/3 ile değiştirme | Hocanın isteği: tek atış ve 3 atış silahlar | `PlayerWeapon.cs`, `WPN_PlayerSniper.asset` |
 | Detaylı silah modelleri (ray, holografik nişangâh, dürbün, ışık şeritleri) | Silahlar sade kutulardı | `BTCAssetFactory.Part8.cs` (`BuildGun`, `BuildSniper`) |
 | 5 görünüm (gündüz, gece, neon…) | Oyuncu seçip oynayabilsin | `WorldLook.cs`, `GunAccent.cs`, `SettingsMenuController.cs` |
+| Yumruk (B) | Mermi bitince de dövüşebilmek, sessiz saldırı | `PlayerAbilities.cs`, `PlayerInputReader.cs`, `BTCAssetFactory.Part6Teacher.cs` |
 | Eğilerek gizlice yürüme, yuvarlanma animasyonu | Karaktere işe yarar özellik: 3. bölümde robotlardan saklanmak | `PlayerController.cs`, `NPCPerception.cs`, `PlayerAnimatorBridge.cs` |
 | Canın kendiliğinden dolmasının kaldırılması | Hocanın geri bildirimi | `PlayerHealth.cs` |
 | Havada yön kontrolü | Space + W ile ileri gitmiyordu | `SO_PlayerMotor.asset` |

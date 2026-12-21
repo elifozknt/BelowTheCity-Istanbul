@@ -76,7 +76,7 @@ namespace BelowTheCity.Input
         public bool DriveFireHeld => driveFire != null && driveFire.IsPressed();
         public bool AimHeld => aim != null && aim.IsPressed();
         // PART 10: character abilities + weapon slots (optional actions: older assets lack them)
-        public event Action DodgePressed, FocusPressed, GrenadePressed, Weapon1Pressed, Weapon2Pressed, Weapon3Pressed, NextWeaponPressed, CrouchPressed;
+        public event Action DodgePressed, FocusPressed, GrenadePressed, Weapon1Pressed, Weapon2Pressed, Weapon3Pressed, NextWeaponPressed, CrouchPressed, PunchPressed;
         private readonly System.Collections.Generic.List<(InputAction action, Action<InputAction.CallbackContext> handler)> extra =
             new System.Collections.Generic.List<(InputAction, Action<InputAction.CallbackContext>)>();
 
@@ -133,6 +133,7 @@ namespace BelowTheCity.Input
             BindExtra("Weapon2", () => Weapon2Pressed?.Invoke());
             BindExtra("Weapon3", () => Weapon3Pressed?.Invoke());
             BindExtra("Crouch", () => CrouchPressed?.Invoke());
+            BindExtra("Punch", () => PunchPressed?.Invoke());
             BindExtra("NextWeapon", () => NextWeaponPressed?.Invoke());
         }
 

@@ -48,7 +48,7 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetRef(hint, "label", cardText);
             EditorUtil.SetString(hint, "onFootText", Keys("YÜRÜRKEN", "W A S D|Yürü", "Shift|Basılı tut: koş", "Fare|Etrafa bak", "Space|Zıpla", "X|Eğil: sessiz, zor görülürsün", "E|Konuş / kullan", "F|Araca bin", "M|Harita"));
             EditorUtil.SetString(hint, "drivingText", Keys("ARAÇTA", "W / S|Gaz / fren, geri", "A / D|Sağa sola dön", "Fare|Etrafa bak", "Space|El freni", "Sol tık|Camdan ateş et", "R|Ters dönen aracı düzelt", "F|Dur ve in"));
-            EditorUtil.SetString(hint, "fightText", Keys("ÇATIŞMADA", "Sağ tık|Nişan al", "Sol tık|Ateş et", "R|Şarjör değiştir", "C|Yuvarlan", "G|El bombası", "V|Zamanı yavaşlat", "1 / 2 / 3|Silah değiştir"));
+            EditorUtil.SetString(hint, "fightText", Keys("ÇATIŞMADA", "Sağ tık|Nişan al", "Sol tık|Ateş et", "R|Şarjör değiştir", "C|Yuvarlan", "G|El bombası", "V|Zamanı yavaşlat", "1 / 2 / 3|Silah değiştir", "B|Yumruk (mermisiz)"));
             var f1 = UIFactory.Text("F1Hint", t, "<b>F1</b>  tuşlar", 18f, new Color(1f, 1f, 1f, 0.6f), TextAlignmentOptions.BottomLeft);
             Anchor(f1.rectTransform, Vector2.zero, Vector2.zero, new Vector2(440f, 26f), new Vector2(600f, 56f));
             f1.raycastTarget = false;
