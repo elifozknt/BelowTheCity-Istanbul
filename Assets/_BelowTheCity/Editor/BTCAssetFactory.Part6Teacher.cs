@@ -35,10 +35,10 @@ namespace BelowTheCity.EditorTools
         /// <summary>Role -> keywords in the Mixamo file / clip name (first match wins, lower case).</summary>
         internal static readonly (string role, string[] keys, bool loop)[] TeacherClipRoles =
         {
+            ("jump", new[] { "jump", "fall" }, true),    // first: "Falling Idle" is the jump, not the idle; loops while airborne
             ("idle", new[] { "idle" }, true),
             ("walk", new[] { "walk" }, true),
             ("run", new[] { "run", "jog" }, true),
-            ("jump", new[] { "jump", "fall" }, false),
             ("drive", new[] { "driv", "sit" }, true),
             ("phone", new[] { "text", "phone" }, true),
             ("cheer", new[] { "cheer", "victory", "celebrat" }, true),
@@ -83,6 +83,8 @@ namespace BelowTheCity.EditorTools
             importer.importLights = false;
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
             importer.SaveAndReimport();
+            importer = (ModelImporter)AssetImporter.GetAtPath(path);
+            if (StraightenTeacherLegs(path, importer)) importer.SaveAndReimport();
 
             // Own URP materials: the FBX import would lose the normal / smoothness maps and make hair opaque.
             // Build every material first: reimporting a texture in between would drop the remaps that are not saved yet.
@@ -119,6 +121,82 @@ namespace BelowTheCity.EditorTools
             a.TeacherController = CreateTeacherController(clips);
             Debug.Log($"[BTC Setup] Teacher character: {Path.GetFileName(path)} with clips: {string.Join(", ", clips.Keys)}");
             return AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        }
+
+        /// <summary>
+        /// "Enforce T-Pose" for the legs. MetaPerson exports stand with the legs a little apart and the toes turned out
+        /// (about 22°). Unity takes that stance as the neutral pose, so every Mixamo clip played with the feet crossing
+        /// and turned out: a waddle. Legs straight down and toes forward in the avatar's rest pose fix it.
+        /// Returns true when the rest pose was changed (idempotent: a second run changes nothing).
+        /// </summary>
+        private static bool StraightenTeacherLegs(string path, ModelImporter importer)
+        {
+            var hd = importer.humanDescription;
+            var sk = hd.skeleton;
+            if (sk == null || sk.Length == 0 || hd.human == null) return false;
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (prefab == null) return false;
+
+            var go = Object.Instantiate(prefab);
+            try
+            {
+                go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                go.transform.localScale = Vector3.one;
+                var all = go.GetComponentsInChildren<Transform>(true).GroupBy(t => t.name).ToDictionary(g => g.Key, g => g.First());
+                foreach (var b in sk)
+                {
+                    if (!all.TryGetValue(b.name, out var t) || t == go.transform) continue;
+                    t.localPosition = b.position;
+                    t.localRotation = b.rotation;
+                    t.localScale = b.scale;
+                }
+
+                Transform Bone(string human)
+                {
+                    string name = hd.human.FirstOrDefault(h => h.humanName == human).boneName;
+                    return name != null && all.TryGetValue(name, out var t) ? t : null;
+                }
+
+                bool changed = false;
+                void Turn(Transform bone, Quaternion q)
+                {
+                    if (bone == null || Quaternion.Angle(q, Quaternion.identity) < 0.5f) return;
+                    bone.rotation = q * bone.rotation;
+                    changed = true;
+                }
+                void Aim(Transform bone, Transform child, Vector3 want)
+                {
+                    if (bone == null || child == null) return;
+                    Vector3 cur = child.position - bone.position;
+                    if (cur.sqrMagnitude > 1e-8f) Turn(bone, Quaternion.FromToRotation(cur.normalized, want));
+                }
+
+                foreach (string side in new[] { "Left", "Right" })
+                {
+                    Aim(Bone(side + "UpperLeg"), Bone(side + "LowerLeg"), Vector3.down);
+                    Aim(Bone(side + "LowerLeg"), Bone(side + "Foot"), Vector3.down);
+                    var foot = Bone(side + "Foot");
+                    var toes = Bone(side + "Toes");
+                    if (foot == null || toes == null) continue;
+                    Vector3 d = toes.position - foot.position;
+                    var flat = new Vector3(d.x, 0f, d.z);
+                    if (flat.sqrMagnitude < 1e-6f) continue;
+                    var forward = new Vector3(0f, 0f, Mathf.Sign(flat.z));   // the avatar faces +Z (or -Z): toes straight ahead
+                    Turn(foot, Quaternion.FromToRotation(flat.normalized, forward));
+                }
+                if (!changed) return false;
+
+                for (int i = 0; i < sk.Length; i++)
+                    if (all.TryGetValue(sk[i].name, out var t) && t != go.transform) sk[i].rotation = t.localRotation;
+                hd.skeleton = sk;
+                importer.humanDescription = hd;
+                Debug.Log("[BTC Setup] Teacher avatar: legs straightened and toes turned forward in the rest pose (no more waddle).");
+                return true;
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
         }
 
         /// <summary>MetaPerson material name -> first part of its texture file names (pure).</summary>
@@ -260,14 +338,16 @@ namespace BelowTheCity.EditorTools
             // Mixamo in-place clips: Walking ≈ 1.5 m/s, Running ≈ 3.6 m/s natural pace
             Child(clips["idle"], 0f, 1f);
             Child(clips["walk"], 1.5f, 1f);
-            Child(clips["walk"], 1.9f, 1.25f);
+            Child(clips["walk"], 1.9f, 1.1f);   // 1.25 made short, quick "waddling" steps
             Child(clips["run"], 3.6f, 1f);
             Child(clips["run"], 6.2f, 1.5f);
             sm.defaultState = loco;
+            loco.iKOnFeet = true;   // Mixamo clips on a MetaPerson body: plant the feet where the clip puts them, legs stay straight
 
             var air = sm.AddState("Airborne", new Vector3(320f, 60f, 0f));
             air.motion = clips.TryGetValue("jump", out var jump) ? jump : clips["run"];
             if (jump == null) air.speed = 0.25f;
+            air.iKOnFeet = true;
             var toAir = sm.AddAnyStateTransition(air);
             toAir.AddCondition(AnimatorConditionMode.If, 0f, "Jump");
             toAir.duration = 0.1f;
@@ -369,6 +449,9 @@ namespace BelowTheCity.EditorTools
                 var neck = animator.GetBoneTransform(HumanBodyBones.Neck);
                 if (chest != null && neck != null && head != null) AddAccessories(a, model.transform, chest, neck, head);
             }
+
+            var spacing = model.AddComponent<BelowTheCity.Character.LimbSpacing>();   // arms off the sides, feet apart
+            EditorUtil.SetRef(spacing, "animator", animator);
 
             var seated = model.AddComponent<BelowTheCity.Character.SeatedPose>();   // sits behind the wheel without a driving clip
             EditorUtil.SetRef(seated, "animator", animator);
