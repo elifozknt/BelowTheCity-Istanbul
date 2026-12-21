@@ -141,6 +141,7 @@ namespace BelowTheCity.EditorTools
             CreatePart3Prefabs(a);
             CreatePart8Prefabs(a);               // PART 8: people, enemies, pickups, drivable parked cars
             CreatePart9Prefabs(a);               // PART 9: explosive barrels, pursuit SUV
+            CreateShopIcons(a);                  // weapon shop pictures, photographed from 3D models (Part11Shop)
 
             AssetDatabase.SaveAssets();
             return a;

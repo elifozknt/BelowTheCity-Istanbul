@@ -247,26 +247,117 @@ namespace BelowTheCity.EditorTools
             return picker;
         }
 
-        /// <summary>SİLAH DÜKKÂNI panel, left side of the pause screen: wallet, one button per offer, a status line.</summary>
+        /// <summary>
+        /// SİLAH DÜKKÂNI panel, left side of the pause screen: the itibar wallet, then a 2×3 grid of cards.
+        /// Each card shows the item's 3D picture (UI/Shop, rendered in setup), its name and its price.
+        /// </summary>
         public static WeaponShop ShopPanel(Transform parent)
         {
-            var panel = Panel("ShopPanel", parent, PanelBg, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
-                new Vector2(60f, -380f), new Vector2(580f, 380f));
-            Column(panel.gameObject, 8f, 24, TextAnchor.UpperLeft);
-            Text("Title", panel.transform, "SİLAH DÜKKÂNI", 40f, Accent, TextAlignmentOptions.Left, FontStyles.Bold, 52f);
-            var wallet = Text("Wallet", panel.transform, "İtibar: 0 ★", 28f, new Color(1f, 0.82f, 0.3f), TextAlignmentOptions.Left, FontStyles.Bold, 40f);
-            var buttons = new Button[WeaponShop.Offers.Length];
-            for (int i = 0; i < buttons.Length; i++)
+            var coin = AssetDatabase.LoadAssetAtPath<Sprite>(BTCAssetFactory.ShopCoinIcon);
+            var panel = Panel("ShopPanel", parent, new Color(0.05f, 0.03f, 0.09f, 0.96f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
+                new Vector2(24f, -445f), new Vector2(604f, 445f));
+            Column(panel.gameObject, 10f, 22, TextAnchor.UpperLeft);
+            Text("Title", panel.transform, "SİLAH DÜKKÂNI", 40f, Accent, TextAlignmentOptions.Left, FontStyles.Bold, 50f);
+
+            var walletRow = Rect("Wallet", panel.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            var wh = walletRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            wh.spacing = 10f; wh.childAlignment = TextAnchor.MiddleLeft; wh.childControlWidth = true; wh.childControlHeight = true;
+            wh.childForceExpandWidth = false;
+            walletRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 46f;
+            Text("Label", walletRow, "İTİBAR", 24f, new Color(1f, 1f, 1f, 0.7f), TextAlignmentOptions.Left, FontStyles.Bold)
+                .gameObject.AddComponent<LayoutElement>().preferredWidth = 100f;
+            CoinImage(walletRow, coin, 40f);
+            var wallet = Text("Amount", walletRow, "0", 34f, new Color(1f, 0.82f, 0.3f), TextAlignmentOptions.Left, FontStyles.Bold);
+            wallet.gameObject.AddComponent<LayoutElement>().preferredWidth = 200f;
+
+            var grid = Rect("Cards", panel.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            var g = grid.gameObject.AddComponent<GridLayoutGroup>();
+            g.cellSize = new Vector2(262f, 210f);
+            g.spacing = new Vector2(14f, 14f);
+            g.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            g.constraintCount = 2;
+            grid.gameObject.AddComponent<LayoutElement>().preferredHeight = 210f * 3f + 28f;
+
+            int n = WeaponShop.Offers.Length;
+            var buttons = new Button[n];
+            var names = new TMP_Text[n];
+            var prices = new TMP_Text[n];
+            var pictures = new Image[n];
+            for (int i = 0; i < n; i++)
             {
-                buttons[i] = Button("Offer" + i, panel.transform, WeaponShop.Offers[i].name, 56f);
-                buttons[i].GetComponentInChildren<TMP_Text>().fontSize = 24f;
+                var o = WeaponShop.Offers[i];
+                var card = new GameObject("Card_" + o.item, typeof(RectTransform), typeof(Image), typeof(Button));
+                card.transform.SetParent(grid, false);
+                var bg = card.GetComponent<Image>();
+                bg.color = new Color(0.13f, 0.1f, 0.19f, 1f);
+                var btn = card.GetComponent<Button>();
+                var colors = btn.colors;
+                colors.normalColor = Color.white;
+                colors.highlightedColor = new Color(1.6f, 1f, 1.3f);
+                colors.selectedColor = new Color(1.6f, 1f, 1.3f);
+                colors.pressedColor = Accent2;
+                colors.disabledColor = new Color(0.6f, 0.6f, 0.65f, 1f);
+                colors.colorMultiplier = 1.4f;
+                btn.colors = colors;
+                card.AddComponent<BelowTheCity.Audio.UISoundEmitter>();
+
+                var pic = new GameObject("Picture", typeof(RectTransform), typeof(Image));
+                pic.transform.SetParent(card.transform, false);
+                var prt = (RectTransform)pic.transform;
+                prt.anchorMin = new Vector2(0f, 0f); prt.anchorMax = new Vector2(1f, 1f);
+                prt.offsetMin = new Vector2(8f, 62f); prt.offsetMax = new Vector2(-8f, -8f);
+                var img = pic.GetComponent<Image>();
+                img.sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{BTCAssetFactory.ShopIconFolder}/Icon_{BTCAssetFactory.ShopIconNames[i]}.png");
+                img.preserveAspect = true;
+                img.raycastTarget = false;
+                pictures[i] = img;
+
+                var name = Text("Name", card.transform, o.name, 21f, TextMain, TextAlignmentOptions.Left, FontStyles.Bold);
+                Stretch(name.rectTransform, new Vector2(12f, 32f), new Vector2(-12f, -154f));
+                names[i] = name;
+
+                var priceRow = Rect("Price", card.transform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(12f, 4f), new Vector2(-12f, 34f));
+                var ph = priceRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+                ph.spacing = 6f; ph.childAlignment = TextAnchor.MiddleLeft; ph.childControlWidth = true; ph.childControlHeight = true;
+                ph.childForceExpandWidth = false;
+                CoinImage(priceRow, coin, 26f);
+                var price = Text("Amount", priceRow, o.price.ToString(), 24f, new Color(1f, 0.82f, 0.3f), TextAlignmentOptions.Left, FontStyles.Bold);
+                price.gameObject.AddComponent<LayoutElement>().preferredWidth = 120f;
+                prices[i] = price;
+                buttons[i] = btn;
             }
-            var status = Text("Status", panel.transform, "", 18f, new Color(1f, 1f, 1f, 0.7f), TextAlignmentOptions.TopLeft, FontStyles.Italic, 70f);
+
+            var status = Text("Status", panel.transform, "", 19f, new Color(1f, 1f, 1f, 0.75f), TextAlignmentOptions.TopLeft, FontStyles.Italic, 60f);
             var shop = panel.gameObject.AddComponent<WeaponShop>();
             EditorUtil.SetRefs(shop, "buttons", buttons);
+            EditorUtil.SetRefs(shop, "names", names);
+            EditorUtil.SetRefs(shop, "prices", prices);
+            EditorUtil.SetRefs(shop, "pictures", pictures);
             EditorUtil.SetRef(shop, "wallet", wallet);
             EditorUtil.SetRef(shop, "status", status);
             return shop;
+        }
+
+        private static void CoinImage(Transform parent, Sprite coin, float size)
+        {
+            var go = new GameObject("Coin", typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var img = go.GetComponent<Image>();
+            img.sprite = coin;
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            if (coin == null) img.color = new Color(1f, 0.78f, 0.25f);   // plain gold dot if the picture is missing
+            var le = go.AddComponent<LayoutElement>();
+            le.preferredWidth = size;
+            le.preferredHeight = size;
+        }
+
+        private static void Stretch(RectTransform rt, Vector2 offsetMin, Vector2 offsetMax)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = offsetMin;
+            rt.offsetMax = offsetMax;
         }
 
         public static SettingsMenuController SettingsPanel(Transform canvas)

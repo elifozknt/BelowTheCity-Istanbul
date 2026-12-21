@@ -76,8 +76,9 @@ namespace BelowTheCity.SideJobs
             return true;
         }
 
+        /// <summary>Five-dot rating (● ○: LiberationSans has these, not the ★ star).</summary>
         public static string Stars(int reputation) =>
-            reputation >= 1500 ? "★★★★★" : reputation >= 900 ? "★★★★☆" : reputation >= 450 ? "★★★☆☆" : reputation >= 150 ? "★★☆☆☆" : "★☆☆☆☆";
+            reputation >= 1500 ? "●●●●●" : reputation >= 900 ? "●●●●○" : reputation >= 450 ? "●●●○○" : reputation >= 150 ? "●●○○○" : "●○○○○";
     }
 
     /// <summary>Total reputation from side jobs (per machine).</summary>

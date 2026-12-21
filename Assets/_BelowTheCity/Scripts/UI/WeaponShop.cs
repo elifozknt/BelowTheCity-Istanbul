@@ -11,8 +11,9 @@ using UnityEngine.UI;
 namespace BelowTheCity.UI
 {
     /// <summary>
-    /// SİLAH DÜKKÂNI (K, or the pause screen). Pays with İtibar ★, which side jobs, crates and
-    /// defeated enemies (+25) give. Each button buys one item; ones you cannot afford are greyed out.
+    /// SİLAH DÜKKÂNI (K, or the pause screen). Pays with itibar, which side jobs, crates and defeated
+    /// enemies (+25) give. Each card (a picture of the item, its name and price) buys one item;
+    /// cards you cannot afford are dimmed.
     /// </summary>
     public sealed class WeaponShop : MonoBehaviour
     {
@@ -37,6 +38,9 @@ namespace BelowTheCity.UI
         };
 
         [SerializeField] private Button[] buttons;
+        [SerializeField] private TMP_Text[] names;
+        [SerializeField] private TMP_Text[] prices;
+        [SerializeField] private Image[] pictures;
         [SerializeField] private TMP_Text wallet;
         [SerializeField] private TMP_Text status;
 
@@ -51,7 +55,7 @@ namespace BelowTheCity.UI
 
         private void OnEnable()
         {
-            if (status != null) status.text = "Para birimi: İtibar ★ (yan işler, sandıklar, her düşman +25)";
+            if (status != null) status.text = "Bir karta tıkla, satın al. İtibar: yan işler, sandıklar, her düşman +25.";
             Refresh();
         }
 
@@ -69,7 +73,7 @@ namespace BelowTheCity.UI
             var o = Offers[index];
             var p = PlayerLocator.Player;
             if (p == null) { Say("Dükkân sadece oyun içinde açık."); return; }
-            if (Reputation.Value < o.price) { Say($"Yetersiz itibar: {o.price} ★ gerekli."); Sfx.Play2D(SoundId.EmptyClick); return; }
+            if (Reputation.Value < o.price) { Say($"Yetersiz itibar: {o.price} gerekli."); Sfx.Play2D(SoundId.EmptyClick); return; }
 
             var w = p.GetComponent<PlayerWeapon>();
             var h = p.GetComponent<PlayerHealth>();
@@ -85,7 +89,7 @@ namespace BelowTheCity.UI
             }
             Reputation.Value -= o.price;
             Sfx.Play2D(SoundId.Pickup, 0.8f);
-            Say($"Satın alındı: {NameOf(o)}  (−{o.price} ★)");
+            Say($"Satın alındı: {NameOf(o)}  (−{o.price} itibar)");
             Refresh();
         }
 
@@ -97,14 +101,19 @@ namespace BelowTheCity.UI
         private void Refresh()
         {
             int money = Reputation.Value;
-            if (wallet != null) wallet.text = $"İtibar: {money} ★";
+            if (wallet != null) wallet.text = money.ToString();
             for (int i = 0; i < buttons.Length && i < Offers.Length; i++)
             {
                 if (buttons[i] == null) continue;
                 var o = Offers[i];
-                buttons[i].interactable = money >= o.price && PlayerLocator.Player != null;
-                var label = buttons[i].GetComponentInChildren<TMP_Text>();
-                if (label != null) label.text = $"{NameOf(o)}   <color=#FFD24D>{o.price} ★</color>";
+                bool affordable = money >= o.price && PlayerLocator.Player != null;
+                buttons[i].interactable = affordable;
+                if (names != null && i < names.Length && names[i] != null) names[i].text = NameOf(o);
+                if (prices != null && i < prices.Length && prices[i] != null)
+                    prices[i].color = affordable ? new Color(1f, 0.82f, 0.3f) : new Color(1f, 0.4f, 0.4f);
+                if (prices != null && i < prices.Length && prices[i] != null) prices[i].text = o.price.ToString();
+                if (pictures != null && i < pictures.Length && pictures[i] != null)
+                    pictures[i].color = affordable ? Color.white : new Color(0.45f, 0.45f, 0.5f);
             }
         }
     }

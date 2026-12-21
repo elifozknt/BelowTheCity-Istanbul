@@ -102,10 +102,10 @@ namespace BelowTheCity.Tests
         [Test]
         public void Reputation_StarsGrowWithScore()
         {
-            Assert.AreEqual("★☆☆☆☆", SideJobLogic.Stars(0));
-            Assert.AreEqual("★★☆☆☆", SideJobLogic.Stars(150));
-            Assert.AreEqual("★★★☆☆", SideJobLogic.Stars(600));
-            Assert.AreEqual("★★★★★", SideJobLogic.Stars(1600));
+            Assert.AreEqual("●○○○○", SideJobLogic.Stars(0));
+            Assert.AreEqual("●●○○○", SideJobLogic.Stars(150));
+            Assert.AreEqual("●●●○○", SideJobLogic.Stars(600));
+            Assert.AreEqual("●●●●●", SideJobLogic.Stars(1600));
         }
 
         [Test]

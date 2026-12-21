@@ -126,7 +126,7 @@ namespace BelowTheCity.SideJobs
             Active = null;
             Remaining = -1f;
             Reputation.Value += job.reward;
-            GameNotifications.Toast($"İŞ TAMAM: {job.title}  +{job.reward} ★");
+            GameNotifications.Toast($"İŞ TAMAM: {job.title}  +{job.reward} itibar");
             if (!string.IsNullOrEmpty(job.completeText)) GameNotifications.Message(job.title, job.completeText);
             Sfx.Play2D(SoundId.JobComplete, 1f);
             Invoke(nameof(HideFinished), 6f);

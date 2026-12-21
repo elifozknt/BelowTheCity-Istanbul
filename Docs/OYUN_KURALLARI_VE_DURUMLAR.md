@@ -47,7 +47,7 @@ Karakter **MetaPerson Creator** ile yapıldı (Humanoid iskelet). Animasyonlar *
 Silah kaplamaları: Mat siyah, Krom, Altın, Kamuflaj, Neon mor (`GunSkin.cs`, `StylePicker.cs`). Dünya görünümleri: Gün batımı (sahnenin kendi ışığı), Gündüz, Gece, Neon, Sisli sabah. Güneşi, ortam ışığını, sisi, gökyüzünü ve renk ayarını değiştirir. Seçim kaydedilir. Yer altı sahneleri kendi ışığını korur. Silahların ışık şeritleri seçilen görünümün rengine bürünür. Dosyalar: `WorldLook.cs`, `GunAccent.cs`.
 
 ### Silah dükkânı (K tuşu ya da Esc → soldaki panel)
-Para birimi **İtibar ★**: yan işler, erzak sandıkları ve her yenilen düşman (+25) verir. Satılanlar: Tüfek 300 ★ (varsa 2 şarjör), Cephane +60 80 ★, El bombası ×2 100 ★, Zırh +50 120 ★, İlk yardım +50 can 100 ★, Altın mermi +%15 hasar 250 ★. Parası yetmeyen buton soluk görünür. Dosya: `WeaponShop.cs`.
+Para birimi **itibar** (altın para simgesi): yan işler, erzak sandıkları ve her yenilen düşman (+25) verir. Satılanlar: Ürünler resimli kartlar: Tüfek 300 (varsa 2 şarjör), Cephane +60 80, El bombası ×2 100, Zırh +50 120, İlk yardım +50 can 100, Altın mermi +%15 hasar 250. Resimler kurulumda her ürünün 3D modelinden çekilir (`BTCAssetFactory.Part11Shop.cs`). Parası yetmeyen kart soluk görünür. Dosya: `WeaponShop.cs`.
 
 ### Silahlar (1 / 2 / 3 tuşları)
 
