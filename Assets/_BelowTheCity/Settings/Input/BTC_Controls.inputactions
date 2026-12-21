@@ -262,6 +262,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "CycleLook",
+                    "type": "Button",
+                    "id": "ba97f498-b561-4479-bb34-188ff5281ee0",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "NextWeapon",
                     "type": "Button",
                     "id": "59a0b62e-53b4-5916-b5ec-1fdbada2807a",
@@ -797,6 +806,17 @@
                     "processors": "",
                     "groups": "",
                     "action": "Punch",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "d16362b6-3b2e-46f1-ac7e-b73cd584cebd",
+                    "path": "<Keyboard>/l",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "CycleLook",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

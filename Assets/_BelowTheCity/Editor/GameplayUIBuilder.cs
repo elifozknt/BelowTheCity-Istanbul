@@ -46,7 +46,7 @@ namespace BelowTheCity.EditorTools
             cardGroup.interactable = false;
             var hint = card.gameObject.AddComponent<HintFader>();
             EditorUtil.SetRef(hint, "label", cardText);
-            EditorUtil.SetString(hint, "onFootText", Keys("YÜRÜRKEN", "W A S D|Yürü", "Shift|Basılı tut: koş", "Fare|Etrafa bak", "Space|Zıpla", "X|Eğil: sessiz, zor görülürsün", "E|Konuş / kullan", "F|Araca bin", "M|Harita"));
+            EditorUtil.SetString(hint, "onFootText", Keys("YÜRÜRKEN", "W A S D|Yürü", "Shift|Basılı tut: koş", "Fare|Etrafa bak", "Space|Zıpla", "X|Eğil: sessiz, zor görülürsün", "E|Konuş / kullan", "F|Araca bin", "M|Harita", "L|Görünüm: gündüz / gece / neon"));
             EditorUtil.SetString(hint, "drivingText", Keys("ARAÇTA", "W / S|Gaz / fren, geri", "A / D|Sağa sola dön", "Fare|Etrafa bak", "Space|El freni", "Sol tık|Camdan ateş et", "R|Ters dönen aracı düzelt", "F|Dur ve in"));
             EditorUtil.SetString(hint, "fightText", Keys("ÇATIŞMADA", "Sağ tık|Nişan al", "Sol tık|Ateş et", "R|Şarjör değiştir", "C|Yuvarlan", "G|El bombası", "V|Zamanı yavaşlat", "1 / 2 / 3|Silah değiştir", "B|Yumruk (mermisiz)"));
             var f1 = UIFactory.Text("F1Hint", t, "<b>F1</b>  tuşlar", 18f, new Color(1f, 1f, 1f, 0.6f), TextAlignmentOptions.BottomLeft);
@@ -73,6 +73,7 @@ namespace BelowTheCity.EditorTools
             var menu = UIFactory.Button("MainMenu", pausePanel.transform, "ANA MENÜ");
             var quit = UIFactory.Button("Quit", pausePanel.transform, "OYUNDAN ÇIK");
 
+            UIFactory.StylePanel(pauseRoot);   // same STİL panel beside the pause menu
             var settings = UIFactory.SettingsPanel(t);
 
             var pause = canvas.gameObject.AddComponent<PauseMenuController>();

@@ -80,6 +80,7 @@ namespace BelowTheCity.Abilities
                 input.FocusPressed += ToggleFocus;
                 input.GrenadePressed += ThrowGrenade;
                 input.PunchPressed += Punch;
+                input.CycleLookPressed += CycleLook;
             }
             if (weapon != null) weapon.HitConfirmed += OnHit;
             EnemyBrain.Killed += OnEnemyKilled;
@@ -93,6 +94,7 @@ namespace BelowTheCity.Abilities
                 input.FocusPressed -= ToggleFocus;
                 input.GrenadePressed -= ThrowGrenade;
                 input.PunchPressed -= Punch;
+                input.CycleLookPressed -= CycleLook;
             }
             if (weapon != null) weapon.HitConfirmed -= OnHit;
             EnemyBrain.Killed -= OnEnemyKilled;
@@ -101,6 +103,16 @@ namespace BelowTheCity.Abilities
 
         private static bool Playing => GameManager.Instance == null || GameManager.Instance.State == GameState.Playing;
         private bool OnFoot => !PlayerLocator.IsDriving && (controller == null || controller.enabled) && (health == null || health.IsAlive);
+
+        // ------------------------------------------------------------ look (L): next world look, right in the game
+
+        private void CycleLook()
+        {
+            if (!Playing) return;
+            int next = (BelowTheCity.World.WorldLook.Current + 1) % BelowTheCity.World.WorldLook.Count;
+            BelowTheCity.World.WorldLook.Select(next);
+            BelowTheCity.Core.GameNotifications.Toast("Görünüm: " + BelowTheCity.World.WorldLook.CurrentName + "  (L ile değiştir)");
+        }
 
         // ------------------------------------------------------------ punch
 
@@ -132,25 +144,52 @@ namespace BelowTheCity.Abilities
             Vector3 centre = transform.position + Vector3.up * 1.1f + fwd * (punchRange * 0.6f);
             bool hit = false;
             var done = new System.Collections.Generic.HashSet<IDamageable>();
-            foreach (var c in Physics.OverlapSphere(centre, punchRange * 0.55f, ~0, QueryTriggerInteraction.Ignore))
+            var shoved = new System.Collections.Generic.HashSet<Transform>();
+            foreach (var c in Physics.OverlapSphere(centre, punchRange * 0.55f, ~0, QueryTriggerInteraction.Collide))
             {
                 if (c.transform.IsChildOf(transform)) continue;   // never the courier
                 var target = c.GetComponentInParent<IDamageable>();
-                if (target == null || !target.IsAlive || !done.Add(target)) continue;
-                target.TakeDamage(punchDamage, c.ClosestPoint(centre), gameObject);
+                var civilian = c.GetComponentInParent<CivilianBrain>();
+                if (target != null && target.IsAlive && done.Add(target))
+                {
+                    target.TakeDamage(punchDamage, c.ClosestPoint(centre), gameObject);
+                    hit = true;
+                }
+                if (civilian != null && shoved.Add(civilian.transform))
+                {
+                    civilian.Shove(transform.position);   // civilians have no health: they cry out and back off
+                    hit = true;
+                }
+                var body = target is Component tc ? tc.transform : civilian != null ? civilian.transform : null;
+                if (body != null && shoved.Add(body)) StartCoroutine(Knockback(body, fwd));
                 if (c.attachedRigidbody != null && !c.attachedRigidbody.isKinematic)
                     c.attachedRigidbody.AddForce(fwd * 4f, ForceMode.VelocityChange);
-                hit = true;
             }
             if (hit)
             {
                 Sfx.Play(SoundId.Impact, centre, 0.9f);
+                Sfx.Play2D(SoundId.HitMarker, 0.6f);
                 NoiseSystem.Emit(transform.position, punchNoise, NoiseType.Distraction, gameObject);
             }
 
             yield return new WaitForSeconds(0.12f);
             if (visual != null && !animated) visual.localRotation = baseRot;
             Punching = false;
+        }
+
+        /// <summary>Pushes whoever was punched about 0.8 m back over 0.18 s (NavMesh agents stay on the mesh).</summary>
+        private static IEnumerator Knockback(Transform body, Vector3 dir)
+        {
+            if (body == null || body.GetComponent<PlayerHealth>() != null) yield break;
+            var agent = body.GetComponent<UnityEngine.AI.NavMeshAgent>();
+            const float time = 0.18f, distance = 0.8f;
+            for (float t = 0f; t < time && body != null; t += Time.deltaTime)
+            {
+                Vector3 step = dir * (distance / time) * Time.deltaTime;
+                if (agent != null && agent.enabled && agent.isOnNavMesh) agent.Move(step);
+                else body.position += step;
+                yield return null;
+            }
         }
 
         // ------------------------------------------------------------ dodge

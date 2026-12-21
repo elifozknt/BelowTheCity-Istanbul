@@ -131,6 +131,15 @@ namespace BelowTheCity.AI
             StartReact(noise.Position);
         }
 
+        private static readonly string[] ShoveLines = { "Ah! Ne yapıyorsun?!", "Hey! Dikkat et!", "Polis çağıracağım!", "Of! Delirdin mi?" };
+
+        /// <summary>Punched by the courier: a cry, then the civilian backs away from the threat (same React state a speeding car causes).</summary>
+        public void Shove(Vector3 from)
+        {
+            Say(ShoveLines[UnityEngine.Random.Range(0, ShoveLines.Length)], 2.5f);
+            if (IsCalm) StartReact(from);
+        }
+
         private void StartReact(Vector3 threat)
         {
             ThreatPosition = threat;
