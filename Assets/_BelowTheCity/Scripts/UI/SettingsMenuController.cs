@@ -23,6 +23,9 @@ namespace BelowTheCity.UI
         [SerializeField] private Slider qualitySlider;
         [SerializeField] private TMP_Text qualityLabel;
         [SerializeField] private Toggle cameraShakeToggle;
+        [Tooltip("0-4: Gün batımı, Gündüz, Gece, Neon, Sisli sabah (WorldLook).")]
+        [SerializeField] private Slider lookSlider;
+        [SerializeField] private TMPro.TMP_Text lookLabel;
         [SerializeField] private Toggle fpsToggle;
         [SerializeField] private Button backButton;
 
@@ -52,6 +55,13 @@ namespace BelowTheCity.UI
                 qualitySlider.maxValue = 2f;
                 qualitySlider.wholeNumbers = true;
                 qualitySlider.onValueChanged.AddListener(v => { GameSettings.Quality = Mathf.RoundToInt(v); UpdateQualityLabel(); });
+            }
+            if (lookSlider != null)
+            {
+                lookSlider.minValue = 0f;
+                lookSlider.maxValue = BelowTheCity.World.WorldLook.Count - 1;
+                lookSlider.wholeNumbers = true;
+                lookSlider.onValueChanged.AddListener(v => { BelowTheCity.World.WorldLook.Select(Mathf.RoundToInt(v)); UpdateLookLabel(); });
             }
             if (backButton != null) backButton.onClick.AddListener(Close);
         }
@@ -89,6 +99,13 @@ namespace BelowTheCity.UI
             if (fpsToggle != null) fpsToggle.SetIsOnWithoutNotify(GameSettings.ShowFps);
             Set(qualitySlider, GameSettings.Quality);
             UpdateQualityLabel();
+            Set(lookSlider, BelowTheCity.World.WorldLook.Current);
+            UpdateLookLabel();
+        }
+
+        private void UpdateLookLabel()
+        {
+            if (lookLabel != null) lookLabel.text = "Görünüm: " + BelowTheCity.World.WorldLook.CurrentName;
         }
 
         private void UpdateQualityLabel()

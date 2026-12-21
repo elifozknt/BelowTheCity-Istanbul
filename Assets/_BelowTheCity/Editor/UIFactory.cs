@@ -252,6 +252,8 @@ namespace BelowTheCity.EditorTools
             Text("GraphicsHeader", right, "GÖRÜNTÜ", 26f, Accent2, TextAlignmentOptions.Left, FontStyles.Bold, 40f);
             var quality = SliderRow(right, "Grafik Kalitesi");
             var qualityLabel = Text("QualityValue", right, "Grafik: Yüksek", 22f, new Color(1f, 1f, 1f, 0.7f), TextAlignmentOptions.Left, FontStyles.Normal, 30f);
+            var look = SliderRow(right, "Görünüm");
+            var lookLabel = Text("LookValue", right, "Görünüm: Gün batımı", 22f, new Color(1f, 1f, 1f, 0.7f), TextAlignmentOptions.Left, FontStyles.Normal, 30f);
             var fps = ToggleRow(right, "FPS Göstergesi (F2)");
             var full = ToggleRow(right, "Tam Ekran");
 
@@ -269,6 +271,8 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetRef(c, "cameraShakeToggle", shake);
             EditorUtil.SetRef(c, "qualitySlider", quality);
             EditorUtil.SetRef(c, "qualityLabel", qualityLabel);
+            EditorUtil.SetRef(c, "lookSlider", look);
+            EditorUtil.SetRef(c, "lookLabel", lookLabel);
             EditorUtil.SetRef(c, "fpsToggle", fps);
             EditorUtil.SetRef(c, "backButton", back);
             panel.gameObject.SetActive(false);
