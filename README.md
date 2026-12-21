@@ -103,6 +103,7 @@ Full table and honest status: `Docs/RUBRIC_CHECKLIST.md`
 - Setup: `Docs/SETUP_PART1.md` … `Docs/SETUP_PART10.md`
 - Build and tests: `Docs/BUILD.md` · `Docs/TEST_REPORT.md` · `Docs/RUBRIC_CHECKLIST.md`
 - Design: `Docs/ARCHITECTURE.md` · `Docs/GDD.md`
+- Setting up on another PC + finishing the submission (Turkish): `Docs/ARKADAS_KURULUM.md`
 - Submission: `Docs/VIDEO_PLAN.md` · `Docs/DEMO_QA.md` · `Docs/ASSET_CREDITS.md` · `Docs/STUDENT_GUIDE_PART1.md` · `PROGRESS.md`
 - Tools: `tools/gen_textures.py`, `tools/gen_audio.py`, `tools/gen_inputactions.py`, `tools/compilecheck/`
 
