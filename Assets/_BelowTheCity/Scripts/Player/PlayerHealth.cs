@@ -13,7 +13,8 @@ namespace BelowTheCity.Player
     {
         [SerializeField, Min(1f)] private float maxHealth = 150f;   // PART 9.1: gunfights need more room
         [SerializeField, Min(0f)] private float regenDelay = 3.5f;
-        [SerializeField, Min(0f)] private float regenPerSecond = 15f;
+        [Tooltip("0 = no self-healing: health comes back only from first-aid kits and checkpoints.")]
+        [SerializeField, Min(0f)] private float regenPerSecond = 0f;
         [SerializeField] private VoidEventChannelSO diedChannel;
         [SerializeField] private PlayerController controller;
 
@@ -58,7 +59,7 @@ namespace BelowTheCity.Player
             if (controller != null && !controller.IsGrounded)
                 lowestVerticalSpeed = Mathf.Min(lowestVerticalSpeed, controller.Velocity.y);
 
-            if (current < maxHealth && Time.time - lastDamageTime > regenDelay)
+            if (regenPerSecond > 0f && current < maxHealth && Time.time - lastDamageTime > regenDelay)
             {
                 current = Mathf.Min(maxHealth, current + regenPerSecond * Time.deltaTime);
                 HealthChanged?.Invoke(current, maxHealth);
