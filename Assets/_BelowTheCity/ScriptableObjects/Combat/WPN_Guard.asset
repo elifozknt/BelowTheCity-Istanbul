@@ -25,4 +25,6 @@ MonoBehaviour:
   aimSpread: 2
   headshotMultiplier: 2.5
   impactForce: 4
+  pellets: 1
+  trait: 
   noiseRadius: 40
