@@ -245,6 +245,24 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "Weapon4",
+                    "type": "Button",
+                    "id": "39542c96-b57f-4a8e-927f-0ebc366fcf3b",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Weapon5",
+                    "type": "Button",
+                    "id": "925a4cd1-d9d5-42de-a639-de0486944fe1",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Crouch",
                     "type": "Button",
                     "id": "0e6ec511-74df-4e0a-9a6f-0685775f3ae8",
@@ -793,6 +811,28 @@
                     "processors": "",
                     "groups": "",
                     "action": "Weapon3",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "ee196bfd-2299-4cdf-a943-5cfa990a20bf",
+                    "path": "<Keyboard>/4",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Weapon4",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "9279abb6-2888-49e5-ab53-658c04afbdbd",
+                    "path": "<Keyboard>/5",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Weapon5",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

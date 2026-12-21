@@ -21,7 +21,7 @@ namespace BelowTheCity.World
 
         public static readonly Finish[] Finishes =
         {
-            new Finish("Mat siyah", new Color(0.12f, 0.12f, 0.13f), 0.6f, 0.45f),
+            new Finish("Mat siyah", new Color(0.2f, 0.21f, 0.23f), 0.75f, 0.5f),
             new Finish("Krom", new Color(0.78f, 0.8f, 0.83f), 1f, 0.92f),
             new Finish("Altın", new Color(0.95f, 0.72f, 0.28f), 1f, 0.85f),
             new Finish("Kamuflaj", new Color(0.3f, 0.34f, 0.2f), 0.1f, 0.25f),

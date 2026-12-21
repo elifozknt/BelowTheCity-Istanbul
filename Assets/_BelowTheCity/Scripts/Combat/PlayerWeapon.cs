@@ -42,21 +42,28 @@ namespace BelowTheCity.Combat
         [SerializeField] private Transform tertiaryGun;
         [SerializeField] private Transform tertiaryMuzzle;
 
+        [Header("Keys 4-5: shotgun and SMG, owned from the start")]
+        [SerializeField] private WeaponDefinition[] extraWeapons;
+        [SerializeField] private Transform[] extraGuns;
+        [SerializeField] private Transform[] extraMuzzles;
+
         private WeaponDefinition primary;
         private Transform primaryMuzzle;
         private int slot;
-        private const int SlotCount = 3;
+        public const int MaxSlots = 5;
+        private const int SlotCount = MaxSlots;
         private readonly int[] slotMag = new int[SlotCount], slotReserve = new int[SlotCount];
 
         /// <summary>Permanent damage bonus from legendary crates ("altın mermi").</summary>
         public float DamageBonus { get; private set; } = 1f;
         public bool HasSecondary => secondary != null && secondaryUnlocked;
         public bool HasTertiary => tertiary != null;
-        /// <summary>Slot 0 pistol, 1 rifle (crates), 2 sniper.</summary>
-        public bool Owns(int s) => s == 0 || (s == 1 && HasSecondary) || (s == 2 && HasTertiary);
-        private WeaponDefinition DefOf(int s) => s == 0 ? primary : s == 1 ? secondary : tertiary;
-        private Transform GunOf(int s) => s == 0 ? primaryGun : s == 1 ? secondaryGun : tertiaryGun;
-        private Transform MuzzleOf(int s) => s == 0 ? primaryMuzzle : s == 1 ? secondaryMuzzle : tertiaryMuzzle;
+        /// <summary>Slot 0 pistol, 1 rifle, 2 sniper, 3 shotgun, 4 SMG.</summary>
+        public bool Owns(int s) => s == 0 || (s == 1 && HasSecondary) || (s == 2 && HasTertiary) || (s >= 3 && DefOf(s) != null);
+        public WeaponDefinition DefOf(int s) => s == 0 ? (primary != null ? primary : weapon) : s == 1 ? secondary : s == 2 ? tertiary : Extra(extraWeapons, s);
+        private Transform GunOf(int s) => s == 0 ? primaryGun : s == 1 ? secondaryGun : s == 2 ? tertiaryGun : Extra(extraGuns, s);
+        private Transform MuzzleOf(int s) => s == 0 ? primaryMuzzle : s == 1 ? secondaryMuzzle : s == 2 ? tertiaryMuzzle : Extra(extraMuzzles, s);
+        private static T Extra<T>(T[] list, int s) where T : class => list != null && s - 3 >= 0 && s - 3 < list.Length ? list[s - 3] : null;
         public int Slot => slot;
         public event Action WeaponChanged;
 
@@ -94,6 +101,13 @@ namespace BelowTheCity.Combat
             if (weapon != null) { Magazine = weapon.magazine; Reserve = weapon.startReserve; }
             if (secondary != null) { slotMag[1] = secondary.magazine; slotReserve[1] = secondary.startReserve; }
             if (tertiary != null) { slotMag[2] = tertiary.magazine; slotReserve[2] = tertiary.startReserve; }
+            for (int s = 3; s < SlotCount; s++)
+            {
+                var def = DefOf(s);
+                if (def != null) { slotMag[s] = def.magazine; slotReserve[s] = def.startReserve; }
+                var g = GunOf(s);
+                if (g != null) g.gameObject.SetActive(false);
+            }
             if (secondaryGun != null) secondaryGun.gameObject.SetActive(false);
             if (tertiaryGun != null) tertiaryGun.gameObject.SetActive(false);
         }
@@ -143,7 +157,7 @@ namespace BelowTheCity.Combat
         {
             AddAmmo(amount);
             for (int s = 0; s < SlotCount; s++)
-                if (s != slot && Owns(s)) AddAmmoTo(s, s == 2 ? Mathf.Max(1, amount / 6) : amount);   // sniper: a few rounds
+                if (s != slot && Owns(s)) AddAmmoTo(s, s == 2 ? Mathf.Max(1, amount / 6) : s == 3 ? Mathf.Max(2, amount / 4) : amount);   // sniper/shotgun: fewer shells
         }
 
         private void OnEnable()
@@ -155,6 +169,8 @@ namespace BelowTheCity.Combat
             input.Weapon1Pressed += SelectPrimary;
             input.Weapon2Pressed += SelectSecondary;
             input.Weapon3Pressed += SelectTertiary;
+            input.Weapon4Pressed += SelectFourth;
+            input.Weapon5Pressed += SelectFifth;
             input.NextWeaponPressed += NextWeapon;
         }
 
@@ -165,7 +181,9 @@ namespace BelowTheCity.Combat
             SelectSlot(1);
         }
         private void SelectTertiary() => SelectSlot(2);
-        /// <summary>D-pad right: the next weapon you own (pistol -> rifle -> sniper -> pistol).</summary>
+        private void SelectFourth() => SelectSlot(3);
+        private void SelectFifth() => SelectSlot(4);
+        /// <summary>D-pad right: the next weapon you own (pistol -> rifle -> sniper -> shotgun -> SMG -> pistol).</summary>
         private void NextWeapon()
         {
             for (int i = 1; i <= SlotCount; i++)
@@ -185,6 +203,8 @@ namespace BelowTheCity.Combat
                 input.Weapon1Pressed -= SelectPrimary;
                 input.Weapon2Pressed -= SelectSecondary;
                 input.Weapon3Pressed -= SelectTertiary;
+                input.Weapon4Pressed -= SelectFourth;
+                input.Weapon5Pressed -= SelectFifth;
                 input.NextWeaponPressed -= NextWeapon;
             }
             SetAim(false);
@@ -338,19 +358,23 @@ namespace BelowTheCity.Combat
             if (driving) PointFromSeat(target);
             Vector3 origin = driving ? SeatMuzzle()
                 : muzzle != null && arms != null && arms.Weight > 0.5f ? muzzle.position : cam.transform.position;
-            Vector3 dir = (target - origin).normalized;
+            Vector3 aimDir = (target - origin).normalized;
             float spread = CurrentSpread;
-            if (CrosshairOnEnemy()) spread *= 0.35f;   // PART 10.1: aim assist - the crosshair is on a gunman
-            dir = CombatMath.Spread(dir, spread, UnityEngine.Random.value, UnityEngine.Random.value);
-
-            Vector3 end = origin + dir * weapon.range;
-            bool hitSomething = RaycastIgnoringPlayer(origin, dir, weapon.range, out RaycastHit hit);
-            if (hitSomething)
+            if (CrosshairOnEnemy() && weapon.pellets <= 1) spread *= 0.35f;   // PART 10.1: aim assist - the crosshair is on a gunman
+            int pellets = Mathf.Max(1, weapon.pellets);
+            for (int p = 0; p < pellets; p++)   // shotgun: every pellet is its own ray
             {
-                end = hit.point;
-                ApplyHit(hit, origin);
+                Vector3 dir = CombatMath.Spread(aimDir, spread, UnityEngine.Random.value, UnityEngine.Random.value);
+                Vector3 end = origin + dir * weapon.range;
+                bool hitSomething = RaycastIgnoringPlayer(origin, dir, weapon.range, out RaycastHit hit);
+                if (hitSomething)
+                {
+                    end = hit.point;
+                    ApplyHit(hit, origin);
+                }
+                if (p < 4)   // a few tracers are enough
+                    ShotEffects.Instance.Shot(!driving && muzzle != null ? muzzle.position : origin, end, hitSomething, hitSomething ? hit.normal : Vector3.up, new Color(1f, 0.85f, 0.5f));
             }
-            ShotEffects.Instance.Shot(!driving && muzzle != null ? muzzle.position : origin, end, hitSomething, hitSomething ? hit.normal : Vector3.up, new Color(1f, 0.85f, 0.5f));
             Sfx.Play(SoundId.Gunshot, origin, 1f);
             NoiseSystem.Emit(transform.position, weapon.noiseRadius, NoiseType.Gunshot, gameObject);
             CameraShakeKick();

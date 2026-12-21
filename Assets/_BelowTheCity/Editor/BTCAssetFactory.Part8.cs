@@ -50,10 +50,22 @@ namespace BelowTheCity.EditorTools
             a.Rifle = Weapon("WPN_Rifle", "Tüfek", 5f, 0.14f, true, 30, 999, 999, 2f, 90f, 5f, 2f, 60f);
             // Key 3: 150 damage > every enemy's health (guards 90-100, mercenary 140) = one shot. The pistol (34) needs 3 for a guard.
             Weapon("WPN_PlayerSniper", "Keskin nişancı tüfeği", 150f, 1.1f, false, 5, 15, 30, 2.4f, 250f, 4f, 0.05f, 80f);
+            // Key 4: 8 pellets x 16 = 128 up close (a guard in one shot), weak far away (range 32 m, falloff).
+            var shotgun = Weapon("WPN_PlayerShotgun", "Pompalı", 16f, 0.85f, false, 6, 24, 48, 2.2f, 32f, 6.5f, 4.5f, 55f);
+            shotgun.pellets = 8;
+            // Key 5: 13 damage, 14 shots a second: empties 30 rounds in ~2 s; good on the move.
+            var smg = Weapon("WPN_PlayerSMG", "Hafif makineli", 13f, 0.07f, true, 30, 120, 300, 1.5f, 70f, 4f, 1.8f, 40f);
+            Trait(a.PlayerPistol, "Dengeli • 3 atışta düşürür");
+            Trait(a.PlayerRifle, "Otomatik • orta mesafe");
+            Trait(a.PlayerSniper, "Tek atış • çok uzak");
+            Trait(shotgun, "Yakın mesafede yıkıcı • 8 saçma");
+            Trait(smg, "Çok hızlı • hareket ederken iyi");
 
             a.Mat["Tracer"] = Unlit("Tracer", new Color(1f, 0.85f, 0.55f));
-            a.Mat["Gun_Metal"] = Lit("Gun_Metal", new Color(0.09f, 0.09f, 0.1f), 0.55f, 0.85f, null);
+            a.Mat["Gun_Metal"] = Lit("Gun_Metal", new Color(0.2f, 0.21f, 0.23f), 0.6f, 0.85f, null);
             a.Mat["Gun_Grip"] = Lit("Gun_Grip", new Color(0.05f, 0.05f, 0.05f), 0.2f, 0f, null);
+            a.Mat["Gun_Polymer"] = Lit("Gun_Polymer", new Color(0.46f, 0.39f, 0.28f), 0.3f, 0f, null);   // tan furniture
+            a.Mat["Gun_Wood"] = Lit("Gun_Wood", new Color(0.36f, 0.2f, 0.1f), 0.55f, 0f, null);
             a.Mat["Gun_Steel"] = Lit("Gun_Steel", new Color(0.32f, 0.33f, 0.35f), 0.75f, 1f, null);
             a.Mat["Gun_Accent"] = Lit("Gun_Accent", new Color(1f, 0.55f, 0.15f), 0.6f, 0f, new Color(4f, 2.2f, 0.6f));
             a.Mat["Pickup_Ammo"] = Lit("Pickup_Ammo", new Color(0.18f, 0.24f, 0.14f), 0.35f, 0.3f, null);
@@ -65,6 +77,13 @@ namespace BelowTheCity.EditorTools
             a.Mat["Icon_Job"] = Unlit("Icon_Job", new Color(1f, 0.78f, 0.1f));
             a.Mat["Icon_Enemy"] = Unlit("Icon_Enemy", new Color(1f, 0.15f, 0.12f));
             CreatePart10Assets(a);   // grenade, supply crates (need the materials above)
+        }
+
+        private static void Trait(WeaponDefinition w, string text)
+        {
+            if (w == null) return;
+            w.trait = text;
+            EditorUtility.SetDirty(w);
         }
 
         private static WeaponDefinition Weapon(string file, string display, float damage, float interval, bool auto, int mag, int reserve,
@@ -83,6 +102,7 @@ namespace BelowTheCity.EditorTools
             w.hipSpread = hip;
             w.aimSpread = aim;
             w.noiseRadius = noise;
+            w.pellets = 1;
             EditorUtility.SetDirty(w);
             return w;
         }
@@ -107,7 +127,7 @@ namespace BelowTheCity.EditorTools
                 EditorUtil.Box("Ejection", t, new Vector3(0.026f, 0.035f, 0.14f), new Vector3(0.004f, 0.025f, 0.07f), steel, false);
                 Tube("Barrel", new Vector3(0f, 0.04f, 0.45f), 0.022f, 0.32f, steel);
                 Tube("MuzzleBrake", new Vector3(0f, 0.04f, 0.6f), 0.034f, 0.05f, metal);
-                EditorUtil.Box("Handguard", t, new Vector3(0f, 0.03f, 0.35f), new Vector3(0.05f, 0.06f, 0.22f), grip, false);
+                EditorUtil.Box("Handguard", t, new Vector3(0f, 0.03f, 0.35f), new Vector3(0.05f, 0.06f, 0.22f), a.M("Gun_Polymer"), false);
                 for (int i = 0; i < 4; i++)   // vent slots
                     EditorUtil.Box("Vent" + i, t, new Vector3(0.026f, 0.03f, 0.27f + i * 0.05f), new Vector3(0.003f, 0.02f, 0.025f), metal, false);
                 EditorUtil.Box("TopRail", t, new Vector3(0f, 0.067f, 0.2f), new Vector3(0.024f, 0.012f, 0.42f), steel, false);
@@ -124,7 +144,7 @@ namespace BelowTheCity.EditorTools
                 EditorUtil.Box("Grip", t, new Vector3(0f, -0.05f, 0.02f), new Vector3(0.03f, 0.1f, 0.04f), grip, false,
                     Quaternion.Euler(-15f, 0f, 0f));
                 EditorUtil.Box("TriggerGuard", t, new Vector3(0f, -0.035f, 0.07f), new Vector3(0.008f, 0.008f, 0.06f), metal, false);
-                EditorUtil.Box("Stock", t, new Vector3(0f, 0f, -0.14f), new Vector3(0.04f, 0.08f, 0.2f), grip, false);
+                EditorUtil.Box("Stock", t, new Vector3(0f, 0f, -0.14f), new Vector3(0.04f, 0.08f, 0.2f), a.M("Gun_Polymer"), false);
                 EditorUtil.Box("ButtPad", t, new Vector3(0f, -0.005f, -0.245f), new Vector3(0.044f, 0.1f, 0.015f), metal, false);
                 EditorUtil.Box("AccentL", t, new Vector3(-0.026f, 0.03f, 0.35f), new Vector3(0.003f, 0.008f, 0.2f), accent, false);
                 EditorUtil.Box("AccentR", t, new Vector3(0.026f, 0.03f, 0.35f), new Vector3(0.003f, 0.008f, 0.2f), accent, false);
@@ -192,6 +212,74 @@ namespace BelowTheCity.EditorTools
             return gun;
         }
 
+        /// <summary>Pump shotgun: long barrel over a magazine tube, ribbed wooden pump and stock, bead sight.</summary>
+        private static GameObject BuildShotgun(BTCAssets a, Transform parent, out Transform muzzle)
+        {
+            var gun = EditorUtil.Empty("Shotgun", parent);
+            var t = gun.transform;
+            var metal = a.M("Gun_Metal");
+            var steel = a.M("Gun_Steel");
+            var wood = a.M("Gun_Wood");
+            var accent = a.M("Gun_Accent");
+            GameObject Tube(string n, Vector3 c, float d, float l, Material m) =>
+                EditorUtil.Prim(PrimitiveType.Cylinder, n, t, c, new Vector3(d, l * 0.5f, d), m, false, Quaternion.Euler(90f, 0f, 0f));
+            EditorUtil.Box("Receiver", t, new Vector3(0f, 0.02f, 0.1f), new Vector3(0.052f, 0.075f, 0.26f), metal, false);
+            Tube("Barrel", new Vector3(0f, 0.045f, 0.5f), 0.028f, 0.56f, steel);
+            Tube("MagTube", new Vector3(0f, 0.005f, 0.44f), 0.026f, 0.44f, metal);
+            EditorUtil.Box("Pump", t, new Vector3(0f, 0.005f, 0.36f), new Vector3(0.05f, 0.05f, 0.16f), wood, false);
+            for (int i = 0; i < 5; i++)
+                EditorUtil.Box("PumpRib" + i, t, new Vector3(0f, 0.005f, 0.3f + i * 0.03f), new Vector3(0.054f, 0.054f, 0.008f), metal, false);
+            EditorUtil.Box("Rib", t, new Vector3(0f, 0.062f, 0.5f), new Vector3(0.01f, 0.006f, 0.54f), metal, false);
+            EditorUtil.Box("AccentBead", t, new Vector3(0f, 0.068f, 0.76f), new Vector3(0.008f, 0.008f, 0.008f), accent, false);
+            EditorUtil.Box("Grip", t, new Vector3(0f, -0.05f, -0.02f), new Vector3(0.034f, 0.1f, 0.05f), wood, false, Quaternion.Euler(-18f, 0f, 0f));
+            EditorUtil.Box("TriggerGuard", t, new Vector3(0f, -0.03f, 0.05f), new Vector3(0.008f, 0.008f, 0.06f), metal, false);
+            EditorUtil.Box("Stock", t, new Vector3(0f, -0.02f, -0.2f), new Vector3(0.045f, 0.09f, 0.28f), wood, false, Quaternion.Euler(-6f, 0f, 0f));
+            EditorUtil.Box("ButtPad", t, new Vector3(0f, -0.035f, -0.345f), new Vector3(0.048f, 0.11f, 0.02f), a.M("Gun_Grip"), false, Quaternion.Euler(-6f, 0f, 0f));
+            for (int i = 0; i < 4; i++)   // shells on the side saddle
+                EditorUtil.Prim(PrimitiveType.Cylinder, "Shell" + i, t, new Vector3(0.03f, 0.03f, 0.04f + i * 0.024f), new Vector3(0.018f, 0.03f, 0.018f),
+                    a.M("Pickup_Ammo"), false);
+            EditorUtil.Box("AccentL", t, new Vector3(-0.027f, 0.03f, 0.1f), new Vector3(0.003f, 0.008f, 0.18f), accent, false);
+            EditorUtil.Box("AccentR", t, new Vector3(0.027f, 0.03f, 0.1f), new Vector3(0.003f, 0.008f, 0.18f), accent, false);
+            muzzle = EditorUtil.Empty("Muzzle", t, new Vector3(0f, 0.045f, 0.79f)).transform;
+            foreach (var r in gun.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
+            gun.AddComponent<GunAccent>();
+            return gun;
+        }
+
+        /// <summary>Compact SMG: short receiver, vented shroud, long straight magazine, folding stock, red-dot.</summary>
+        private static GameObject BuildSMG(BTCAssets a, Transform parent, out Transform muzzle)
+        {
+            var gun = EditorUtil.Empty("SMG", parent);
+            var t = gun.transform;
+            var metal = a.M("Gun_Metal");
+            var steel = a.M("Gun_Steel");
+            var poly = a.M("Gun_Polymer");
+            var accent = a.M("Gun_Accent");
+            GameObject Tube(string n, Vector3 c, float d, float l, Material m) =>
+                EditorUtil.Prim(PrimitiveType.Cylinder, n, t, c, new Vector3(d, l * 0.5f, d), m, false, Quaternion.Euler(90f, 0f, 0f));
+            EditorUtil.Box("Receiver", t, new Vector3(0f, 0.025f, 0.1f), new Vector3(0.046f, 0.07f, 0.24f), metal, false);
+            EditorUtil.Box("Shroud", t, new Vector3(0f, 0.03f, 0.27f), new Vector3(0.04f, 0.045f, 0.1f), poly, false);
+            for (int i = 0; i < 3; i++)
+                EditorUtil.Box("Vent" + i, t, new Vector3(0.021f, 0.03f, 0.24f + i * 0.03f), new Vector3(0.003f, 0.02f, 0.015f), metal, false);
+            Tube("Barrel", new Vector3(0f, 0.03f, 0.35f), 0.02f, 0.08f, steel);
+            Tube("Suppressor", new Vector3(0f, 0.03f, 0.43f), 0.032f, 0.12f, metal);
+            EditorUtil.Box("Magazine", t, new Vector3(0f, -0.1f, 0.17f), new Vector3(0.026f, 0.2f, 0.045f), metal, false, Quaternion.Euler(4f, 0f, 0f));
+            EditorUtil.Box("Grip", t, new Vector3(0f, -0.05f, 0.02f), new Vector3(0.03f, 0.1f, 0.04f), poly, false, Quaternion.Euler(-12f, 0f, 0f));
+            EditorUtil.Box("ForeGrip", t, new Vector3(0f, -0.04f, 0.27f), new Vector3(0.025f, 0.07f, 0.03f), poly, false);
+            EditorUtil.Box("StockArmL", t, new Vector3(-0.018f, 0.01f, -0.1f), new Vector3(0.006f, 0.012f, 0.2f), steel, false);
+            EditorUtil.Box("StockArmR", t, new Vector3(0.018f, 0.01f, -0.1f), new Vector3(0.006f, 0.012f, 0.2f), steel, false);
+            EditorUtil.Box("StockPad", t, new Vector3(0f, -0.005f, -0.205f), new Vector3(0.044f, 0.07f, 0.015f), poly, false);
+            EditorUtil.Box("Rail", t, new Vector3(0f, 0.064f, 0.1f), new Vector3(0.022f, 0.008f, 0.2f), steel, false);
+            EditorUtil.Box("DotBody", t, new Vector3(0f, 0.085f, 0.08f), new Vector3(0.028f, 0.03f, 0.05f), metal, false);
+            EditorUtil.Box("AccentDot", t, new Vector3(0f, 0.088f, 0.106f), new Vector3(0.02f, 0.02f, 0.003f), accent, false);
+            EditorUtil.Box("AccentL", t, new Vector3(-0.024f, 0.025f, 0.12f), new Vector3(0.003f, 0.007f, 0.16f), accent, false);
+            EditorUtil.Box("AccentR", t, new Vector3(0.024f, 0.025f, 0.12f), new Vector3(0.003f, 0.007f, 0.16f), accent, false);
+            muzzle = EditorUtil.Empty("Muzzle", t, new Vector3(0f, 0.03f, 0.5f)).transform;
+            foreach (var r in gun.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
+            gun.AddComponent<GunAccent>();
+            return gun;
+        }
+
         // ================================================================ player pistol
 
         /// <summary>PlayerWeapon + ArmAim on the installed character (Rocketbox Generic or Humanoid teacher).</summary>
@@ -200,8 +288,8 @@ namespace BelowTheCity.EditorTools
             if (a.PlayerPistol == null) return;
             var animator = visual.GetComponentInChildren<Animator>();
             var bones = ArmBones(animator);
-            Transform muzzle, rifleMuzzle, sniperMuzzle;
-            GameObject gun, rifle, sniper;
+            Transform muzzle, rifleMuzzle, sniperMuzzle, shotgunMuzzle, smgMuzzle;
+            GameObject gun, rifle, sniper, shotgunGun, smgGun;
             ArmAim arms = null;
             if (bones != null)
             {
@@ -211,6 +299,10 @@ namespace BelowTheCity.EditorTools
                 rifle.SetActive(false);
                 sniper = BuildSniper(a, animator.transform, out sniperMuzzle);
                 sniper.SetActive(false);
+                shotgunGun = BuildShotgun(a, animator.transform, out shotgunMuzzle);
+                shotgunGun.SetActive(false);
+                smgGun = BuildSMG(a, animator.transform, out smgMuzzle);
+                smgGun.SetActive(false);
                 arms = animator.gameObject.AddComponent<ArmAim>();
                 ConfigureArms(arms, bones, gun.transform);
                 var seated = animator.GetComponent<BelowTheCity.Character.SeatedPose>();
@@ -227,6 +319,12 @@ namespace BelowTheCity.EditorTools
                 sniper = BuildSniper(a, visual.transform, out sniperMuzzle);
                 sniper.transform.localPosition = new Vector3(0.22f, 1.25f, 0.35f);
                 sniper.SetActive(false);
+                shotgunGun = BuildShotgun(a, visual.transform, out shotgunMuzzle);
+                shotgunGun.transform.localPosition = new Vector3(0.22f, 1.25f, 0.35f);
+                shotgunGun.SetActive(false);
+                smgGun = BuildSMG(a, visual.transform, out smgMuzzle);
+                smgGun.transform.localPosition = new Vector3(0.22f, 1.25f, 0.35f);
+                smgGun.SetActive(false);
             }
 
             var w = root.AddComponent<PlayerWeapon>();
@@ -245,6 +343,13 @@ namespace BelowTheCity.EditorTools
                 EditorUtil.SetRef(w, "tertiary", a.PlayerSniper);
                 EditorUtil.SetRef(w, "tertiaryGun", sniper.transform);
                 EditorUtil.SetRef(w, "tertiaryMuzzle", sniperMuzzle);
+            }
+            EditorUtil.SetBool(w, "secondaryUnlocked", true);   // all five guns are yours from the start (1-5)
+            if (a.PlayerShotgun != null && a.PlayerSMG != null)
+            {
+                EditorUtil.SetRefs(w, "extraWeapons", new[] { a.PlayerShotgun, a.PlayerSMG });
+                EditorUtil.SetRefs(w, "extraGuns", new[] { shotgunGun.transform, smgGun.transform });
+                EditorUtil.SetRefs(w, "extraMuzzles", new[] { shotgunMuzzle, smgMuzzle });
             }
 
             // PART 10: abilities (dodge, focus, grenades, adrenaline)

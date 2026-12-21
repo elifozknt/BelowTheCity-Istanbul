@@ -34,7 +34,14 @@ namespace BelowTheCity.EditorTools
             var metal = a.M("Gun_Metal");
             var steel = a.M("Gun_Steel");
 
-            Snap("Rifle", root => { BuildGun(a, root, true, out _); }, new Vector3(-1f, -0.3f, 0.15f));
+            var side = new Vector3(-1f, -0.22f, 0.12f);   // camera on the gun's right side, a little above
+            Snap("Rifle", root => { BuildGun(a, root, true, out _); }, side);
+            // the five guns for the HUD bar and the SİLAH SEÇ cards (keys 1-5)
+            Snap("W0", root => { BuildGun(a, root, false, out _); }, side);
+            Snap("W1", root => { BuildGun(a, root, true, out _); }, side);
+            Snap("W2", root => { BuildSniper(a, root, out _); }, side);
+            Snap("W3", root => { BuildShotgun(a, root, out _); }, side);
+            Snap("W4", root => { BuildSMG(a, root, out _); }, side);
             Snap("Ammo", root =>
             {
                 var t = root;
@@ -107,6 +114,8 @@ namespace BelowTheCity.EditorTools
             studio.transform.position = StudioPos;
             var subject = EditorUtil.Empty("Subject", studio.transform, Vector3.zero).transform;
             RenderTexture rt = null;
+            (AmbientMode mode, Color light) ambient = default;
+            bool restoreAmbient = false;
             try
             {
                 build(subject);
@@ -125,22 +134,37 @@ namespace BelowTheCity.EditorTools
                 cam.enabled = false;
                 cam.cullingMask = 1 << IconLayer;
                 cam.clearFlags = CameraClearFlags.SolidColor;
-                cam.backgroundColor = clear ? new Color(0f, 0f, 0f, 0f) : new Color(0.07f, 0.05f, 0.11f, 1f);
+                cam.backgroundColor = clear ? new Color(0f, 0f, 0f, 0f) : new Color(0.2f, 0.17f, 0.27f, 1f);
                 cam.allowHDR = false;
                 cam.fieldOfView = 24f;
                 var data = cam.GetUniversalAdditionalCameraData();
                 data.renderPostProcessing = false;
                 data.renderShadows = false;
                 float radius = Mathf.Max(0.05f, b.extents.magnitude);
-                float dist = radius / Mathf.Sin(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * 1.05f;
-                Vector3 dir = viewDir.normalized;
-                camGo.transform.position = b.center - dir * dist;   // viewDir points from camera towards the subject's front
-                camGo.transform.rotation = Quaternion.LookRotation(b.center - camGo.transform.position, Vector3.up);
+                Vector3 dir = viewDir.normalized;   // viewDir points from the camera towards the subject
+                var look = Quaternion.LookRotation(dir, Vector3.up);
+                // Tight framing: the distance at which every corner of the bounds just fits the view (+8% margin).
+                float tan = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+                float dist = 0.05f;
+                for (int i = 0; i < 8; i++)
+                {
+                    Vector3 corner = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                    Vector3 local = Quaternion.Inverse(look) * (corner - b.center);
+                    dist = Mathf.Max(dist, Mathf.Abs(local.x) / tan - local.z, Mathf.Abs(local.y) / tan - local.z);
+                }
+                dist *= 1.08f;
+                camGo.transform.position = b.center - dir * dist;
+                camGo.transform.rotation = look;
                 cam.nearClipPlane = Mathf.Max(0.01f, dist - radius * 2f);
                 cam.farClipPlane = dist + radius * 2f;
 
-                AddLight(studio.transform, Quaternion.LookRotation(Quaternion.Euler(0f, 35f, 0f) * dir + Vector3.down * 0.6f), new Color(1f, 0.93f, 0.85f), 2.4f);   // key
-                AddLight(studio.transform, Quaternion.LookRotation(-dir + Vector3.down * 0.5f), new Color(0.55f, 0.75f, 1f), 1.8f);   // rim from behind
+                AddLight(studio.transform, Quaternion.LookRotation(Quaternion.Euler(0f, 35f, 0f) * dir + Vector3.down * 0.6f), new Color(1f, 0.93f, 0.85f), 3.4f);   // key
+                AddLight(studio.transform, Quaternion.LookRotation(-dir + Vector3.down * 0.5f), new Color(0.55f, 0.75f, 1f), 2.6f);   // rim from behind
+                AddLight(studio.transform, Quaternion.LookRotation(dir + Vector3.up * 0.3f), new Color(1f, 0.8f, 0.9f), 1.2f);      // soft fill from below the camera
+                ambient = (RenderSettings.ambientMode, RenderSettings.ambientLight);
+                RenderSettings.ambientMode = AmbientMode.Flat;
+                RenderSettings.ambientLight = new Color(0.45f, 0.45f, 0.5f);
+                restoreAmbient = true;
 
                 rt = new RenderTexture(size, size, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
                 cam.targetTexture = rt;
@@ -175,6 +199,7 @@ namespace BelowTheCity.EditorTools
             }
             finally
             {
+                if (restoreAmbient) { RenderSettings.ambientMode = ambient.mode; RenderSettings.ambientLight = ambient.light; }
                 if (rt != null) { rt.Release(); Object.DestroyImmediate(rt); }
                 Object.DestroyImmediate(studio);
             }

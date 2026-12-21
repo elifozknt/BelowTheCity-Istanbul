@@ -220,8 +220,8 @@ namespace BelowTheCity.EditorTools
         public static StylePicker StylePanel(Transform parent)
         {
             var panel = Panel("StylePanel", parent, PanelBg, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
-                new Vector2(-520f, -430f), new Vector2(-60f, 430f));
-            Column(panel.gameObject, 6f, 24, TextAnchor.UpperLeft);
+                new Vector2(-520f, -470f), new Vector2(-60f, 470f));
+            Column(panel.gameObject, 5f, 20, TextAnchor.UpperLeft);
             Text("Title", panel.transform, "STİL", 40f, Accent, TextAlignmentOptions.Left, FontStyles.Bold, 52f);
             Text("LookHeader", panel.transform, "DÜNYA GÖRÜNÜMÜ", 22f, Accent2, TextAlignmentOptions.Left, FontStyles.Bold, 32f);
             string[] looks = { "Gün batımı", "Gündüz", "Gece", "Neon", "Sisli sabah" };
@@ -239,8 +239,12 @@ namespace BelowTheCity.EditorTools
                 skinButtons[i] = Button("Skin" + i, panel.transform, skins[i], 50f);
                 skinButtons[i].GetComponentInChildren<TMP_Text>().fontSize = 24f;
             }
-            var summary = Text("Summary", panel.transform, "", 18f, new Color(1f, 1f, 1f, 0.6f), TextAlignmentOptions.Left, FontStyles.Italic, 34f);
+            Text("HeroHeader", panel.transform, "KARAKTER", 22f, Accent2, TextAlignmentOptions.Left, FontStyles.Bold, 36f);
+            var glasses = Button("Glasses", panel.transform, "Gözlük: yok", 50f);
+            glasses.GetComponentInChildren<TMP_Text>().fontSize = 24f;
+            var summary = Text("Summary", panel.transform, "", 18f, new Color(1f, 1f, 1f, 0.6f), TextAlignmentOptions.Left, FontStyles.Italic, 30f);
             var picker = panel.gameObject.AddComponent<StylePicker>();
+            EditorUtil.SetRef(picker, "glassesButton", glasses);
             EditorUtil.SetRefs(picker, "lookButtons", lookButtons);
             EditorUtil.SetRefs(picker, "skinButtons", skinButtons);
             EditorUtil.SetRef(picker, "summary", summary);
@@ -336,6 +340,79 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetRef(shop, "wallet", wallet);
             EditorUtil.SetRef(shop, "status", status);
             return shop;
+        }
+
+        /// <summary>
+        /// Five gun picture slots (WeaponBar). Small: bottom of the HUD, read-only, keys 1-5.
+        /// Big: "SİLAH SEÇ" cards at the bottom of the pause screen; a click picks the gun.
+        /// </summary>
+        public static WeaponBar WeaponBarPanel(Transform parent, bool big)
+        {
+            string[] names = { "Tabanca", "Tüfek", "Keskin", "Pompalı", "Makineli" };
+            float cw = big ? 128f : 84f, ch = big ? 118f : 62f, gap = big ? 10f : 6f;
+            float width = cw * 5f + gap * 4f;
+            float top = big ? 228f : 128f;
+            var root = Rect(big ? "WeaponPicker" : "WeaponBar", parent, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(-width * 0.5f, big ? 34f : 14f), new Vector2(width * 0.5f, top));
+            if (big)
+            {
+                var bg = root.gameObject.AddComponent<Image>();
+                bg.color = new Color(0.05f, 0.03f, 0.09f, 0.96f);
+            }
+            var title = Text("Title", root, big ? "SİLAH SEÇ" : "", big ? 26f : 20f, big ? Accent : TextMain, TextAlignmentOptions.Left, FontStyles.Bold);
+            title.rectTransform.anchorMin = new Vector2(0f, 1f); title.rectTransform.anchorMax = new Vector2(1f, 1f);
+            title.rectTransform.offsetMin = new Vector2(big ? 10f : 4f, big ? -40f : -30f); title.rectTransform.offsetMax = new Vector2(-4f, big ? -6f : 0f);
+            title.raycastTarget = false;
+            var trait = Text("Trait", root, "", big ? 18f : 16f, Accent2, TextAlignmentOptions.Right, FontStyles.Italic);
+            trait.rectTransform.anchorMin = new Vector2(0f, 1f); trait.rectTransform.anchorMax = new Vector2(1f, 1f);
+            trait.rectTransform.offsetMin = new Vector2(4f, big ? -40f : -30f); trait.rectTransform.offsetMax = new Vector2(big ? -10f : -4f, big ? -6f : 0f);
+            trait.raycastTarget = false;
+
+            var slots = new Button[5];
+            var frames = new Image[5];
+            for (int i = 0; i < 5; i++)
+            {
+                var card = new GameObject("Slot" + (i + 1), typeof(RectTransform), typeof(Image), typeof(Button));
+                card.transform.SetParent(root, false);
+                var rt = (RectTransform)card.transform;
+                rt.anchorMin = rt.anchorMax = new Vector2(0f, 0f);
+                rt.offsetMin = new Vector2(i * (cw + gap), big ? 8f : 0f);
+                rt.offsetMax = rt.offsetMin + new Vector2(cw, ch);
+                var frame = card.GetComponent<Image>();
+                frame.color = new Color(0.13f, 0.1f, 0.19f, 0.85f);
+                frame.raycastTarget = big;
+                var btn = card.GetComponent<Button>();
+                btn.interactable = big;
+                if (big) card.AddComponent<BelowTheCity.Audio.UISoundEmitter>();
+
+                var pic = new GameObject("Picture", typeof(RectTransform), typeof(Image));
+                pic.transform.SetParent(card.transform, false);
+                var prt = (RectTransform)pic.transform;
+                prt.anchorMin = Vector2.zero; prt.anchorMax = Vector2.one;
+                prt.offsetMin = new Vector2(3f, big ? 22f : 3f); prt.offsetMax = new Vector2(-3f, -3f);
+                var img = pic.GetComponent<Image>();
+                img.sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{BTCAssetFactory.ShopIconFolder}/Icon_W{i}.png");
+                img.preserveAspect = true;
+                img.raycastTarget = false;
+
+                var key = Text("Key", card.transform, (i + 1).ToString(), big ? 20f : 16f, TextMain, TextAlignmentOptions.TopLeft, FontStyles.Bold);
+                Stretch(key.rectTransform, new Vector2(6f, 2f), new Vector2(-4f, -3f));
+                key.raycastTarget = false;
+                if (big)
+                {
+                    var label = Text("Name", card.transform, names[i], 17f, TextMain, TextAlignmentOptions.Bottom, FontStyles.Bold);
+                    Stretch(label.rectTransform, new Vector2(2f, 3f), new Vector2(-2f, -96f));
+                    label.raycastTarget = false;
+                }
+                slots[i] = btn;
+                frames[i] = frame;
+            }
+            var bar = root.gameObject.AddComponent<WeaponBar>();
+            EditorUtil.SetRefs(bar, "slots", slots);
+            EditorUtil.SetRefs(bar, "frames", frames);
+            EditorUtil.SetRef(bar, "title", title);
+            EditorUtil.SetRef(bar, "trait", trait);
+            return bar;
         }
 
         private static void CoinImage(Transform parent, Sprite coin, float size)

@@ -21,6 +21,10 @@ namespace BelowTheCity.Combat
         [Tooltip("Multiplier on head hits.")]
         [Min(1f)] public float headshotMultiplier = 2.5f;
         [Min(0f)] public float impactForce = 4f;
+        [Tooltip("Pellets per shot (shotgun 8). Each pellet does 'damage' and has its own spread.")]
+        [Min(1)] public int pellets = 1;
+        [Tooltip("One line shown in the weapon bar: what this gun is good at.")]
+        public string trait = "";
         [Tooltip("Gunshots are loud: civilians panic and guards come to look.")]
         [Min(0f)] public float noiseRadius = 45f;
     }

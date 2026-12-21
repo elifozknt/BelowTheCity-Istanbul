@@ -63,6 +63,8 @@ Detailed steps: `Docs/SETUP_PART1.md` … `Docs/SETUP_PART10.md`
 | Weapon: pistol / rifle / sniper | 1 / 2 / 3 | D-pad → |
 | Crouch (sneak) / dodge roll | X / C | — |
 | Punch (no ammo, quiet) | B | — |
+| Five guns: pistol / rifle / sniper / shotgun / SMG | 1 – 5, or Esc → SİLAH SEÇ | — |
+| Sunglasses on / off | STİL panel → KARAKTER | — |
 | Weapon shop (pay with reputation ★) | K, or the left side of the pause screen | — |
 | Look: sunset / day / night / neon / fog | L, or the STİL panel on the main menu and pause screen | — |
 | Gun finish: black / chrome / gold / camo / neon | STİL panel | — |

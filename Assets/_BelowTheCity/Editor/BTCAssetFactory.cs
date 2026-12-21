@@ -88,6 +88,12 @@ namespace BelowTheCity.EditorTools
             get => AssetDatabase.LoadAssetAtPath<BelowTheCity.Combat.WeaponDefinition>(BTCPaths.ScriptableObjects + "/Combat/WPN_PlayerSniper.asset");
             set { }
         }
+        /// <summary>Key 4: shotgun (8 pellets). Loaded by path like the sniper.</summary>
+        public BelowTheCity.Combat.WeaponDefinition PlayerShotgun =>
+            AssetDatabase.LoadAssetAtPath<BelowTheCity.Combat.WeaponDefinition>(BTCPaths.ScriptableObjects + "/Combat/WPN_PlayerShotgun.asset");
+        /// <summary>Key 5: SMG (very fast, weak).</summary>
+        public BelowTheCity.Combat.WeaponDefinition PlayerSMG =>
+            AssetDatabase.LoadAssetAtPath<BelowTheCity.Combat.WeaponDefinition>(BTCPaths.ScriptableObjects + "/Combat/WPN_PlayerSMG.asset");
         public GameObject Grenade, Crate, GoldenCrate, Drone;
         public readonly Dictionary<string, Material> Mat = new Dictionary<string, Material>();
 
