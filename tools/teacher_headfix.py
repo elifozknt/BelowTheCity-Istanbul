@@ -45,19 +45,23 @@ hair_col=np.array([19,16,14],np.float32)[None,None,:]*(1+0.3*noise[...,None])
 hair_alpha=nape*np.clip((luma-30)/40,0,1)    # only darken where it is not hair yet
 # ---- beard: full, dark, well-kept; clean neck under it
 front=ss(-0.005,0.02,z)
-upper=1.646-0.006*ss(0.02,0.05,ax)+0.035*ss(0.062,0.08,ax)          # cheek line rises... falls toward the jaw corners
-beard_zone=front*(1-ss(upper-0.006,upper+0.006,y))
+upper=1.648-0.004*ss(0.02,0.05,ax)+0.02*ss(0.062,0.08,ax)          # cheek line rises... falls toward the jaw corners
+beard_zone=front*(1-ss(upper-0.004,upper+0.008,y))
 jaw=1.552+0.045*ss(0.06,0.0,z)
-beard_zone*=ss(jaw-0.008,jaw+0.008,y)
+beard_zone*=ss(jaw-0.02,jaw-0.005,y)
 mouth=ss(0.030,0.022,ax)*ss(1.609,1.614,y)*(1-ss(1.631,1.635,y))*ss(0.098,0.106,z)
 nostril=ss(0.026,0.018,ax)*ss(1.643,1.649,y)
 beard_zone*=(1-mouth)*(1-nostril)*(1-ss(0.08,0.095,ax))
-beard_col=(0.5*np.array([30,24,20],np.float32)[None,None,:]+0.5*img*0.35)*(1+0.18*noise[...,None])
-beard_alpha=beard_zone*0.88
+# clean-shaven: skin from the cheeks above the old beard, with only a faint shadow of stubble
+cheek=(front>0.9)&(y>1.655)&(y<1.685)&(ax>0.035)&(ax<0.06)&(luma>110)
+face_skin=np.median(img[cheek].reshape(-1,3),0)
+beard_col=face_skin[None,None,:]*(1+0.04*strands(8,4)[...,None])*0.97
+beard_alpha=beard_zone*0.97
+print('face skin',face_skin)
 # neck below the beard: plain skin, no grey smear
 skin=np.median(img[(y<1.535)&(y>1.50)&(z>0.0)&(luma>120)].reshape(-1,3),0)
 neck=front*(1-ss(jaw-0.012,jaw-0.002,y))*ss(1.48,1.50,y)
-skin_col=skin[None,None,:]*(1+0.03*strands(6,3)[...,None])
+skin_col=(0.35*skin+0.65*face_skin*0.93)[None,None,:]*(1+0.03*strands(6,3)[...,None])
 out=img.copy()
 neckback=behind*(1-ss(hairline-0.022,hairline-0.008,y))*ss(1.48,1.50,y)
 neck=np.maximum(neck,neckback*0.85)
