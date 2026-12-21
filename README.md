@@ -1,7 +1,6 @@
 # Below The City: İstanbul
 *Every city has another city beneath it.*
 
-![Luxury vehicles](Docs/images/cars_preview.jpg)
 
 Final project for CSE 4213 Game Programming. Track: **3D**. Engine: Unity **6.3 LTS**. Packages: URP, Input System, Cinemachine 3, AI Navigation.
 
