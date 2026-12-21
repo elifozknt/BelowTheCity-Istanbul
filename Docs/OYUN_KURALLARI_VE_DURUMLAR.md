@@ -49,7 +49,7 @@ Silah kaplamaları: Mat siyah, Krom, Altın, Kamuflaj, Neon mor (`GunSkin.cs`, `
 ### Silah dükkânı (K tuşu ya da Esc → soldaki panel)
 Para birimi **itibar** (altın para simgesi): yan işler, erzak sandıkları ve her yenilen düşman (+25) verir. Satılanlar: Ürünler resimli kartlar: Tüfek 300 (varsa 2 şarjör), Cephane +60 80, El bombası ×2 100, Zırh +50 120, İlk yardım +50 can 100, Altın mermi +%15 hasar 250. Resimler kurulumda her ürünün 3D modelinden çekilir (`BTCAssetFactory.Part11Shop.cs`). Parası yetmeyen kart soluk görünür. Dosya: `WeaponShop.cs`.
 
-### 5 silah (1 – 5 tuşları, ekranın altındaki silah çubuğu, Esc → SİLAH SEÇ kartları)
+### 5 silah (1 – 5 tuşları; sağ alttaki küçük silah butonu, T ile 5 silah açılır; Esc → SİLAH SEÇ kartları)
 Hepsi baştan senin. | 1 Tabanca: dengeli, 34 hasar | 2 Tüfek: otomatik, 24 hasar | 3 Keskin nişancı: tek atış, 150 hasar | 4 Pompalı: 8 saçma × 16 hasar, 32 m menzil, yakında tek atışta düşürür | 5 Hafif makineli: saniyede 14 mermi, 13 hasar, hareket ederken iyi |
 Saçmalı atış: her saçma ayrı ışın (`PlayerWeapon.TryFire`, `WeaponDefinition.pellets`). Modeller: `BuildShotgun`, `BuildSMG` (`BTCAssetFactory.Part8.cs`).
 

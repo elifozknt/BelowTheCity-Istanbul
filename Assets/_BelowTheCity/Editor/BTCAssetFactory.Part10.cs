@@ -243,11 +243,7 @@ namespace BelowTheCity.EditorTools
             armorBg.gameObject.SetActive(false);
 
             // weapon slots: above the ammo counter (bottom-right)
-            var weaponText = UIFactory.Text("WeaponSlots", t, "", 19f, Color.white, TextAlignmentOptions.BottomRight, FontStyles.Bold);
-            weaponText.rectTransform.anchorMin = weaponText.rectTransform.anchorMax = new Vector2(1f, 0f);
-            weaponText.rectTransform.offsetMin = new Vector2(-520f, 124f);
-            weaponText.rectTransform.offsetMax = new Vector2(-40f, 152f);
-            weaponText.raycastTarget = false;
+            // the gun in hand is shown by the weapon chip (WeaponBar, bottom right; T opens all five)
 
             var hud = canvas.gameObject.AddComponent<AbilityHUD>();
             EditorUtil.SetRef(hud, "abilities", abilities);
@@ -259,7 +255,6 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetRef(hud, "grenadeText", grenadeCount);
             EditorUtil.SetRef(hud, "armorFill", armorFill);
             EditorUtil.SetRef(hud, "armorRoot", armorBg.gameObject);
-            EditorUtil.SetRef(hud, "weaponText", weaponText);
             EditorUtil.SetRef(hud, "focusTint", tint);
 
             BuildCrateReel(canvas);

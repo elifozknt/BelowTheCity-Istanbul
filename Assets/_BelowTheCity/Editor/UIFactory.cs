@@ -351,19 +351,49 @@ namespace BelowTheCity.EditorTools
             string[] names = { "Tabanca", "Tüfek", "Keskin", "Pompalı", "Makineli" };
             float cw = big ? 128f : 84f, ch = big ? 118f : 62f, gap = big ? 10f : 6f;
             float width = cw * 5f + gap * 4f;
-            float top = big ? 228f : 128f;
-            var root = Rect(big ? "WeaponPicker" : "WeaponBar", parent, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(-width * 0.5f, big ? 34f : 14f), new Vector2(width * 0.5f, top));
+            float top = big ? 228f : 100f;
+            RectTransform root;
+            Transform slotParent;
+            Image chipIcon = null;
+            TMP_Text chipLabel = null;
+            GameObject slotsRoot = null;
+            if (big)
+            {
+                root = Rect("WeaponPicker", parent, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                    new Vector2(-width * 0.5f, 34f), new Vector2(width * 0.5f, top));
+                slotParent = root;
+            }
+            else
+            {
+                // HUD: a small chip above the ammo counter (bottom right); T opens the five slots above it
+                root = Rect("WeaponChip", parent, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-300f, 126f), new Vector2(-40f, 186f));
+                root.gameObject.AddComponent<Image>().color = new Color(0.05f, 0.03f, 0.09f, 0.75f);
+                var iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+                iconGo.transform.SetParent(root, false);
+                var irt = (RectTransform)iconGo.transform;
+                irt.anchorMin = new Vector2(0f, 0f); irt.anchorMax = new Vector2(0f, 1f);
+                irt.offsetMin = new Vector2(4f, 4f); irt.offsetMax = new Vector2(96f, -4f);
+                chipIcon = iconGo.GetComponent<Image>();
+                chipIcon.preserveAspect = true;
+                chipIcon.raycastTarget = false;
+                chipLabel = Text("Label", root, "", 20f, TextMain, TextAlignmentOptions.Left, FontStyles.Normal);
+                Stretch(chipLabel.rectTransform, new Vector2(104f, 2f), new Vector2(-6f, -2f));
+                chipLabel.raycastTarget = false;
+                var slotsRt = Rect("Slots", root, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-width, 8f), new Vector2(0f, 8f + ch + 34f));
+                slotsRt.gameObject.AddComponent<Image>().color = new Color(0.05f, 0.03f, 0.09f, 0.85f);
+                slotsRoot = slotsRt.gameObject;
+                slotParent = slotsRt;
+            }
             if (big)
             {
                 var bg = root.gameObject.AddComponent<Image>();
                 bg.color = new Color(0.05f, 0.03f, 0.09f, 0.96f);
             }
-            var title = Text("Title", root, big ? "SİLAH SEÇ" : "", big ? 26f : 20f, big ? Accent : TextMain, TextAlignmentOptions.Left, FontStyles.Bold);
+            var title = Text("Title", slotParent, big ? "SİLAH SEÇ" : "", big ? 26f : 20f, big ? Accent : TextMain, TextAlignmentOptions.Left, FontStyles.Bold);
             title.rectTransform.anchorMin = new Vector2(0f, 1f); title.rectTransform.anchorMax = new Vector2(1f, 1f);
             title.rectTransform.offsetMin = new Vector2(big ? 10f : 4f, big ? -40f : -30f); title.rectTransform.offsetMax = new Vector2(-4f, big ? -6f : 0f);
             title.raycastTarget = false;
-            var trait = Text("Trait", root, "", big ? 18f : 16f, Accent2, TextAlignmentOptions.Right, FontStyles.Italic);
+            var trait = Text("Trait", slotParent, "", big ? 18f : 16f, Accent2, TextAlignmentOptions.Right, FontStyles.Italic);
             trait.rectTransform.anchorMin = new Vector2(0f, 1f); trait.rectTransform.anchorMax = new Vector2(1f, 1f);
             trait.rectTransform.offsetMin = new Vector2(4f, big ? -40f : -30f); trait.rectTransform.offsetMax = new Vector2(big ? -10f : -4f, big ? -6f : 0f);
             trait.raycastTarget = false;
@@ -373,7 +403,7 @@ namespace BelowTheCity.EditorTools
             for (int i = 0; i < 5; i++)
             {
                 var card = new GameObject("Slot" + (i + 1), typeof(RectTransform), typeof(Image), typeof(Button));
-                card.transform.SetParent(root, false);
+                card.transform.SetParent(slotParent, false);
                 var rt = (RectTransform)card.transform;
                 rt.anchorMin = rt.anchorMax = new Vector2(0f, 0f);
                 rt.offsetMin = new Vector2(i * (cw + gap), big ? 8f : 0f);
@@ -412,6 +442,15 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetRefs(bar, "frames", frames);
             EditorUtil.SetRef(bar, "title", title);
             EditorUtil.SetRef(bar, "trait", trait);
+            if (!big)
+            {
+                EditorUtil.SetRef(bar, "slotsRoot", slotsRoot);
+                EditorUtil.SetRef(bar, "chipIcon", chipIcon);
+                EditorUtil.SetRef(bar, "chipLabel", chipLabel);
+                var icons = new Sprite[5];
+                for (int i = 0; i < 5; i++) icons[i] = AssetDatabase.LoadAssetAtPath<Sprite>($"{BTCAssetFactory.ShopIconFolder}/Icon_W{i}.png");
+                EditorUtil.SetRefs(bar, "icons", icons);
+            }
             return bar;
         }
 

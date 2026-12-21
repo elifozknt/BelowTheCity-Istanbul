@@ -263,6 +263,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "WeaponMenu",
+                    "type": "Button",
+                    "id": "a599bfb6-7ec9-46e6-b207-135e64dac8ec",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Crouch",
                     "type": "Button",
                     "id": "0e6ec511-74df-4e0a-9a6f-0685775f3ae8",
@@ -833,6 +842,17 @@
                     "processors": "",
                     "groups": "",
                     "action": "Weapon5",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "f9d17723-50bb-46e0-9ef0-0adade3e8c0a",
+                    "path": "<Keyboard>/t",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "WeaponMenu",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
