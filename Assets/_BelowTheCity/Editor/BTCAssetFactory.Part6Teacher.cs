@@ -297,11 +297,14 @@ namespace BelowTheCity.EditorTools
                 {
                     c.name = "Teacher_" + role;
                     c.loopTime = loop;
-                    c.lockRootRotation = true;          // bake root motion into the pose: the controller moves the player
+                    c.lockRootRotation = true;          // turning stays in the pose; the controller turns the player
                     c.keepOriginalOrientation = true;
                     c.lockRootHeightY = true;
                     c.keepOriginalPositionY = true;
-                    c.lockRootPositionXZ = true;
+                    // Forward travel is NOT baked into the pose: it goes to the root and is thrown away
+                    // (applyRootMotion off). Baked, a walking or rolling clip carried the body ahead of the
+                    // collision capsule, so it slid into walls and snapped back.
+                    c.lockRootPositionXZ = false;
                     c.keepOriginalPositionXZ = false;
                 }
                 mi.clipAnimations = takes;
@@ -505,7 +508,9 @@ namespace BelowTheCity.EditorTools
                 var chest = animator.GetBoneTransform(HumanBodyBones.UpperChest);
                 if (chest == null) chest = animator.GetBoneTransform(HumanBodyBones.Chest);
                 var neck = animator.GetBoneTransform(HumanBodyBones.Neck);
-                if (chest != null && neck != null && head != null) AddAccessories(a, model.transform, chest, neck, head);
+                if (chest != null && neck != null && head != null)
+                    AddAccessories(a, model.transform, chest, neck, head,
+                        animator.GetBoneTransform(HumanBodyBones.LeftEye), animator.GetBoneTransform(HumanBodyBones.RightEye));
             }
 
             var spacing = model.AddComponent<BelowTheCity.Character.LimbSpacing>();   // arms off the sides, feet apart
