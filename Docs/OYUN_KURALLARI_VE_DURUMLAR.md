@@ -19,6 +19,8 @@ Karakter **MetaPerson Creator** ile yapıldı (Humanoid iskelet). Animasyonlar *
 | Durma / yürüme / koşma | WASD, Shift | Animator **blend tree**: `Speed` parametresi 0 → Idle, 1,9 m/s → Walking, 6,2 m/s → Running. Hız, karakterin gerçek hızından gelir, kayma olmaz. | `BTCAssetFactory.Part6Teacher.cs` (`CreateTeacherController`), `PlayerAnimatorBridge.cs` |
 | Zıplama | Space | `Jump` tetikleyicisi → **Airborne** durumu (Mixamo "Falling Idle"). Yere inince `Grounded` → yürümeye döner. Coyote time ve jump buffer: kenardan düştükten 0,12 sn sonra bile zıplanır. | `PlayerController.cs` (`HandleJumpAndGravity`) |
 | Havada yön verme | Space + W | Havada ivme 10 m/s² (yerde 20). Inspector'dan ayarlanır: `SO_PlayerMotor` → Air Acceleration. | `SO_PlayerMotor.asset` |
+| Eğilme (gizlice yürüme) | X | Yavaş (1,3 m/s), ayak sesi %30, robotlar seni görüş mesafelerinin sadece %55'inden görür. Shift ya da Space ayağa kaldırır. Mixamo "Crouched Walking" + "Crouch Idle" varsa onlar oynar. | `PlayerController.cs` (`SetCrouch`), `NPCPerception.cs` satır 78, `SO_PlayerMotor` |
+| Yuvarlanma | C | Kısa sürede hızlı kaçış, o sırada hasar almaz. Mixamo yuvarlanma klibi varsa o oynar, yoksa gövde kodla eğilir. | `PlayerAbilities.cs` (`DodgeRoutine`), `PlayerAnimatorBridge.PlayRoll` |
 | Nişan alma | Sağ tık | Kollar kodla silaha doğru bükülür (iki kemikli IK). | `ArmAim.cs` |
 | Araba sürme | F | Oturma pozu kodla kurulur: kalça koltuğa, eller direksiyona, ayaklar pedala. | `SeatedPose.cs` |
 | Kol ve bacak açıklığı | — | Mixamo yürüyüşü ince bir manken için yapılmış. Kollar gövdeye sürtmesin diye 9°, ayaklar çarpışmasın diye 2° açılır. Inspector'dan ayarlanır. | `LimbSpacing.cs` |
@@ -39,6 +41,9 @@ Karakter **MetaPerson Creator** ile yapıldı (Humanoid iskelet). Animasyonlar *
 | 5. bölüm kaçışı | 150 saniye | Görev verisi |
 | Ateş etmek ses çıkarır | Siviller kaçar, bekçiler bakmaya gelir | `WeaponDefinition` → noiseRadius |
 | Hızlı araba | 18 km/s üstü ve 9 m'den yakınsa siviller kaçar | `SO_Civilian` |
+
+### 5 görünüm (Ayarlar → GÖRÜNÜM)
+Gün batımı (sahnenin kendi ışığı), Gündüz, Gece, Neon, Sisli sabah. Güneşi, ortam ışığını, sisi, gökyüzünü ve renk ayarını değiştirir. Seçim kaydedilir. Yer altı sahneleri kendi ışığını korur. Silahların ışık şeritleri seçilen görünümün rengine bürünür. Dosyalar: `WorldLook.cs`, `GunAccent.cs`.
 
 ### Silahlar (1 / 2 / 3 tuşları)
 
@@ -108,6 +113,9 @@ Guard (nöbet) → Alert (ses ya da görüş) → Combat (yaklaşıp ateş eder)
 | Ahmet Hoca karakteri (MetaPerson + Mixamo kurulumu) | Ana karakter hocaya benzesin | `BTCAssetFactory.Part6Teacher.cs` |
 | Paytak yürüme düzeltmesi (dinlenme pozu + kol/bacak açıklığı) | Animasyon Mixamo'da düzgün, oyunda bozuktu | `Part6Teacher.cs` → `StraightenTeacherLegs`, `LimbSpacing.cs` |
 | 3. silah (keskin nişancı) ve 1/2/3 ile değiştirme | Hocanın isteği: tek atış ve 3 atış silahlar | `PlayerWeapon.cs`, `WPN_PlayerSniper.asset` |
+| Detaylı silah modelleri (ray, holografik nişangâh, dürbün, ışık şeritleri) | Silahlar sade kutulardı | `BTCAssetFactory.Part8.cs` (`BuildGun`, `BuildSniper`) |
+| 5 görünüm (gündüz, gece, neon…) | Oyuncu seçip oynayabilsin | `WorldLook.cs`, `GunAccent.cs`, `SettingsMenuController.cs` |
+| Eğilerek gizlice yürüme, yuvarlanma animasyonu | Karaktere işe yarar özellik: 3. bölümde robotlardan saklanmak | `PlayerController.cs`, `NPCPerception.cs`, `PlayerAnimatorBridge.cs` |
 | Canın kendiliğinden dolmasının kaldırılması | Hocanın geri bildirimi | `PlayerHealth.cs` |
 | Havada yön kontrolü | Space + W ile ileri gitmiyordu | `SO_PlayerMotor.asset` |
 | Arabada oturma pozu, arabadan ateş | Kafa tavandan çıkıyordu, atış yönü belli değildi | `SeatedPose.cs`, `DriveBy.cs` |

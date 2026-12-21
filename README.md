@@ -61,6 +61,8 @@ Detailed steps: `Docs/SETUP_PART1.md` … `Docs/SETUP_PART10.md`
 | Enter–exit vehicle | F | Y |
 | Aim / fire / reload | Right click / Left click / R | LT / RT / B |
 | Weapon: pistol / rifle / sniper | 1 / 2 / 3 | D-pad → |
+| Crouch (sneak) / dodge roll | X / C | — |
+| Look: sunset / day / night / neon / fog | Settings → GÖRÜNÜM | — |
 | Shoot from vehicle | Left click | RB |
 | Dodge / Focus / Grenade | C / V / G | R3 / D-pad left / LB |
 | Weapon 1-2 | 1 / 2 | D-pad right |
