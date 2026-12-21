@@ -1,38 +1,38 @@
-# PART 2 — Kurulum (basit adımlar)
+# PART 2 — Setup (simple steps)
 
-> Bu kod Unity'de henüz derlenmedi. Unity dışında sözdizimi kontrolünden geçti (bkz. TEST_REPORT.md). İlk açılışta Console'da kırmızı hata görürsen ekran görüntüsünü gönder.
+> This code had not yet been compiled in Unity. It passed a syntax check outside Unity (see TEST_REPORT.md). If you see a red error in the Console on first open, send a screenshot.
 
-## 1. Dosyaları değiştir
-1. Unity'yi kapat.
-2. ZIP'i çıkar. İçindeki `BelowTheCity\Assets\_BelowTheCity` klasörünü kopyala.
-3. `C:\Projeler\BelowTheCity\Assets\` içine yapıştır → **"Hedefteki dosyaları değiştir"** de.
-4. (İsteğe bağlı) `Docs`, `README.md`, `PROGRESS.md` dosyalarını da proje köküne kopyala.
+## 1. Replace the files
+1. Close Unity.
+2. Extract the ZIP. Copy the `BelowTheCity\Assets\_BelowTheCity` folder inside it.
+3. Paste it into `C:\Projeler\BelowTheCity\Assets\` → choose **"Replace the files in the destination"**.
+4. (Optional) Copy `Docs`, `README.md` and `PROGRESS.md` to the project root too.
 
-## 2. Projeyi aç
-Unity Hub → projen. Derleme bitene kadar bekle (sağ altta dönen simge).
-**AI Navigation** paketi yüklü olmalı (sende yüklü). Değilse: Window → Package Manager → Unity Registry → AI Navigation → Install.
+## 2. Open the project
+Unity Hub → your project. Wait until compilation finishes (spinning icon at the bottom right).
+The **AI Navigation** package must be installed. If not: Window → Package Manager → Unity Registry → AI Navigation → Install.
 
-## 3. Kurulumu yeniden çalıştır
-Üst menü: **Below The City → Run Full Setup (Part 1 + 2)** → **Build**.
-Bu komut şunları yapar:
-- Yeni katmanlar: `MinimapIcon`, `MapHidden`
-- 3 görev, AI profilleri, NPC prefab'leri
-- İstanbul ve Metro için NavMesh bake (otomatik)
-- `BTC_MainMenu`, `BTC_Istanbul` ve **`BTC_Metro`** sahnelerini yeniden kurar
+## 3. Run the setup again
+Top menu: **Below The City → Run Full Setup (Part 1 + 2)** → **Build**.
+This command:
+- Adds new layers: `MinimapIcon`, `MapHidden`
+- Creates 3 missions, AI profiles and NPC prefabs
+- Bakes the NavMesh for Istanbul and the Metro (automatically)
+- Rebuilds the `BTC_MainMenu`, `BTC_Istanbul` and **`BTC_Metro`** scenes
 
-Birkaç dakika sürebilir. Bitince Console'da `[BTC Setup] PART 1 + 2 setup complete.` yazmalı.
+It can take a few minutes. When it finishes, the Console should show `[BTC Setup] PART 1 + 2 setup complete.`
 
-## 4. Işık (isteğe bağlı ama güzel)
-Hem `BTC_Istanbul` hem `BTC_Metro` için: Window → Rendering → Lighting → **Generate Lighting**.
+## 4. Lighting (optional but nice)
+For both `BTC_Istanbul` and `BTC_Metro`: Window → Rendering → Lighting → **Generate Lighting**.
 
-## 5. Oyna
-`BTC_MainMenu` → Play → **Yeni Oyun**. Garajda başlarsın; telefon mesajı ilk görevi verir.
+## 5. Play
+`BTC_MainMenu` → Play → **New Game**. You start in the garage; a phone message gives you the first mission.
 
-## Touchpad ile kamera
-- Touchpad'de parmağını kaydırmak fare gibi kamerayı döndürür.
-- **Ok tuşları** da kamerayı döndürür. WASD'ye basarken touchpad çalışmıyorsa bunu kullan.
-- **İki parmakla kaydırma** kamerayı yaklaştırır/uzaklaştırır.
-- **Kamera otomatik takip** (Ayarlar'da açık/kapalı): Yürürken kameraya dokunmazsan kamera yavaşça arkana döner.
-- Windows "yazarken touchpad'i kapat" özelliği WASD'ye basarken touchpad'i durduruyor olabilir:
-  **Ayarlar → Bluetooth ve cihazlar → Dokunmatik yüzey → Dokunmatik yüzey hassasiyeti → "En hassas"**. Çoğu dizüstünde bu seçenek yazarken gecikmeyi kaldırır.
-- Ayarlar menüsündeki **Fare Hassasiyeti** touchpad için de geçerli.
+## Camera with a touchpad
+- Sliding a finger on the touchpad turns the camera like a mouse.
+- The **arrow keys** also turn the camera. Use them if the touchpad does not work while you hold WASD.
+- **Two-finger scrolling** zooms the camera in and out.
+- **Camera auto follow** (on/off in Settings): if you do not touch the camera while walking, it slowly turns behind you.
+- The Windows "turn off the touchpad while typing" feature may stop the touchpad while you hold WASD:
+  **Settings → Bluetooth & devices → Touchpad → Touchpad sensitivity → "Most sensitive"**. On most laptops this option removes the delay while typing.
+- The **Mouse Sensitivity** in the Settings menu also applies to the touchpad.

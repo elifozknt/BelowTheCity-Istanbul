@@ -1,67 +1,67 @@
-# PART 9 — Daha çok aksiyon: 1. bölümde çatışma, kovalamaca, patlamalar
+# PART 9 — More action: gunfights, a chase and explosions in chapter 1
 
-## 1. bölüm "Son Teslimat" artık böyle
-1. **Kamyonete bin.**
-2. **Kovalamaca:** garajdan çıkar çıkmaz iki siyah SUV peşine düşüyor. Sunroof'taki adam tüfekle ateş ediyor.
-   - Kaç, ya da **araçtayken Sol tık** ile camdan ateş et.
-   - Hızla çarparsan da hasar alıyorlar.
-   - Yeterince hasar alan SUV patlıyor, takla atıp duruyor.
-   - 5 dakikalık teslimat süresi hâlâ işliyor.
-3. **İskelede pusu:** 5 silahlı adam bekliyor.
-   - Arabadan in, **Sağ tık** ile nişan al, **Sol tık** ile ateş et.
-   - **Kırmızı varilleri** vur: bir mermi sızdırıp yakar, iki mermi ya da bir patlama hemen patlatır.
-   - Patlamalar zincirleme gidiyor, yakındaki adamları ve arabaları da etkiliyor.
-4. **Paketi Kemal Usta'ya ver (E).**
-5. **Takviye:** 5 adam ve bir SUV daha geliyor. Kemal Usta'yı koru.
+## Chapter 1 "Son Teslimat" (The Last Delivery) now goes like this
+1. **Get in the van.**
+2. **Chase:** as soon as you leave the garage, two black SUVs come after you. The man in the sunroof fires a rifle.
+   - Escape, or fire through the window with **Left click while in the vehicle**.
+   - Ramming them at speed also damages them.
+   - An SUV that takes enough damage explodes, rolls over and stops.
+   - The 5-minute delivery timer keeps running.
+3. **Ambush at the pier:** 5 armed men are waiting.
+   - Get out of the car, aim with **Right click**, fire with **Left click**.
+   - Shoot the **red barrels**: one bullet makes them leak and catch fire, two bullets or an explosion blow them up at once.
+   - Explosions chain and also hit nearby men and cars.
+4. **Give the package to Kemal Usta (E).**
+5. **Reinforcements:** 5 more men and an SUV arrive. Protect Kemal Usta.
 
-**Ekstralar:**
-- Son düşman düşünce **ağır çekim** oluyor. Tek patlamayla iki ya da daha fazla düşman düşerse de oluyor.
-- Vurulunca nişangâhın çevresinde **kırmızı işaretler** çıkıyor ve ateşin geldiği yönü gösteriyor.
-- Patlamalarda ateş topu, ışık parlaması, duman, kamera sarsıntısı ve yeni patlama sesi var.
-- Yan işlerde de değişiklik var:
-  - Galata Baskını'na ve İskele Savunması'na patlayıcı variller eklendi.
-  - Kaçak Kamyonet işinde kamyoneti bir SUV koruyor.
+**Extras:**
+- **Slow motion** kicks in when the last enemy falls. It also happens when a single explosion takes down two or more enemies.
+- When you are hit, **red markers** appear around the crosshair and show the direction the fire came from.
+- Explosions have a fireball, a flash of light, smoke, camera shake and a new explosion sound.
+- The side jobs changed too:
+  - Explosive barrels were added to Galata Raid and Pier Defense.
+  - In the Runaway Van job, an SUV protects the van.
 
-## Kontroller
-| Eylem | Klavye/Fare | Gamepad |
+## Controls
+| Action | Keyboard/Mouse | Gamepad |
 |---|---|---|
-| Nişan / ateş / şarjör (yaya) | Sağ tık / Sol tık / R | LT / RT / B |
-| **Araçtan ateş** | **Sol tık** (kamerayı fareyle hedefe çevir) | **RB** |
+| Aim / fire / reload (on foot) | Right click / Left click / R | LT / RT / B |
+| **Shoot from the vehicle** | **Left click** (turn the camera to the target with the mouse) | **RB** |
 
-Araçta **R** hâlâ devrilen aracı düzeltir. Şarjör boşalınca kendiliğinden doluyor.
+In a vehicle, **R** still rights a flipped vehicle. The magazine refills by itself when it is empty.
 
-## Kurulum
-1. **Unity'yi kapat.**
-2. `BelowTheCity_PART9.zip` dosyasına sağ tıkla → **Tümünü ayıkla…** → hedefe `C:\temp\part9` yaz → **Ayıkla**.
-   - İçinde tek bir klasör olacak: `_BelowTheCity`.
-3. `C:\projeler\EG6-Istanbul\Assets\` klasöründeki `_BelowTheCity` klasörünün adını `ESKI_BelowTheCity_8` yap ve **masaüstüne** taşı.
-4. `C:\temp\part9\_BelowTheCity` klasörünü `C:\projeler\EG6-Istanbul\Assets\` içine taşı.
-5. Hocanın dosyalarını ya da haritayı eklediysen, eski klasörden yenisinde aynı yere taşı:
+## Setup
+1. **Close Unity.**
+2. Right click `BelowTheCity_PART9.zip` → **Extract All…** → enter `C:\temp\part9` as the destination → **Extract**.
+   - It contains a single folder: `_BelowTheCity`.
+3. Rename the `_BelowTheCity` folder in `C:\projeler\EG6-Istanbul\Assets\` to `ESKI_BelowTheCity_8` and move it to the **desktop**.
+4. Move the `C:\temp\part9\_BelowTheCity` folder into `C:\projeler\EG6-Istanbul\Assets\`.
+5. If you added the teacher's files or the map, move them from the old folder to the same place in the new one:
    - `Art\Characters\Teacher`
    - `Art\Animations\Mixamo`
    - `Map\istanbul.osm`
-6. Unity'yi aç. "Input Actions" sorusu gelirse **Reimport** de.
-7. **Below The City → Run Full Setup (All Parts)** komutunu çalıştır.
-8. Ana menüde **Bölüm Seç → 1. Son Teslimat** ile başla.
+6. Open Unity. If the "Input Actions" question appears, choose **Reimport**.
+7. Run **Below The City → Run Full Setup (All Parts)**.
+8. In the main menu, start with **Bölüm Seç → 1. Son Teslimat** (Select chapter → 1. The Last Delivery).
 
-## Hızlı test
-| # | Ne yap | Ne görmelisin | ☐ |
+## Quick test
+| # | Do | You should see | ☐ |
 |---|---|---|---|
-| 1 | 1. bölümde kamyonete bin | Şef'ten mesaj; iki siyah SUV peşinde, sunroof'tan ateş ediliyor | ☐ |
-| 2 | Sürerken Sol tık | Camdan mermi izi; SUV'a isabet edince kıvılcım ve göçük | ☐ |
-| 3 | Bir SUV'u yeterince vur | Patlama, ateş topu, takla, "Takipçi araç imha edildi!" | ☐ |
-| 4 | İskeleye var | "PUSU!" ve 5 silahlı adam; görev metni değişiyor | ☐ |
-| 5 | Kırmızı varili iki kez vur | Büyük patlama; yakındaki adamlar düşüyor | ☐ |
-| 6 | Sonuncuyu yen | Ağır çekim; görev "Kemal Usta'ya teslim et"e geçiyor | ☐ |
-| 7 | Teslim et | Takviye dalgası + SUV; yenince bölüm bitiyor, 2. bölüm başlıyor | ☐ |
-| 8 | Vurulurken etrafına bak | Kırmızı işaret ateşin geldiği yönü gösteriyor | ☐ |
-| 9 | Çatışmada öl | Kontrol noktasından yeniden başlıyorsun, düşmanlar baştan geliyor | ☐ |
+| 1 | Get in the van in chapter 1 | A message from the boss; two black SUVs chasing you, fire from the sunroof | ☐ |
+| 2 | Left click while driving | A bullet trail through the window; sparks and dents when the SUV is hit | ☐ |
+| 3 | Hit an SUV enough | Explosion, fireball, roll-over, "Takipçi araç imha edildi!" (pursuer destroyed) | ☐ |
+| 4 | Reach the pier | "PUSU!" (ambush) and 5 armed men; the mission text changes | ☐ |
+| 5 | Shoot a red barrel twice | A big explosion; nearby men go down | ☐ |
+| 6 | Beat the last one | Slow motion; the mission switches to "deliver to Kemal Usta" | ☐ |
+| 7 | Deliver | Reinforcement wave + SUV; beating them ends the chapter and chapter 2 starts | ☐ |
+| 8 | Look around while being shot | A red marker shows where the fire is coming from | ☐ |
+| 9 | Die in a gunfight | You restart from the checkpoint and the enemies come back | ☐ |
 
-## PART 9.1 — Denge ayarı (oyuncu geri bildirimi: "2 adamdan sonra hemen ölüyorum")
-- **Can:** 100 → **150**. Hasar almadan 3,5 sn geçince saniyede 15 can yenileniyor (siper alınca çabuk toparlanırsın).
-- **Aynı anda en fazla 2 düşman ateş ediyor.** Diğerleri yer değiştirip sırasını bekliyor.
-- **Düşman hasarı:** tabanca 9 → 6, tüfek 7 → 5.
-- **Düşman isabeti:** yaklaşık %25 düşük.
-- **1. bölümdeki düşman sayısı:** pusu 5 → **4**, takviye 5 → **4**. İskeleye 2 ilk yardım kutusu daha eklendi.
-- **Ölüm ekranı:** vurulunca **VURULDUN**, düşünce ya da çarpışmada **AĞIR YARALANDIN** yazıyor. Robotlar yakalarsa **YAKALANDIN** kalıyor.
-- **Düzeltme:** görev listesinde görünen `</alpha>` yazıları kaldırıldı.
+## PART 9.1 — Balance (player feedback: "I die right after 2 men")
+- **Health:** 100 → **150**. After 3.5 s without taking damage, 15 health per second regenerates (you recover quickly behind cover).
+- **At most 2 enemies fire at the same time.** The others move around and wait for their turn.
+- **Enemy damage:** pistol 9 → 6, rifle 7 → 5.
+- **Enemy accuracy:** about 25% lower.
+- **Enemy count in chapter 1:** ambush 5 → **4**, reinforcements 5 → **4**. 2 more first-aid boxes were added at the pier.
+- **Death screen:** **VURULDUN** (you were shot) when shot, **AĞIR YARALANDIN** (badly injured) after a fall or crash. **YAKALANDIN** (caught) stays when the robots catch you.
+- **Fix:** the stray `</alpha>` text in the mission list was removed.

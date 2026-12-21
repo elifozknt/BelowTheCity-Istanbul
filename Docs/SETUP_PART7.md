@@ -1,78 +1,78 @@
-# PART 7 — Gerçek İstanbul haritası (OpenStreetMap)
+# PART 7 — Real Istanbul map (OpenStreetMap)
 
-## Ne değişti?
-`BTC_Istanbul` artık istenirse **gerçek İstanbul haritasından** kuruluyor. Veri, OpenStreetMap'ten indirdiğin `.osm` dosyasından geliyor.
+## What changed?
+`BTC_Istanbul` can now be built from the **real Istanbul map**. The data comes from the `.osm` file you download from OpenStreetMap.
 
-| Ne | Nasıl |
+| What | How |
 |---|---|
-| **Gerçek sokaklar** | Her sokak gerçek yerinde ve gerçek genişlikte. Ana caddelerde şerit çizgisi var. İstiklal gibi yaya yolları Arnavut kaldırımı. Tramvay rayları da gerçek hatta. |
-| **Gerçek binalar** | Her bina gerçek tabanı ve OSM'deki kat sayısıyla yükseliyor. Galata çevresinde tarihi cepheler, uzakta apartman cepheleri, yüksek binalarda cam kule kullanılıyor. Sokağa bakan zemin katlarda ışıklı vitrinler var. Yüksek binaların bir kısmında neon taç ve neon tabelalar bulunuyor. |
-| **Gerçek kıyı ve Boğaz** | Deniz, OSM kıyı çizgisinden hesaplanıyor: Haliç, Boğaz ve Marmara. Kıyılarda taş rıhtım duvarları var. |
-| **Tepeler** | İstanbul kıyıdan yukarı tırmanıyor: Karaköy deniz seviyesinde, Galata ~35 m, Taksim ~60–75 m. Sokaklar ve binalar bu yamaca oturuyor. |
-| **Köprüler** | Denizi geçen her köprü yükseltilmiş, sürülebilir bir yol olarak çiziliyor. Galata Köprüsü suyun ~7 m üstünde. 15 Temmuz Şehitler Köprüsü dosyadaysa kuleleri, LED halatları ve askılarıyla kuruluyor. Halatların rengi sürekli değişiyor. |
-| **Camiler** | Haritadaki camiler gerçek yerlerinde. Büyükleri kubbe ve minareleriyle model olarak kuruluyor (yakındaki 30 cami); küçüklerin üstüne kubbe ekleniyor. |
-| **Kız Kulesi** | Gerçek yerinde, ışıklı. |
-| **Parklar ve ağaçlar** | Parklar çimenli; OSM'deki ağaçlar ve park içleri ağaçlandırılıyor. |
-| **Sokak lambaları** | Ana caddeler boyunca diziliyor; yakındakiler gerçekten ışık veriyor. |
-| **Tramvay ve vapur** | Nostaljik tramvay haritadaki en uzun tramvay hattında gidip geliyor (T1: Kabataş–Karaköy–Galata Köprüsü–Eminönü). Vapur Karaköy ile Üsküdar arasında. |
-| **Görevler** | Garaj, Karaköy İskelesi, Galata meydanı + kulesi ve Taksim meydanı + metro **gerçek yerlerine** taşınıyor, denize doğru döndürülüyor. Görev noktaları, kontrol noktaları, doğma noktaları, Kemal Usta ve sinyaller de onlarla birlikte gidiyor, yani 5 bölümün hepsi gerçek haritada oynanıyor. |
+| **Real streets** | Every street is in its real place and at its real width. Main roads have lane markings. Pedestrian streets such as İstiklal are cobblestone. The tram tracks are on the real line too. |
+| **Real buildings** | Every building rises from its real footprint with the floor count in OSM. Historic facades are used around Galata, apartment facades further away and glass towers for tall buildings. Ground floors facing the street have lit shop windows. Some of the tall buildings have neon crowns and neon signs. |
+| **Real coastline and Bosphorus** | The sea is computed from the OSM coastline: the Golden Horn, the Bosphorus and the Marmara. The shores have stone quay walls. |
+| **Hills** | Istanbul climbs up from the shore: Karaköy at sea level, Galata ~35 m, Taksim ~60–75 m. Streets and buildings sit on this slope. |
+| **Bridges** | Every bridge over the sea is drawn as a raised, drivable road. The Galata Bridge is ~7 m above the water. If the 15 July Martyrs Bridge is in the file, it is built with its towers, LED cables and hangers. The cable color keeps changing. |
+| **Mosques** | The mosques on the map are in their real places. The large ones are built as models with domes and minarets (the 30 nearest); the small ones get a dome on top. |
+| **Maiden's Tower** | In its real place, lit. |
+| **Parks and trees** | Parks are grassy; the trees in OSM and park interiors are planted with trees. |
+| **Street lamps** | Placed along the main roads; the nearby ones really emit light. |
+| **Tram and ferry** | The nostalgic tram runs back and forth on the longest tram line on the map (T1: Kabataş–Karaköy–Galata Bridge–Eminönü). The ferry runs between Karaköy and Üsküdar. |
+| **Missions** | The garage, Karaköy Pier, Galata square + tower and Taksim square + metro are moved to **their real places** and turned toward the sea. Mission points, checkpoints, spawn points, Kemal Usta and the signals move with them, so all 5 chapters are played on the real map. |
 
-Dosya yoksa ya da **Gerçek haritayı kullan** kapalıysa eski el yapımı harita (PART 1–6) aynen kuruluyor.
+If the file is missing or **Gerçek haritayı kullan** (Use the real map) is off, the old hand-made map (PARTS 1–6) is built unchanged.
 
-## Kurulum (adım adım)
-1. Unity'yi kapat. ZIP'teki `Assets\_BelowTheCity` klasörünü `C:\projeler\EG6-Istanbul\Assets\` içine kopyala ve **"Hedefteki dosyaları değiştir"** de.
-   > Başka bir sohbetten aldığın "PART 7 / OsmMapSettings" dosyaları projende varsa önce onları sil. Aynı işi yapan iki kod derleme hatası verir. Bu ZIP onların yerine geçer.
-2. Unity'yi aç ve derlemenin bitmesini bekle.
-3. **Below The City → Gerçek Harita (PART 7) → 1 - Harita klasörünü ve ayarları oluştur**
-4. **Below The City → Gerçek Harita (PART 7) → 2 - OSM haritasını indir (tarayıcı)**
-   - Tarayıcı `map` adlı bir dosya indirir. Bu 1–3 dakika sürer ve dosya 100–250 MB olur.
-   - Dosyanın adını **`istanbul.osm`** yap ve `Assets\_BelowTheCity\Map\` klasörüne koy.
-   - Hata verirse ya da çok uzun sürerse küçük alanı dene. Bağlantı `Map\HARITA_BURAYA.txt` dosyasında; bu alanda 15 Temmuz Köprüsü ve Sultanahmet yok.
-5. **3 - OSM dosyasını kontrol et**: sokak, bina ve köprü sayılarını, denizin yüzdesini gösterir. `Map/Generated/map_preview.png` adında bir **kuşbakışı önizleme** de çizer:
-   - mavi = deniz
-   - sarı = kıyı
-   - beyaz = sokaklar
-   - gri = binalar
-   - kırmızı nokta = görev yerleri
+## Setup (step by step)
+1. Close Unity. Copy the `Assets\_BelowTheCity` folder from the ZIP into `C:\projeler\EG6-Istanbul\Assets\` and choose **"Replace the files in the destination"**.
+   > If your project has "PART 7 / OsmMapSettings" files from another chat, delete them first. Two pieces of code doing the same job cause a compile error. This ZIP replaces them.
+2. Open Unity and wait for compilation to finish.
+3. **Below The City → Gerçek Harita (PART 7) → 1 - Harita klasörünü ve ayarları oluştur** (create the map folder and settings)
+4. **Below The City → Gerçek Harita (PART 7) → 2 - OSM haritasını indir (tarayıcı)** (download the OSM map in the browser)
+   - The browser downloads a file called `map`. This takes 1–3 minutes and the file is 100–250 MB.
+   - Rename it to **`istanbul.osm`** and put it in the `Assets\_BelowTheCity\Map\` folder.
+   - If it fails or takes too long, try the small area. The link is in `Map\HARITA_BURAYA.txt`; this area does not include the 15 July Bridge or Sultanahmet.
+5. **3 - OSM dosyasını kontrol et** (check the OSM file): shows the street, building and bridge counts and the sea percentage. It also draws a **bird's-eye preview** named `Map/Generated/map_preview.png`:
+   - blue = sea
+   - yellow = coastline
+   - white = streets
+   - gray = buildings
+   - red dot = mission locations
 
-   **Deniz %0 ya da %90'ın üstündeyse** dur ve bana yaz.
-6. **4 - İstanbul sahnesini gerçek haritayla kur** komutunu çalıştır. Büyük alanda 3–10 dakika sürebilir. Bitince Console'da bir özet ve `Map/Generated/import_report.txt` olur.
-7. Lighting penceresinden ışığı yeniden hesapla (**Generate Lighting**) ve **Play**'e bas.
+   **If the sea is 0% or above 90%**, stop and report it.
+6. Run **4 - İstanbul sahnesini gerçek haritayla kur** (build the Istanbul scene with the real map). It can take 3–10 minutes for a large area. When it finishes, the Console shows a summary and `Map/Generated/import_report.txt` is written.
+7. Recalculate the lighting in the Lighting window (**Generate Lighting**) and press **Play**.
 
-Sonraki **Run Full Setup** çalıştırmaları gerçek haritayı otomatik kullanır.
+Later **Run Full Setup** runs use the real map automatically.
 
-## Ayarlar (`Assets/_BelowTheCity/Map/RealMapSettings.asset`)
-| Ayar | Varsayılan | Ne işe yarar |
+## Settings (`Assets/_BelowTheCity/Map/RealMapSettings.asset`)
+| Setting | Default | What it does |
 |---|---|---|
-| Scale | 1 | 1 = gerçek mesafeler. 0,6 yaparsan her şey %60'a iner, sürüşler kısalır. |
-| Hills / Max Hill Height | açık / 70 m | Tepeleri kapatmak ya da yumuşatmak için. |
-| Max Buildings / Building Radius | 30000 / 5 km | **Oyun yavaşsa ilk bunları düşür** (örneğin 12000 / 2500 m). |
-| Max Trees, Max Street Lamps, Real Lamp Lights | 5000, 2500, 24 | Detay ve ışık sayısı |
-| Neon Signs, Full Mosque Models | 70, 30 | Neon tabela ve tam modelli cami sayısı |
-| Origin Lat/Lon | Karaköy İskelesi | Dünyanın (0,0,0) noktası |
-| Water Seeds | boş | Deniz eksik çıkarsa denizde olduğunu bildiğin bir noktanın enlem/boylamını ekle |
+| Scale | 1 | 1 = real distances. At 0.6 everything shrinks to 60% and drives get shorter. |
+| Hills / Max Hill Height | on / 70 m | To turn the hills off or soften them. |
+| Max Buildings / Building Radius | 30000 / 5 km | **If the game is slow, lower these first** (e.g. 12000 / 2500 m). |
+| Max Trees, Max Street Lamps, Real Lamp Lights | 5000, 2500, 24 | Detail and light counts |
+| Neon Signs, Full Mosque Models | 70, 30 | Number of neon signs and fully modeled mosques |
+| Origin Lat/Lon | Karaköy Pier | The world's (0,0,0) point |
+| Water Seeds | empty | If the sea comes out incomplete, add the latitude/longitude of a point you know is in the sea |
 
-## Sorun olursa
-| Belirti | Çözüm |
+## Troubleshooting
+| Symptom | Fix |
 |---|---|
-| Menüde "Gerçek Harita (PART 7)" yok | Console'da kırmızı derleme hatası vardır; ilk satırı bana gönder. |
-| Deniz yok, her yer kara | Dosyada kıyı çizgisi yok. Alan çok küçük ya da indirme yarım kalmış olabilir; tekrar indir. |
-| Deniz karaya taşmış | `import_report.txt` dosyasını ve `map_preview.png` önizlemesini bana gönder. Gerekirse Water Seeds ayarıyla düzeltiriz. |
-| Oyun yavaş | Max Buildings → 12000, Building Radius → 2500, Max Trees → 2000. Sonra adım 6'yı tekrarla. |
-| Eski haritaya dönmek | **Gerçek haritayı kullan (açık - kapalı)** → adım 6 |
+| No "Gerçek Harita (PART 7)" in the menu | There is a red compile error in the Console; report its first line. |
+| No sea, land everywhere | The file has no coastline. The area may be too small or the download incomplete; download again. |
+| The sea floods the land | Check `import_report.txt` and the `map_preview.png` preview. If needed, fix it with the Water Seeds setting. |
+| The game is slow | Max Buildings → 12000, Building Radius → 2500, Max Trees → 2000. Then repeat step 6. |
+| Going back to the old map | **Gerçek haritayı kullan (açık - kapalı)** (toggle the real map) → step 6 |
 
-## Teknik notlar
-- **Okuma:** `OsmData` dosyayı satır satır okur (`XmlReader`), bu yüzden 250 MB'lık dosya da sorun olmaz.
-- **Projeksiyon:** WGS84 yerel teğet düzlem. Karaköy→Galata Kulesi 460 m ve Karaköy→Taksim 1,83 km mesafeleri testle doğrulandı.
-- **Deniz:**
-  - Kıyı çizgileri 2 m'lik ızgaraya, çapraz sızıntı yapmayacak şekilde çizilir.
-  - Deniz, bilinen deniz noktalarından doldurulur: vapur hatlarının ara noktaları ve Boğaz/Haliç/Marmara noktaları.
-  - Bina bulunan bir alana taşan dolgu reddedilir.
-- **Tepeler:** kıyıya uzaklıktan `h = 70·(1−e^(−d/450))` ile hesaplanır, ardından yumuşatılır. En dik yer %17 (Yüksek Kaldırım gibi).
-- **Köprü yüksekliği:** her kara ucundan %6,5 eğimle tırmanır, açıklık yüksekliğinde (64 m / 6 m) düzleşir.
-- **Performans:**
-  - Geometri 256 m'lik karolarda malzeme başına tek mesh'te birleştirilir.
-  - Her karonun bir LODGroup'u var; uzaktaki karolar gizlenir.
-  - Mesh'ler `Map/Generated/RealMapMeshes.asset` dosyasında tutulur, sahne dosyası şişmez.
-  - NavMesh sadece görev çekirdeğinde (yaklaşık 2,5 × 2,5 km) pişirilir.
-- **Lisans:** OpenStreetMap verisi ODbL lisanslı. Credits ekranında "Harita verisi © OpenStreetMap katkıcıları" yazıyor. `.osm` dosyası ZIP'e konmaz, kullanıcı indirir.
+## Technical notes
+- **Reading:** `OsmData` reads the file line by line (`XmlReader`), so even a 250 MB file is fine.
+- **Projection:** WGS84 local tangent plane. The Karaköy→Galata Tower 460 m and Karaköy→Taksim 1.83 km distances are verified by tests.
+- **Sea:**
+  - Coastlines are drawn onto a 2 m grid so that nothing leaks diagonally.
+  - The sea is flood-filled from known sea points: the waypoints of the ferry lines and points in the Bosphorus/Golden Horn/Marmara.
+  - A fill that spills into an area with buildings is rejected.
+- **Hills:** computed from the distance to the shore with `h = 70·(1−e^(−d/450))`, then smoothed. The steepest place is 17% (like Yüksek Kaldırım).
+- **Bridge height:** climbs at 6.5% from each land end and levels off at the clearance height (64 m / 6 m).
+- **Performance:**
+  - Geometry is merged into one mesh per material in 256 m tiles.
+  - Every tile has a LODGroup; distant tiles are hidden.
+  - Meshes are kept in `Map/Generated/RealMapMeshes.asset`, so the scene file does not bloat.
+  - The NavMesh is baked only in the mission core (about 2.5 × 2.5 km).
+- **License:** OpenStreetMap data is licensed under ODbL. The Credits screen shows "Harita verisi © OpenStreetMap katkıcıları" (Map data © OpenStreetMap contributors).

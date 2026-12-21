@@ -1,123 +1,123 @@
-# PART 6 — Hocanın karakteri, lüks araçlar, kaza hasarı, Boğaz köprüsü, gerçekçi binalar
+# PART 6 — The teacher's character, luxury vehicles, crash damage, Bosphorus bridge, realistic buildings
 
-![Lüks araçlar](images/cars_preview.jpg)
-*Lüks sedan (siyah), lüks VIP minibüs (inci beyazı, teslimat aracı) ve sedan taksi. Blender'da Cycles ile render edildi. Modeller FBX'ten geri okunarak çizildi, yani dışa aktarma da bu görüntüyle denetlendi.*
+![Luxury vehicles](images/cars_preview.jpg)
+*Luxury sedan (black), luxury VIP minibus (pearl white, the delivery vehicle) and sedan taxi. Rendered with Cycles in Blender. The models were drawn by reading the FBX back in, so the export was checked with this image too.*
 
-![Köprü yerleşimi](images/bridge_layout.jpg)
-*Köprünün yerleşim denetimi: rampa, kuleler, LED halatlar, askılar ve ayaklar oyundaki ölçülerle çizildi. Oyundaki ışık ve malzemeler bundan daha zengin.*
+![Bridge layout](images/bridge_layout.jpg)
+*Layout check of the bridge: ramp, towers, LED cables, hangers and piers drawn with the in-game dimensions. The in-game lighting and materials are richer than this.*
 
-![Cephe dokuları](images/facades_preview.jpg)
-*Yeni bina cepheleri. Solda renk dokusu, sağda gece yanan pencereler. Sıralama yukarıdan aşağı: tarihi Beyoğlu, tuğla, apartman, ofis camı.*
+![Facade textures](images/facades_preview.jpg)
+*The new building facades. Color texture on the left, windows lit at night on the right. From top to bottom: historic Beyoğlu, brick, apartment, office glass.*
 
-## Ne değişti?
-| İstek | Yapılan |
+## What changed?
+| Request | What was done |
 |---|---|
-| **Hocaya tıpatıp benzeyen karakter** | Hazır ücretsiz paketlerde belirli bir kişinin yüzü yoktur. O yüzden **fotoğraftan avatar** hattı kuruldu: MetaPerson Creator hocanın fotoğrafından yüzü çıkarır. Oyun, `Art/Characters/Teacher` klasörüne koyduğun FBX'i **otomatik** olarak oyuncu ve sürücü yapar. Adımlar aşağıda. |
-| **Lüks arabalar** | 3 özgün araç modeli sıfırdan üretildi (`tools/gen_cars_blender.py`). Her birinde parlak vernikli boya (URP Complex Lit), krom, LED far şeridi ve arka stop şeridi, neon alt aydınlatma, 21" jantlar, iç döşeme ve iki LOD var. **Siyah sedan** Karaköy sahil yolunda duruyor ve serbestçe sürülebiliyor. Teslimat aracı ve taksi de lüks modele geçti. Park etmiş 11 lüks araç fiziğe bağlı, çarpınca itiliyor ve eziliyor. |
-| **Ters dönünce kalıyor** | `VehicleFlipRecovery`: araç devrilip yaklaşık 2,5 saniye neredeyse durursa kendi kendine tekerleklerinin üstüne döner. İstersen **R** tuşuna (gamepad'de D-pad ↓) basarak hemen düzeltebilirsin. Ekranda ipucu çıkar. Ağırlık merkezi de düşürüldü, araç artık daha zor devriliyor. |
-| **Hasar + çarpma sesi** | `VehicleDamage`: çarpma hızına göre gövde temas noktasından **içeri göçer**, kıvılcım saçılır. Sert önden darbede o taraftaki **far kırılır**: ışık söner ve cam sesi duyulur. Hasar arttıkça motordan **duman** çıkar ve araç biraz güç kaybeder. Yeni sesler: 3 ağır kaza, 2 hafif sürtme, cam kırılması. Hafif çarpmada küçük, sertte büyük ses çalar. |
-| **Köprüye gidebilelim** | Karaköy promenadının doğu ucundan (**x = 90**) Asya yakasına giden **sürülebilir asma köprü** eklendi. Ölçüler: 14 m yükseklikte yol, 75 m kuleler, renk değiştiren LED halatlar, aydınlatma direkleri, korkuluklar ve görünmez güvenlik duvarları. Karşıda küçük bir **Üsküdar** semti var: seyir terası, aydınlatılmış minareli cami, sokaklar ve binalar. Araç ya da oyuncu suya düşerse en yakın kıyıya geri konur. |
-| **İstanbul manzarası** | Boğaz genişledi. Denizde ışıklı bir **ada kulesi** ve ufukta cami siluetleri var. Sis inceltildi, köprü ve karşı kıyı uzaktan görünüyor. Vapur köprünün altından geçiyor. |
-| **Binalar daha gerçekçi** | Kutu binalar ve şerit pencereler yerine, kat hizasında **gerçek cephe dokuları** var: pencere, söve, kepenk, korniş, balkon, klima. Geceleri pencerelerin bir kısmı yanar. Ayrıca zemin katta ışıklı **vitrinler**, tarihi binalarda **cumba**, çatılarda su deposu, anten ve çanak var. |
-| **Neon havası** | Neon korundu ve artırıldı: modern kulelerde neon LED taç ve köşe şeritleri, çatı tabelaları, köprü LED gösterisi ve araçların altında neon ışık var. Elektrik kesintisinde pencereler ve vitrinler de kararıyor. |
+| **A character that looks exactly like the teacher** | Free asset packs do not contain a specific person's face. So a **photo-to-avatar** pipeline was built: MetaPerson Creator builds the face from the teacher's photo. The game **automatically** makes the FBX you put in the `Art/Characters/Teacher` folder the player and the driver. Steps below. |
+| **Luxury cars** | 3 original vehicle models were made from scratch (`tools/gen_cars_blender.py`). Each has glossy clear-coat paint (URP Complex Lit), chrome, an LED headlight strip and rear brake strip, neon underglow, 21" rims, an interior and two LODs. The **black sedan** waits on the Karaköy coast road and can be driven freely. The delivery vehicle and the taxi also use the luxury models. 11 parked luxury cars are physics-driven; they are pushed and dented when hit. |
+| **It stays upside down** | `VehicleFlipRecovery`: if the car flips and almost stops for about 2.5 seconds, it rolls back onto its wheels by itself. You can also press **R** (D-pad ↓ on a gamepad) to right it at once. A hint appears on screen. The center of mass was lowered too, so the car flips less easily. |
+| **Damage + crash sound** | `VehicleDamage`: depending on the impact speed, the body **dents in** at the contact point and sparks fly. A hard frontal hit **breaks the headlight** on that side: the light goes out and a glass sound plays. As damage grows, **smoke** comes from the engine and the car loses some power. New sounds: 3 heavy crashes, 2 light scrapes, glass breaking. A light hit plays a small sound, a hard one a big sound. |
+| **Let us drive to the bridge** | A **drivable suspension bridge** to the Asian side was added at the east end of the Karaköy promenade (**x = 90**). Dimensions: road at 14 m height, 75 m towers, color-changing LED cables, lamp posts, railings and invisible safety walls. On the other side is a small **Üsküdar** district: a viewing terrace, a lit mosque with minarets, streets and buildings. If the car or the player falls into the water, they are put back on the nearest shore. |
+| **Istanbul view** | The Bosphorus is wider. There is a lit **island tower** in the sea and mosque silhouettes on the horizon. The fog is thinner, so the bridge and the far shore can be seen from a distance. The ferry passes under the bridge. |
+| **More realistic buildings** | Instead of box buildings and strip windows, there are **real facade textures** aligned to the floors: windows, frames, shutters, cornices, balconies, air conditioners. Some windows light up at night. There are also lit **shop windows** on the ground floor, **bay windows** on historic buildings, and water tanks, antennas and dishes on the roofs. |
+| **Neon atmosphere** | Neon was kept and increased: neon LED crowns and corner strips on modern towers, rooftop signs, the bridge LED show and neon lights under the cars. During the power cut, windows and shop windows go dark too. |
 
-## Kurulum (adım adım)
-1. **Unity'yi kapat.**
-2. ZIP'teki `Assets\_BelowTheCity` klasörünü `C:\projeler\EG6-Istanbul\Assets\` içine kopyala. **"Hedefteki dosyaları değiştir"** seçeneğini seç.
-   - Yeni dosyalar şunlar:
-     - `Art\Vehicles` (3 araç modeli)
-     - `Art\Textures\T_Facade*` (12 cephe dokusu)
-     - `Audio\SFX\car_*.wav` ve `glass_break.wav`
-3. Unity'yi aç ve içe aktarmanın bitmesini bekle.
+## Setup (step by step)
+1. **Close Unity.**
+2. Copy the `Assets\_BelowTheCity` folder from the ZIP into `C:\projeler\EG6-Istanbul\Assets\`. Choose **"Replace the files in the destination"**.
+   - The new files are:
+     - `Art\Vehicles` (3 vehicle models)
+     - `Art\Textures\T_Facade*` (12 facade textures)
+     - `Audio\SFX\car_*.wav` and `glass_break.wav`
+3. Open Unity and wait for the import to finish.
 4. **Below The City → Run Full Setup (All Parts)** → **Build**.
-5. **Below The City → Build → Validate Project** → 0 error olmalı.
-6. `BTC_Istanbul` sahnesini aç ve **Play**'e bas.
-   - Garajdan çıkınca sahile in. Siyah sedan sahil yolunda bekliyor (**F** ile bin).
-   - Sahil yolunda doğuya git. Köprü rampası **"ÜSKÜDAR • ASYA"** tabelasının altından başlıyor.
+5. **Below The City → Build → Validate Project** → must show 0 errors.
+6. Open the `BTC_Istanbul` scene and press **Play**.
+   - After leaving the garage, go down to the shore. The black sedan waits on the coast road (get in with **F**).
+   - Go east along the coast road. The bridge ramp starts under the **"ÜSKÜDAR • ASYA"** sign.
 
-## Hocanın karakteri — adım adım
-> Hoca fotoğrafının kullanılmasına izin verdi. Avatarı ve fotoğrafları **sadece bu proje için** kullan.
+## The teacher's character — step by step
+> The teacher gave permission to use their photo. Use the avatar and the photos **only for this project**.
 
-### A) Fotoğraf (2 dk)
-- Hocanın **önden**, iyi ışıkta, gözlüksüz, nötr yüz ifadeli, net bir fotoğrafını kullan. Saç ve kulaklar görünür olmalı.
+### A) Photo (2 min)
+- Use a clear **front-facing** photo of the teacher in good light, without glasses, with a neutral expression. The hair and ears must be visible.
 
-### B) MetaPerson Creator ile avatar (10 dk, ilk avatar ücretsiz)
-1. Tarayıcıda **MetaPerson Creator**'ı aç (avatarsdk.com → *Create avatar*) ve e-postayla giriş yap.
-2. **Create from selfie / photo** → fotoğrafı yükle. Yaklaşık 1 dakikada tam boy avatar oluşur.
-3. Benzerliği artırmak için aşağıdaki ayarları yap:
-   - **Face**: yüz, burun ve çene kaydırıcıları;
-   - **Hair**: saç modeli ve rengi;
-   - **Outfit**: siyah ceket, beyaz tişört, koyu pantolon, beyaz spor ayakkabı (konsept fotoğraftaki gibi).
-4. **Export** → biçim **FBX** → varsayılan ayarlar (ücretsiz dışa aktarma bunlarla yapılıyor). İndirdiğin ZIP'i aç.
+### B) Avatar with MetaPerson Creator (10 min, the first avatar is free)
+1. Open **MetaPerson Creator** in the browser (avatarsdk.com → *Create avatar*) and sign in with an email.
+2. **Create from selfie / photo** → upload the photo. A full-body avatar is made in about 1 minute.
+3. To improve the likeness, adjust:
+   - **Face**: face, nose and chin sliders;
+   - **Hair**: hairstyle and color;
+   - **Outfit**: black jacket, white T-shirt, dark trousers, white sneakers (as in the concept photo).
+4. **Export** → format **FBX** → default settings (the free export uses these). Unzip the ZIP you downloaded.
 
-### C) Unity'ye koy
-1. Unity'de **Below The City → Part 6 → 1 - Create Teacher Folders** menüsünü çalıştır. İki klasör açılır:
+### C) Put it into Unity
+1. In Unity, run **Below The City → Part 6 → 1 - Create Teacher Folders**. Two folders are created:
    - `Assets/_BelowTheCity/Art/Characters/Teacher/`
    - `Assets/_BelowTheCity/Art/Animations/Mixamo/`
-2. MetaPerson ZIP'inden çıkan **her şeyi** `Teacher` klasörüne kopyala: `.fbx` ve doku klasörü.
+2. Copy **everything** from the MetaPerson ZIP into the `Teacher` folder: the `.fbx` and the texture folder.
 
-### D) Mixamo animasyonları (10 dk, ücretsiz Adobe hesabı)
-1. **mixamo.com** → giriş yap. Varsayılan karakter (Y Bot) yeterli, çünkü animasyonlar Humanoid olarak hocaya aktarılıyor.
-2. Aşağıdaki animasyonları ara. **Download** penceresinde şu ayarları seç:
+### D) Mixamo animations (10 min, free Adobe account)
+1. **mixamo.com** → sign in. The default character (Y Bot) is enough, because the animations are transferred to the teacher as Humanoid.
+2. Search for the animations below. In the **Download** window choose:
    - Format **FBX for Unity (.fbx)**
    - Skin **Without Skin**
-   - Yürüme ve koşmada **In Place** kutusunu işaretle.
+   - Tick **In Place** for walking and running.
 
-   | Ara | Dosya adında geçmesi gereken | Zorunlu mu? |
+   | Search | Must appear in the file name | Required? |
    |---|---|---|
    | Idle | `idle` | ✔ |
    | Walking | `walk` | ✔ |
    | Running | `run` | ✔ |
-   | Jump | `jump` | isteğe bağlı |
-   | Driving | `driv` (direksiyon tutan oturma pozu) | isteğe bağlı, önerilir |
-   | Texting | `text` | isteğe bağlı |
-   | Victory / Cheering | `cheer` veya `victory` | isteğe bağlı |
-3. İndirdiğin dosyaları `Art/Animations/Mixamo/` klasörüne koy.
-4. **Below The City → Part 6 → 2 - Check Teacher Files**. Pencerede zorunlu üçünün yanında ✔ görmelisin.
-5. **Below The City → Run Full Setup (All Parts)**. Kurulum şunları kendisi yapar:
-   - Humanoid rig ve avatar;
-   - saç ve kirpiklerde alfa kesme;
-   - `AC_Teacher` animatörü;
-   - oyuncu ve sürücü olarak yerleştirme.
+   | Jump | `jump` | optional |
+   | Driving | `driv` (seated pose holding a steering wheel) | optional, recommended |
+   | Texting | `text` | optional |
+   | Victory / Cheering | `cheer` or `victory` | optional |
+3. Put the downloaded files in the `Art/Animations/Mixamo/` folder.
+4. **Below The City → Part 6 → 2 - Check Teacher Files**. The window should show ✔ next to the three required ones.
+5. **Below The City → Run Full Setup (All Parts)**. The setup does these itself:
+   - Humanoid rig and avatar;
+   - alpha clipping on the hair and eyelashes;
+   - the `AC_Teacher` animator;
+   - placing it as the player and the driver.
 
-   Console'da `[BTC Setup] Teacher character: ...` satırını görürsün. Dosyalar eksikse oyun Rocketbox kuryesiyle çalışmaya devam eder.
+   You will see a `[BTC Setup] Teacher character: ...` line in the Console. If files are missing, the game keeps running with the Rocketbox courier.
 
-### Hoca için ince ayar
-| Belirti | Çözüm |
+### Fine-tuning the teacher
+| Symptom | Fix |
 |---|---|
-| Kırmızı kart askısı ve gözlük yanlış yerde | **Below The City → Part 6 → Teacher Accessories** ile kapat (✔ kalkar) ve Full Setup'ı tekrar çalıştır. |
-| Araçta havada ya da gömülü | `Player → DriverModeSwitcher → Seated Visual Offset` Y değerini ±0,05 değiştir. |
-| Saç saydam ya da kutu gibi | `M_Teacher_<saç>` malzemesinde **Alpha Clipping** açık ve **Render Face = Both** olmalı. Kurulum bunları ayarlar. Ayar tutmadıysa modelin Inspector → **Materials → Extract Materials** ile çıkar. |
-| Karakter T-poz duruyor | Mixamo dosyalarında **Rig = Humanoid** olmalı (kurulum yapar). `Check Teacher Files` penceresinde 3 zorunlu klip ✔ olmalı. |
-| Boyu çok farklı | Kurulum, boyu 1,3–2,3 m dışında kalan modelleri 1,78 m'ye ölçekler. Farklı bir boy istersen `Player/Visual/Teacher` → Scale değerini değiştir. |
+| The red lanyard and glasses are in the wrong place | Turn them off with **Below The City → Part 6 → Teacher Accessories** (the ✔ disappears) and run Full Setup again. |
+| Floats or sinks in the vehicle | Change the Y of `Player → DriverModeSwitcher → Seated Visual Offset` by ±0.05. |
+| The hair is transparent or looks like a box | The `M_Teacher_<hair>` material must have **Alpha Clipping** on and **Render Face = Both**. The setup sets these. If it did not stick, extract the materials in the model's Inspector → **Materials → Extract Materials**. |
+| The character stands in a T-pose | The Mixamo files must have **Rig = Humanoid** (the setup does this). The `Check Teacher Files` window must show ✔ for the 3 required clips. |
+| The height is very different | The setup scales models outside 1.3–2.3 m to 1.78 m. For a different height, change the Scale of `Player/Visual/Teacher`. |
 
-## Kontroller (yeni)
-| Tuş | İş |
+## Controls (new)
+| Key | Action |
 |---|---|
-| **R** / D-pad ↓ | Devrilen ya da sıkışan aracı düzelt |
-| **H** | Korna |
+| **R** / D-pad ↓ | Right a flipped or stuck vehicle |
+| **H** | Horn |
 
-## Sorun olursa
-| Belirti | Çözüm |
+## Troubleshooting
+| Symptom | Fix |
 |---|---|
-| Araçlar hâlâ kutu | Console'da `Luxury vehicle models missing` uyarısı varsa `Art/Vehicles/*.fbx` dosyaları kopyalanmamıştır. Kopyala ve Full Setup'ı tekrar çalıştır. |
-| Araç modeli yan ya da ters duruyor | `Car_LuxSedan.fbx` → Inspector → **Model** → *Bake Axis Conversion* kutusunu işaretle → Apply → Full Setup. |
-| Binalarda pencere yok, eski şeritler var | `Art/Textures/T_FacadeHistoric_A.png` ve diğer cephe dosyaları eksik. Kopyala ve Full Setup'ı tekrar çalıştır. |
-| Köprüde FPS düşüyor | Ayarlar → Grafik kalitesi **Orta**. LOD sistemi uzaktaki araçları zaten basitleştiriyor. |
-| Göçükler görünmüyor | `Car_LuxSedan.fbx` → Inspector → **Read/Write** açık olmalı (kurulum açar). |
+| The vehicles are still boxes | If the Console shows a `Luxury vehicle models missing` warning, the `Art/Vehicles/*.fbx` files were not copied. Copy them and run Full Setup again. |
+| The vehicle model is sideways or upside down | `Car_LuxSedan.fbx` → Inspector → **Model** → tick *Bake Axis Conversion* → Apply → Full Setup. |
+| No windows on buildings, old strips instead | `Art/Textures/T_FacadeHistoric_A.png` and the other facade files are missing. Copy them and run Full Setup again. |
+| FPS drops on the bridge | Settings → Graphics quality **Medium**. The LOD system already simplifies distant vehicles. |
+| Dents do not show | `Car_LuxSedan.fbx` → Inspector → **Read/Write** must be on (the setup turns it on). |
 
-## Teknik notlar
-- **Araçlar**:
-  - LOD0 sedan yaklaşık 17 bin, minibüs 18 bin, tekerlek 2 bin üçgen; LOD1 bunların yaklaşık beşte biri.
-  - `LODGroup` eşikleri %14 (LOD0 → LOD1) ve %1,2 (gizle).
-  - Çarpışma için görünmez kutular kullanılıyor. Tekerlek yarıçapı 0,40 m.
-- **Hasar**:
-  - Sadece kaza anında `Mesh.vertices` güncellenir, normaller yeniden hesaplanır.
-  - Her aracın kendi mesh kopyası var, asıl asset bozulmaz.
-  - Göçük, sert kenarda ayrılmış köşe noktaları **konuma göre** gürültüyle iter, böylece yüzeyde çatlak açılmaz. Bu davranış testle doğrulandı.
-- **Köprü**: rampa eğimi en fazla %13. `BridgeGeometry` testi her 0,5 m'de eğimi kontrol ediyor.
-- **Testler**: 69/69 EditMode testi geçiyor (14'ü yeni). Unity API kullanımı Unity'nin gerçek kaynaklarıyla karşılaştırıldı.
-- **Lisanslar**:
-  - Araçlar, cepheler ve sesler projede üretildi (CC0).
-  - Hoca avatarı, kullanıcının MetaPerson Creator ile kendi ürettiği içeriktir. Avatar SDK kullanım koşulları geçerlidir ve hocanın onayı var. ZIP'e konmadı.
-  - Mixamo animasyonları Adobe'nin Mixamo koşullarıyla kullanılır.
+## Technical notes
+- **Vehicles**:
+  - LOD0: sedan about 17k, minibus 18k, wheel 2k triangles; LOD1 is about a fifth of these.
+  - `LODGroup` thresholds 14% (LOD0 → LOD1) and 1.2% (hide).
+  - Invisible boxes are used for collisions. Wheel radius 0.40 m.
+- **Damage**:
+  - `Mesh.vertices` is updated only at the moment of a crash, and the normals are recalculated.
+  - Every vehicle has its own mesh copy, so the original asset is not changed.
+  - The dent pushes vertices split at hard edges with noise **based on position**, so no cracks open in the surface. This behaviour is verified by a test.
+- **Bridge**: the ramp grade is at most 13%. The `BridgeGeometry` test checks the grade every 0.5 m.
+- **Tests**: 69/69 EditMode tests pass (14 new). Unity API usage was compared with Unity's real sources.
+- **Licenses**:
+  - The vehicles, facades and sounds were generated in the project (CC0).
+  - The teacher avatar is content the user made with MetaPerson Creator. The Avatar SDK terms of use apply and the teacher has consented.
+  - The Mixamo animations are used under Adobe's Mixamo terms.

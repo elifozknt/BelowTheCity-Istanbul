@@ -1,54 +1,54 @@
-# PART 3 — Kurulum (basit adımlar)
+# PART 3 — Setup (simple steps)
 
-> Bu kod Unity'de henüz derlenmedi. Unity dışında sözdizimi kontrolünden geçti (bkz. `TEST_REPORT.md`). Console'da kırmızı hata görürsen ekran görüntüsünü gönder.
+> This code had not yet been compiled in Unity. It passed a syntax check outside Unity (see `TEST_REPORT.md`). If you see a red error in the Console, send a screenshot.
 
-## 1. Dosyaları değiştir
-1. Unity'yi kapat.
-2. ZIP'i çıkar. İçindeki `BelowTheCity\Assets\_BelowTheCity` klasörünü kopyala.
-3. `C:\projeler\EG6-Istanbul\Assets\` içine yapıştır ve **"Hedefteki dosyaları değiştir"** seçeneğini seç.
-   - Doğru yer: `C:\projeler\EG6-Istanbul\Assets\_BelowTheCity\Scripts\...`
-   - Yanlış yer: `Assets\BelowTheCity\Assets\_BelowTheCity` (iç içe klasör olmamalı).
-4. (İsteğe bağlı) `Docs`, `README.md` ve `PROGRESS.md` dosyalarını proje köküne kopyala.
+## 1. Replace the files
+1. Close Unity.
+2. Extract the ZIP. Copy the `BelowTheCity\Assets\_BelowTheCity` folder inside it.
+3. Paste it into `C:\projeler\EG6-Istanbul\Assets\` and choose **"Replace the files in the destination"**.
+   - Right place: `C:\projeler\EG6-Istanbul\Assets\_BelowTheCity\Scripts\...`
+   - Wrong place: `Assets\BelowTheCity\Assets\_BelowTheCity` (there must be no nested folder).
+4. (Optional) Copy `Docs`, `README.md` and `PROGRESS.md` to the project root.
 
-## 2. Projeyi aç
-Unity Hub'dan projeyi aç ve derleme bitene kadar bekle.
+## 2. Open the project
+Open the project from Unity Hub and wait until compilation finishes.
 
-## 3. Kurulumu çalıştır
-Üst menü: **Below The City → Run Full Setup (Part 1 + 2 + 3)** → **Build**.
-- 2 yeni görev, Mender robotu, enerji hücresi ve yeni materyaller oluşturulur.
-- Dört sahne yeniden kurulur: `BTC_MainMenu`, `BTC_Istanbul`, `BTC_Metro` ve yeni **`BTC_DistrictZero`**.
-- Build Settings'e dört sahne eklenir.
+## 3. Run the setup
+Top menu: **Below The City → Run Full Setup (Part 1 + 2 + 3)** → **Build**.
+- 2 new missions, the Mender robot, the energy cell and new materials are created.
+- Four scenes are rebuilt: `BTC_MainMenu`, `BTC_Istanbul`, `BTC_Metro` and the new **`BTC_DistrictZero`**.
+- The four scenes are added to Build Settings.
 
-Kurulum bittiğinde Console'da `[BTC Setup] BTC_DistrictZero built.` ve `PART 1 + 2 + 3 setup complete.` yazmalı.
+When the setup finishes, the Console should show `[BTC Setup] BTC_DistrictZero built.` and `PART 1 + 2 + 3 setup complete.`
 
-Yalnızca yeraltı sahnesini yeniden kurmak için: **Below The City → Part 3 → Rebuild District Zero Scene**.
+To rebuild only the underground scene: **Below The City → Part 3 → Rebuild District Zero Scene**.
 
-## 4. Hızlı test (görevleri baştan oynamadan)
-1. `BTC_DistrictZero` sahnesini aç ve **Play**'e bas.
-2. Önce **Game penceresine bir kez tıkla**. Bunu yapmazsan klavye çalışmaz.
-3. Görev 4 o anda aktif değilse hedefler ilerlemez. Mekanikleri yine de deneyebilirsin. Tam akış için `BTC_MainMenu` → **Yeni Oyun** ile başla.
+## 4. Quick test (without playing the missions from the start)
+1. Open the `BTC_DistrictZero` scene and press **Play**.
+2. **Click the Game window once** first. Otherwise the keyboard does not work.
+3. If Mission 4 is not active at that moment, the objectives do not advance. You can still try the mechanics. For the full flow, start with `BTC_MainMenu` → **New Game**.
 
-## 5. District Zero'da ne yapılır?
-| Yer | Ne yap | Tuş |
+## 5. What to do in District Zero
+| Place | What to do | Key |
 |---|---|---|
-| Varış salonu | Uyuyan robot **Mender M-7**'ye git ve uyandır. Sonra tekrar E'ye basınca "bekle / takip et" arasında geçer. | E |
-| Meydan, sol | Rafta **enerji hücresi** var. Al, batı köprüsüne taşı. | E (al), Sol tık (fırlat) |
-| Meydan, batı kenarı | **KÖPRÜ** kolunu çek; köprü uçurumun üstüne uzanır. | E |
-| Batı adası | Hücreyi düğümün yuvasına koy (E) ya da yuvaya fırlat. **node_A** onarılır. | E |
-| Doğu adası | Mender seni takip ederken arızalı düğümü (kıvılcımlı) kendisi onarır. İki Sentinel devriye gezer, görünme. | — |
-| Kuzey asansörü | Platform kendiliğinden iner ve kalkar. Üst katta konsolu kullan: **node_C**. | E |
-| Çekirdek | 3 hat onarılınca bariyer kalkar. Konsoldan çekirdeği uyandır. | E |
-| Yüzey asansörü | Meydanın sağındaki asansör seni İstanbul'a çıkarır. Havai fişekler patlar ve kazanırsın. | — |
+| Arrival hall | Go to the sleeping robot **Mender M-7** and wake it. Pressing E again switches between "wait / follow". | E |
+| Plaza, left | There is an **energy cell** on the shelf. Take it and carry it to the west bridge. | E (take), Left click (throw) |
+| Plaza, west edge | Pull the **BRIDGE** lever; the bridge extends over the chasm. | E |
+| West island | Put the cell in the node's socket (E) or throw it into the socket. **node_A** is repaired. | E |
+| East island | While the Mender follows you, it repairs the faulty node (with sparks) itself. Two Sentinels patrol; stay out of sight. | — |
+| North elevator | The platform goes down and up by itself. Use the console on the upper level: **node_C**. | E |
+| Core | Once 3 lines are repaired, the barrier lifts. Wake the core from the console. | E |
+| Surface elevator | The elevator on the right of the plaza takes you up to Istanbul. Fireworks go off and you win. | — |
 
-**Dikkat:**
-- İki hat onarılınca güvenlik yeniden açılır ve çekirdeğin yanındaki 2 Sentinel devriyeye başlar.
-- Uçuruma düşersen son kontrol noktasından devam edersin.
-- Mender'in pili azalınca şarj istasyonuna döner.
+**Watch out:**
+- When two lines are repaired, security turns back on and the 2 Sentinels next to the core start patrolling.
+- If you fall into the chasm, you continue from the last checkpoint.
+- When the Mender's battery runs low, it returns to the charging station.
 
-## 6. Yüzeyde ne değişir? (Dual World)
-- **Teslimattan sonra:** İstanbul karanlığa gömülür. Sokak lambaları ve neonlar söner, tramvay durur, vatandaşlar elektrik kesintisinden konuşur.
-- **3 hat onarılınca:** elektrik geri gelir.
-- **Çekirdek uyanınca:** Boğaz'da havai fişekler patlar ve festival ışıkları yanar. Vatandaşların cümleleri değişir.
+## 6. What changes on the surface? (Dual World)
+- **After the delivery:** Istanbul goes dark. Street lamps and neon signs go off, the tram stops, citizens talk about the power cut.
+- **When 3 lines are repaired:** the power comes back.
+- **When the core wakes up:** fireworks go off over the Bosphorus and festival lights come on. The citizens' lines change.
 
-## 7. Işık (isteğe bağlı)
-`BTC_DistrictZero` açıkken: Window → Rendering → Lighting → **Generate Lighting**.
+## 7. Lighting (optional)
+With `BTC_DistrictZero` open: Window → Rendering → Lighting → **Generate Lighting**.

@@ -1,43 +1,43 @@
-# GDD — Below The City: İstanbul (taslak v0.3, PART 3)
+# GDD — Below The City: İstanbul (draft v0.3, PART 3)
 
-**Slogan:** Every city has another city beneath it.
-**Tür:** Third-person açık bölge keşif, araç sürüşü, gizlilik ve bulmaca macerası · tek oyunculu · 5–10 dk (ders teslimi)
-**Ton:** Merak uyandırıcı ve sinematik; korku değil. Gün batımı İstanbul'u ↔ turkuaz-altın ışıklı yeraltı teknoloji şehri.
+**Tagline:** Every city has another city beneath it.
+**Genre:** Third-person open-area exploration, driving, stealth and puzzle adventure · single player · 5–10 min (course submission)
+**Tone:** Curious and cinematic, not horror. Sunset Istanbul ↔ an underground tech city lit in turquoise and gold.
 
-## Hikâye
-Kurye Deniz, mesainin son teslimatında üzerinde adres olmayan bir paket alır. Paket bilinmeyen bir telefon sinyaliyle titreşir. Sinyal Galata'dan Taksim'e uzanır ve hiçbir haritada olmayan bir metro istasyonuna, Station Zero'ya çıkar. Tarihi sarnıçların altında, şehrin enerjisini yüzyıllardır taşıyan unutulmuş bir şehir uyumaktadır: District Zero.
+## Story
+On the last delivery of their shift, the courier Deniz receives a package with no address on it. The package vibrates with an unknown phone signal. The signal stretches from Galata to Taksim and leads to a metro station that is on no map: Station Zero. Beneath the historic cisterns sleeps a forgotten city that has carried the city's energy for centuries: District Zero.
 
-## Dünyalar
-| Yer üstü — Cinematic Istanbul | Yer altı — District Zero |
+## Worlds
+| Above ground — Cinematic Istanbul | Below ground — District Zero |
 |---|---|
-| ~210×150 m oynanabilir alan: Karaköy sahili ve iskele, Galata tepesi (rampa ve merdiven), Taksim Meydanı ve metro, garaj | Terk edilmiş metro → sarnıç → endüstriyel tesis → gizli şehir → enerji çekirdeği |
-| Pembe/mor/turuncu gün batımı, neon Türkçe tabelalar, ıslak asfalt, vapur, tramvay | Turkuaz/altın/elektrik mavisi, hareketli platformlar, köprüler, robotlar |
+| ~210×150 m playable area: the Karaköy shore and pier, Galata hill (ramps and stairs), Taksim Square and the metro, a garage | Abandoned metro → cistern → industrial facility → hidden city → energy core |
+| Pink/purple/orange sunset, neon Turkish signs, wet asphalt, ferry, tram | Turquoise/gold/electric blue, moving platforms, bridges, robots |
 
-## Özgün mekanik: Dual World Energy System
-Yer altında onarılan her enerji hattı yüzeyi değiştirir: sokak ışıkları ve neonlar yanar, tramvay hareket eder, metro kapıları açılır, sivil NPC'ler farklı rutinlere geçer, yeni görevler açılır. Durum sahneler arasında korunur ve kaydedilir.
+## Original mechanic: Dual World Energy System
+Every energy line repaired underground changes the surface: street lights and neon signs turn on, the tram moves, the metro doors open, civilian NPCs switch to different routines and new missions unlock. The state is kept across scenes and saved.
 
-## Görevler
-| # | Görev | Bölge | Rubrikteki karşılığı |
+## Missions
+| # | Mission | Area | Rubric counterpart |
 |---|---|---|---|
-| 1 | The Last Delivery: kamyonetle teslimat, GPS rotası | Garaj → Karaköy | Araç fiziği, HUD, GPS |
-| 2 | Unknown Signal: Galata'da sinyal tarama | Galata | Raycast etkileşimi, tarayıcı |
-| 3 | Station Zero: metro ve gizli geçit | Taksim metro | Trigger, sahne geçişi |
-| 4 | Machines Below: Sentinel'lerden kaçış, düğüm onarımı, Mender eşliği | District Zero | NPC AI (25 puan), fizik objeleri |
-| 5 | Wake the City: çekirdeği etkinleştir | Çekirdek → yüzey | Victory, Dual World |
+| 1 | The Last Delivery: delivery by van, GPS route | Garage → Karaköy | Vehicle physics, HUD, GPS |
+| 2 | Unknown Signal: signal scan in Galata | Galata | Raycast interaction, scanner |
+| 3 | Station Zero: the metro and the hidden passage | Taksim metro | Trigger, scene change |
+| 4 | Machines Below: escape the Sentinels, repair nodes, Mender escort | District Zero | NPC AI (25 points), physics objects |
+| 5 | Wake the City: activate the core | Core → surface | Victory, Dual World |
 
-**Kaybetme:** Sentinel yakalarsa veya sağlık biterse Game Over olur ve oyun son kontrol noktasından devam eder.
-**Kazanma:** Çekirdek etkinleşir ve İstanbul yeniden aydınlanır.
+**Lose:** if a Sentinel catches you or your health runs out, it is Game Over and the game continues from the last checkpoint.
+**Win:** the core activates and Istanbul lights up again.
 
-## NPC türleri
-- **Civilian:** Idle, Wander, Observe, React, Return, Interact. Tehlikeye tepki verir ve kaçar.
-- **Sentinel:** Idle, Patrol, Investigate, Chase, Capture, Search, Return. Görüş konisi, LOS ve duyma kullanır, diğer Sentinel'leri alarma geçirir.
-- **Mender:** Idle, Follow, NavigateToFault, Repair, Recharge. Müttefiktir, pil ile çalışır.
-- **Sentinel (District Zero):** çekirdek muhafızları Offline başlar; 2 hat onarılınca güvenlik açılır.
+## NPC types
+- **Civilian:** Idle, Wander, Observe, React, Return, Interact. Reacts to danger and flees.
+- **Sentinel:** Idle, Patrol, Investigate, Chase, Capture, Search, Return. Uses a vision cone, LOS and hearing, and alerts the other Sentinels.
+- **Mender:** Idle, Follow, NavigateToFault, Repair, Recharge. An ally that runs on a battery.
+- **Sentinel (District Zero):** the core guards start Offline; security turns on once 2 lines are repaired.
 
-## District Zero akışı (Görev 4–5)
-Varış → Mender'i uyandır → 3 hat (sırası serbest): batı (hücre + köprü kolu), doğu (Mender onarır, Sentinel'lerden kaçın), kuzey (asansör + konsol) → bariyer kalkar → çekirdek → ışık dalgası → yüzey asansörü → İstanbul'da havai fişek → Victory.
+## District Zero flow (Missions 4–5)
+Arrival → wake the Mender → 3 lines (any order): west (cell + bridge lever), east (the Mender repairs it, avoid the Sentinels), north (elevator + console) → the barrier lifts → core → light wave → surface elevator → fireworks in Istanbul → Victory.
 
-## Kontroller
-Klavye: WASD hareket, fare kamera, Shift koşma, Space zıplama, F araca binme/inme, E etkileşim, Q tarayıcı, Tab telefon, M harita, Esc duraklatma.
-Araçta: W/S gaz/fren-geri, A/D direksiyon, Space el freni, H korna, F inme.
-Gamepad: sol çubuk/sağ çubuk, A zıplama, Y binme/inme, X etkileşim, RT/LT gaz/fren, B el freni, Start duraklatma.
+## Controls
+Keyboard: WASD move, mouse camera, Shift run, Space jump, F enter/exit vehicle, E interact, Q scanner, Tab phone, M map, Esc pause.
+In a vehicle: W/S throttle/brake-reverse, A/D steering, Space handbrake, H horn, F exit.
+Gamepad: left stick/right stick, A jump, Y enter/exit, X interact, RT/LT throttle/brake, B handbrake, Start pause.

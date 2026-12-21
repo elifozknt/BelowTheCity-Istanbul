@@ -1,13 +1,13 @@
-# Teknik Mimari
+# Technical Architecture
 
-## Klasörler (`Assets/_BelowTheCity`)
+## Folders (`Assets/_BelowTheCity`)
 ```
-Scenes/            BTC_MainMenu, BTC_Istanbul (üretilir), BTC_DistrictZero (PART 3)
+Scenes/            BTC_MainMenu, BTC_Istanbul (generated), BTC_DistrictZero (PART 3)
 Scripts/
   Core/            GameManager, GameStateMachine, WorldStateManager, SceneTransitionManager, GameBootstrap, GameSettings
-  Events/          EventChannelSO<T> + Void/Float/Int/Bool/String kanalları
+  Events/          EventChannelSO<T> + Void/Float/Int/Bool/String channels
   Interfaces/      IInteractable, IDamageable, IDrivable
-  Input/           PlayerInputReader (tek Input System erişim noktası)
+  Input/           PlayerInputReader (the single Input System access point)
   Camera/          CameraLookController, CameraModeSwitcher
   Player/          PlayerController*, PlayerMotorSettings, PlayerAnimatorBridge, PlayerSpawner
   Vehicles/        VehicleController*, Vehicle, VehicleEnterExit*, DriverModeSwitcher, WheelVisual, VehicleEngineAudio, VehicleSettings
@@ -16,16 +16,16 @@ Scripts/
   Save/            SaveManager, SaveData, SaveSerializer
   World/           WaypointLoopMover, NeonFlicker, SurfacePowerReactor
   Debug/           DevQuickSave (namespace DevTools)
-Editor/            Tek tık kurulum (BTCSetupMenu → AssetFactory → Scene builders)
+Editor/            One-click setup (BTCSetupMenu → AssetFactory → Scene builders)
 Settings/          Input actions, Volume profile, Lighting settings
-Tests/EditMode/    15 birim testi
-Resources/         BTC_Bootstrap.prefab (üretilir)
-(*) = öğrenci TODO'ları içerir
+Tests/EditMode/    15 unit tests
+Resources/         BTC_Bootstrap.prefab (generated)
+(*) = contains student TODOs
 ```
-Asmdef'ler: `BelowTheCity.Runtime`, `BelowTheCity.Editor`, `BelowTheCity.Tests.EditMode`.
+Asmdefs: `BelowTheCity.Runtime`, `BelowTheCity.Editor`, `BelowTheCity.Tests.EditMode`.
 
-## Servisler ve yaşam döngüsü
-`GameBootstrap` (`RuntimeInitializeOnLoadMethod.BeforeSceneLoad`), `Resources/BTC_Bootstrap` prefab'ini sahne yüklenmeden önce oluşturur ve `DontDestroyOnLoad` yapar. Böylece hangi sahneden Play'e basılırsa basılsın servisler hazır olur:
+## Services and lifecycle
+`GameBootstrap` (`RuntimeInitializeOnLoadMethod.BeforeSceneLoad`) creates the `Resources/BTC_Bootstrap` prefab before the scene loads and marks it `DontDestroyOnLoad`. So the services are ready whichever scene Play is pressed in:
 
 ```mermaid
 flowchart LR
@@ -41,16 +41,16 @@ flowchart LR
   WS -- SurfacePowerChanged --> Reactor[SurfacePowerReactor]
 ```
 
-## Oyun durumu
-`GameStateMachine` saf C# sınıfıdır ve test edilir. İzinli geçişler:
+## Game state
+`GameStateMachine` is a plain C# class and is unit tested. Allowed transitions:
 `Boot→{MainMenu,Loading,Playing}` · `MainMenu→Loading` · `Loading→{Playing,MainMenu}` · `Playing→{Paused,GameOver,Victory,Loading}` · `Paused→{Playing,Loading}` · `GameOver/Victory→Loading`.
-`GameManager` her duruma bir yan etki bağlar: `timeScale` (Paused/GameOver/Victory = 0), imleç kilidi (yalnızca Playing) ve sahne akışı.
+`GameManager` ties a side effect to each state: `timeScale` (Paused/GameOver/Victory = 0), cursor lock (Playing only) and scene flow.
 
-## Oyuncu ↔ araç
+## Player ↔ vehicle
 ```mermaid
 sequenceDiagram
   participant In as PlayerInputReader
-  participant EE as VehicleEnterExit (öğrenci)
+  participant EE as VehicleEnterExit (student)
   participant V as Vehicle (IDrivable)
   participant DM as DriverModeSwitcher
   In->>EE: EnterVehiclePressed (F)
@@ -60,97 +60,97 @@ sequenceDiagram
   DM->>In: SetMode(Driving)  (Player map off, Vehicle map on)
   DM->>DM: CameraModeSwitcher.SetVehicle, EVT_PlayerDriving=true
 ```
-HUD yalnızca event kanallarını dinler (`EVT_VehicleSpeedKmh` 0.5 km/s eşikle yayınlanır). Araç koduna referans tutmaz.
+The HUD only listens to event channels (`EVT_VehicleSpeedKmh` is published with a 0.5 km/h threshold). It holds no reference to vehicle code.
 
-## Dual World Energy System (temel PART 1'de hazır)
-- Durum: `WorldStateData` (bayraklar, onarılan düğümler, `surfacePowerRestored`), sahne geçişlerinde korunur ve kayda yazılır.
-- Yazan: District Zero'daki enerji düğümleri → `WorldStateManager.RepairEnergyNode(id)` (PART 3).
-- Okuyan: Yüzeydeki `SurfacePowerReactor` bileşenleri (ışıklar, metro kapıları, tramvay), PART 2–3'te NPC rutinleri ve görev koşulları.
+## Dual World Energy System (foundation ready in PART 1)
+- State: `WorldStateData` (flags, repaired nodes, `surfacePowerRestored`), kept across scene changes and written to the save.
+- Written by: the energy nodes in District Zero → `WorldStateManager.RepairEnergyNode(id)` (PART 3).
+- Read by: `SurfacePowerReactor` components on the surface (lights, metro doors, tram), NPC routines and mission conditions in PARTS 2–3.
 
-## Kayıt
-`persistentDataPath/btc_save_0.json`, atomik yazma (önce `.tmp`, sonra taşıma). Sürüm alanı uyumsuz kayıtları reddeder. Yükleme akışı: `ContinueGame → WorldState.Restore → SetPendingLoad → sahne yüklenir → PlayerSpawner.TryConsumePendingLoad`.
+## Save
+`persistentDataPath/btc_save_0.json`, atomic write (first `.tmp`, then move). A version field rejects incompatible saves. Load flow: `ContinueGame → WorldState.Restore → SetPendingLoad → scene loads → PlayerSpawner.TryConsumePendingLoad`.
 
-## Kurallar
-- Gameplay kodunda `Find*`/`GetComponent` yalnızca `Awake`/`OnEnable` içinde çağrılır; `Update` içinde asla.
-- Ayarlanabilir değerler ScriptableObject veya `[SerializeField]` alanlarda durur.
-- Sistemler arası bağlantı event veya interface üzerinden kurulur; UI oyun nesnelerine doğrudan referans tutmaz.
-- Namespace `BelowTheCity.*`. `Debug`, `Input`, `Camera` gibi Unity adlarıyla çakışan namespace kullanılmaz.
+## Rules
+- In gameplay code, `Find*`/`GetComponent` are called only in `Awake`/`OnEnable`, never in `Update`.
+- Tunable values live in ScriptableObjects or `[SerializeField]` fields.
+- Systems are connected through events or interfaces; the UI holds no direct references to game objects.
+- Namespace `BelowTheCity.*`. No namespace that clashes with Unity names such as `Debug`, `Input` or `Camera`.
 
-## PART 2 — Yapay zekâ
+## PART 2 — AI
 ```
-NPC = NPCMotor (NavMeshAgent, takılma kurtarma, hız→animasyon)
-    + NPCPerception (görüş konisi, LOS raycast, NoiseSystem dinleme)
-    + Brain (CivilianBrain / SentinelBrain) → StateMachine → küçük durum sınıfları
+NPC = NPCMotor (NavMeshAgent, stuck recovery, speed→animation)
+    + NPCPerception (vision cone, LOS raycast, listening to NoiseSystem)
+    + Brain (CivilianBrain / SentinelBrain) → StateMachine → small state classes
 ```
 ```mermaid
 stateDiagram-v2
   [*] --> Patrol
-  Patrol --> Idle: noktaya vardı
-  Idle --> Patrol: bekleme bitti
-  Patrol --> Investigate: ses / kısa görüş / ekip alarmı
-  Investigate --> Return: alan temiz
+  Patrol --> Idle: reached point
+  Idle --> Patrol: wait over
+  Patrol --> Investigate: noise / brief sighting / team alert
+  Investigate --> Return: area clear
   Return --> Patrol
-  Patrol --> Chase: şüphe %100
-  Investigate --> Chase: görüldü (şüphe ≥ %50)
-  Chase --> Capture: menzilde
-  Capture --> Chase: kaçtı
-  Chase --> Search: görüş kayboldu (2 sn)
-  Search --> Return: süre doldu
-  Search --> Chase: görüldü
+  Patrol --> Chase: suspicion 100%
+  Investigate --> Chase: seen (suspicion ≥ 50%)
+  Chase --> Capture: in range
+  Capture --> Chase: escaped
+  Chase --> Search: lost sight (2 s)
+  Search --> Return: time up
+  Search --> Chase: seen
 ```
-Civilian: `Idle ⇄ Wander → Return`, `Observe` (oyuncuyu izler), `React` (korna, fırlatılan kutu, hızlı araç → kaçar), `Interact` (E ile konuşma / görev).
+Civilian: `Idle ⇄ Wander → Return`, `Observe` (watches the player), `React` (horn, thrown box, fast car → flees), `Interact` (talk with E / missions).
 
-## PART 2 — Görevler
+## PART 2 — Missions
 `MissionDatabase` (SO) → `MissionDefinition` (SO) → `ObjectiveDefinition` (ReachLocation, Interact, EnterVehicle, Scan, EnterScene).
-Oyun nesneleri yalnızca `MissionEvents.Report(tip, id)` çağırır; `MissionManager` (Bootstrap üzerinde, sahneler arası) eşleştirir, ilerlemeyi `WorldStateData`'ya yazar (kayıtla birlikte saklanır). `MissionTarget` adlı konumlar GPS, işaretçi ve ışık sütunu için kullanılır.
+Game objects only call `MissionEvents.Report(type, id)`; `MissionManager` (on the Bootstrap, across scenes) matches them and writes progress to `WorldStateData` (stored with the save). Named `MissionTarget` locations are used for the GPS, the marker and the light pillar.
 
-## PART 2 — HUD ve harita
-Minimap: ortografik kamera → `RT_Minimap` → yuvarlak minimap + tam ekran harita (M). Simgeler ve GPS çizgisi `MinimapIcon` katmanındadır; ana kamera bunları görmez. Tavanlar `MapHidden` katmanındadır; minimap onların altını görür. GPS: `NavMesh.CalculatePath`, saniyede 2 kez.
+## PART 2 — HUD and map
+Minimap: orthographic camera → `RT_Minimap` → round minimap + full-screen map (M). Icons and the GPS line are on the `MinimapIcon` layer; the main camera does not see them. Ceilings are on the `MapHidden` layer; the minimap sees below them. GPS: `NavMesh.CalculatePath`, twice per second.
 
 ## PART 3 — Dual World Energy System
 ```
 EnergyNode (node_A/B/C) --Repair()--> WorldStateManager.RepairEnergyNode --> EnergyChanged / SurfacePowerChanged
         \--> MissionEvents.Report(PowerNode, id)                              |
-EnergySocket (fizik)   MenderBrain (AI)   Console (E)                          v
-                                                      WorldConditionActivator (yüzey: lamba, neon, tramvay, havai fişek)
-                                                      SentinelPowerLink (çekirdek muhafızları)  EnergyCore (bariyer)
+EnergySocket (physics)   MenderBrain (AI)   Console (E)                       v
+                                                      WorldConditionActivator (surface: lamps, neon, tram, fireworks)
+                                                      SentinelPowerLink (core guards)  EnergyCore (barrier)
 ```
-- `WorldCondition` saf veri + mantıktır (bayrak, yasak bayrak, yüzey gücü, düğüm sayısı) ve birim testlidir. Sahne nesneleri yalnızca olay dinler; her karede sorgu yapmaz.
-- Durum `WorldStateData` içinde kayıtla saklanır. Bu yüzden İstanbul'a dönüldüğünde de geçerlidir.
-- `MissionManager.AdvanceAndSkipSatisfied`: sırasız onarılan düğümler, sıra kendilerine gelince otomatik geçilir.
+- `WorldCondition` is pure data + logic (flag, forbidden flag, surface power, node count) and is unit tested. Scene objects only listen to events; they do not query every frame.
+- The state is stored with the save in `WorldStateData`, so it still applies after returning to Istanbul.
+- `MissionManager.AdvanceAndSkipSatisfied`: nodes repaired out of order are skipped automatically when their turn comes.
 
 ## PART 3 — Mender
 ```mermaid
 stateDiagram-v2
-  [*] --> Idle: uyuyor
-  Idle --> Follow: E ile uyandır
-  Follow --> NavigateToFault: yakında arızalı düğüm (Mender modu)
-  NavigateToFault --> Repair: onarım noktasına vardı
-  Repair --> Follow: düğüm onarıldı
-  Follow --> Recharge: pil < %15
-  Recharge --> Follow: pil dolu
-  Follow --> Idle: E ile "bekle"
+  [*] --> Idle: asleep
+  Idle --> Follow: wake with E
+  Follow --> NavigateToFault: faulty node nearby (Mender mode)
+  NavigateToFault --> Repair: reached repair point
+  Repair --> Follow: node repaired
+  Follow --> Recharge: battery < 15%
+  Recharge --> Follow: battery full
+  Follow --> Idle: "wait" with E
 ```
-Sentinel'e `Offline` durumu eklendi: güç yokken görüş/duyma/alarm kapalı, görüş ışığı söner.
+An `Offline` state was added to the Sentinel: without power, vision/hearing/alerts are off and its vision light goes dark.
 
-## PART 3 — Final
-`EnergyCore` → `CoreActivated` bayrağı → halka hızlanması + patlama → `CityLightWave` (uzaklığa göre gecikmeli). Görev 5'in son hedefi `EnterScene Istanbul` → `MissionManager.AllMissionsCompleted` → `CampaignEnding` (6 sn mesaj) → victory kanalı → `GameManager` → Victory ekranı.
+## PART 3 — Finale
+`EnergyCore` → `CoreActivated` flag → ring speeds up + explosion → `CityLightWave` (delayed by distance). The last objective of Mission 5 is `EnterScene Istanbul` → `MissionManager.AllMissionsCompleted` → `CampaignEnding` (6 s message) → victory channel → `GameManager` → Victory screen.
 
-## PART 4 — Ses, geri bildirim, kalite, build
+## PART 4 — Audio, feedback, quality, build
 ```
-Oyun olayları ──► GameAudioDirector (Bootstrap) ──► Sfx.Play(id, pos) ──► AudioManager ses havuzu (16, 3D)
-  NoiseSystem (adım, iniş, çarpma, tarayıcı)          │                  ▲
+Game events ──► GameAudioDirector (Bootstrap) ──► Sfx.Play(id, pos) ──► AudioManager voice pool (16, 3D)
+  NoiseSystem (footsteps, landing, impact, scanner)   │                  ▲
   GameNotifications, MissionManager, GameManager      └─ CameraShake ────┘ (Cinemachine Impulse)
-  WorldStateManager (hat onarımı, çekirdek, Mender)
-SceneAudio (sahne) ── WorldCondition kuralları ──► AudioManager.PlayMusic / PlayAmbience (crossfade)
-AudioLibrary (Resources SO) ◄── tools/gen_audio.py çıktıları (setup bağlar)
+  WorldStateManager (line repair, core, Mender)
+SceneAudio (scene) ── WorldCondition rules ──► AudioManager.PlayMusic / PlayAmbience (crossfade)
+AudioLibrary (Resources SO) ◄── tools/gen_audio.py output (wired by the setup)
 ```
-- **Ses kanalları:** BTC_Mixer varsa dB ile çalışır. Yoksa `ChannelGain` doğrudan kaynak sesine uygulanır, böylece 4 kaydırıcı her durumda çalışır.
-- **Kalite:** `GraphicsQuality` → `QualityPreset.For(level)` (saf veri, testli) → URP asset (yalnızca build'de) + kamera post-process + LOD bias.
-- **Ölçüm:** `PerformanceOverlay` (F2/F10) → `FrameStats` (saf, testli) → CSV.
-- **Görsel:**
-  - `BoxMeshLibrary`: UV'leri metre cinsinden olan birim küpler; kurulum sırasında oluşan alt asset'lerdir.
-  - `BTCAssetFactory.Part4`: dokuları malzemelere bağlar; `SurfaceScroll` suyu MaterialPropertyBlock ile kaydırır.
-- **ScenePolish:** her sahne kaydedilmeden önce çalışır. Ses kuralları, impulse dinleyicileri, döngü sesleri, su, ışık gölge bütçesi ve culling mesafelerini ekler.
-- **BuildTools:** `Validate` (proje + 4 sahne), menü ve komut satırından build, `build_report.txt`.
-- **tools/compilecheck:** Unity'siz derleme, test, API doğrulaması ve lint.
+- **Audio channels:** with BTC_Mixer present they work in dB. Without it, `ChannelGain` is applied directly to the source volume, so the 4 sliders always work.
+- **Quality:** `GraphicsQuality` → `QualityPreset.For(level)` (pure data, tested) → URP asset (build only) + camera post-processing + LOD bias.
+- **Measurement:** `PerformanceOverlay` (F2/F10) → `FrameStats` (pure, tested) → CSV.
+- **Visuals:**
+  - `BoxMeshLibrary`: unit cubes with UVs in meters; sub-assets created during setup.
+  - `BTCAssetFactory.Part4`: binds textures to materials; `SurfaceScroll` scrolls the water with a MaterialPropertyBlock.
+- **ScenePolish:** runs before every scene is saved. Adds audio rules, impulse listeners, loop sounds, water, the light shadow budget and culling distances.
+- **BuildTools:** `Validate` (project + 4 scenes), build from the menu and the command line, `build_report.txt`.
+- **tools/compilecheck:** compiling, testing, API verification and lint without Unity.

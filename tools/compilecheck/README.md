@@ -1,24 +1,24 @@
-# compilecheck — Unity'siz gerçek derleme ve test
+# compilecheck — real compilation and tests without Unity
 
-Bu klasör, projeyi Unity Editor olmadan **gerçek C# derleyicisiyle (Roslyn, C# 9 — Unity 6 ile aynı dil sürümü)** derlemek ve EditMode testlerini **NUnit** ile çalıştırmak için kullanılır. Amaç, kod Unity'ye girmeden önce derleme hatalarını ve yanlış API kullanımlarını yakalamak.
+This folder is used to compile the project **with the real C# compiler (Roslyn, C# 9 — the same language version as Unity 6)** without the Unity Editor, and to run the EditMode tests with **NUnit**. The goal is to catch compile errors and wrong API usage before the code goes into Unity.
 
-| Dosya | Ne yapar |
+| File | What it does |
 |---|---|
-| `build.sh` | Unity API stub'larını derler. Ardından `Scripts`'i iki kez derler: oyuncu build'i gibi, sonra `UNITY_EDITOR` ile. Sonra `Editor` ve `Tests` derlenir (asmdef ayrımıyla aynı) ve 55 test çalıştırılır. |
-| `stubs/Engine`, `stubs/Editor` | Projenin kullandığı UnityEngine / UnityEditor / paket API'lerinin elle yazılmış imzaları. Matematik tipleri (`Vector3`, `Mathf`, `Quaternion`) ve `JsonUtility` gerçekten çalışır, böylece mantık testleri gerçek sonuç üretir. |
-| `audit/Audit.cs` | Roslyn semantic model ile kodun kullandığı **her** Unity API sembolünü listeler. |
-| `audit/verify_api.py` | Bu listeyi Unity'nin gerçek C# kaynaklarıyla karşılaştırır. Kaynaklar: UnityCsReference 6000.3, InputSystem, Cinemachine 3, Graphics 6000.3, uGUI+TMP, NavMeshComponents. Böylece stub'lara uydurma bir API girmediği doğrulanır. |
-| `audit/Lint.cs` | Unity'ye özgü hataları arar: `UnityEngine.Object` üzerinde `?.` / `??`, yanlış yazılmış `OnTriggerEnter` gibi mesaj imzaları, string ile `StartCoroutine`. |
-| `audit/anim_binding_check.py` | Rocketbox kliplerini modele Unity Generic kurallarıyla uygular ve sonucu render eder (assimp JSON çıktısı gerekir). |
-| `audit/PerfLint.cs` | `Update`, `LateUpdate`, `OnGUI` ve `Tick` içinde her karede yapılan bellek ayırma, `GetComponent`/`Find`, LINQ ve string birleştirme işlemlerini bulur. |
+| `build.sh` | Compiles the Unity API stubs. Then compiles `Scripts` twice: like a player build, then with `UNITY_EDITOR`. Then `Editor` and `Tests` are compiled (same split as the asmdefs) and the tests are run. |
+| `stubs/Engine`, `stubs/Editor` | Hand-written signatures of the UnityEngine / UnityEditor / package APIs the project uses. The math types (`Vector3`, `Mathf`, `Quaternion`) and `JsonUtility` really work, so the logic tests produce real results. |
+| `audit/Audit.cs` | Lists **every** Unity API symbol the code uses, with the Roslyn semantic model. |
+| `audit/verify_api.py` | Compares that list with Unity's real C# sources: UnityCsReference 6000.3, InputSystem, Cinemachine 3, Graphics 6000.3, uGUI+TMP, NavMeshComponents. This verifies that no made-up API got into the stubs. |
+| `audit/Lint.cs` | Looks for Unity-specific mistakes: `?.` / `??` on `UnityEngine.Object`, misspelled message signatures such as `OnTriggerEnter`, `StartCoroutine` with a string. |
+| `audit/anim_binding_check.py` | Applies the Rocketbox clips to the model with Unity's Generic rules and renders the result (needs assimp JSON output). |
+| `audit/PerfLint.cs` | Finds per-frame memory allocations, `GetComponent`/`Find`, LINQ and string concatenation inside `Update`, `LateUpdate`, `OnGUI` and `Tick`. |
 
-Kurulum (Ubuntu 24.04): `sudo apt install dotnet-sdk-8.0 mono-mcs nunit-console libnunit-cil-dev`
+Setup (Ubuntu 24.04): `sudo apt install dotnet-sdk-8.0 mono-mcs nunit-console libnunit-cil-dev`
 
-Çalıştırma (repo kökünden): `tools/compilecheck/build.sh`
+Run (from the repo root): `tools/compilecheck/build.sh`
 
-Sınırlar:
-- Stub'lar, sahne, prefab ve asset bağlantılarını doğrulayamaz.
-- Unity'nin çalışma zamanı davranışını test edemez.
-- Shader derlemesini kontrol edemez.
+Limits:
+- The stubs cannot check scene, prefab and asset references.
+- They cannot test Unity's runtime behaviour.
+- They cannot check shader compilation.
 
-Bunlar için Unity'de `Below The City → Build → Validate Project` menüsü ve `Docs/TEST_REPORT.md` içindeki manuel oynanış listesi kullanılır.
+For those, use the `Below The City → Build → Validate Project` menu in Unity and the manual playtest list in `Docs/TEST_REPORT.md`.

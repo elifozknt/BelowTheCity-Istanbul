@@ -1,72 +1,72 @@
-# PART 8 — Bütün araçlar, gerçek insanlar, yan işler ve silahlı çatışma
+# PART 8 — Every vehicle, real people, side jobs and gunfights
 
-## Neler yeni?
-1. **Bütün park hâlindeki arabalara binilebiliyor.** Arabanın yanına git, **F**'ye bas, sür.
-   - El yapımı haritada 11 araba var.
-   - Gerçek haritada (PART 7) sokak kenarlarına en fazla 32 araba park ediliyor.
-   - Park hâlindeki arabaların farları sadece sürerken yanıyor (performans için).
-   - Tramvay ve vapur sürülemiyor; bunlar şehrin hareketli dekoru.
-2. **Çubuk figürler gitti, yerlerine gerçek insanlar geldi.** 8 farklı Rocketbox karakteri var: kadın, erkek, takım elbiseli. Kadınlar kadın, erkekler erkek animasyonlarıyla yürüyor. Kemal Usta yaşlı bir adam modeli.
-3. **6 yan iş (Yan İşler).** Şehirde sarı ışık sütunları var. Yanına gidip **E**'ye bas:
+## What's new?
+1. **Every parked car can be driven.** Walk up to a car, press **F** and drive.
+   - There are 11 cars on the hand-made map.
+   - On the real map (PART 7), up to 32 cars are parked along the streets.
+   - The headlights of parked cars are on only while you drive (for performance).
+   - The tram and the ferry cannot be driven; they are the city's moving scenery.
+2. **The stick figures are gone, real people took their place.** There are 8 different Rocketbox characters: women, men, people in suits. Women walk with female animations and men with male animations. Kemal Usta is an old man model.
+3. **6 side jobs (Yan İşler).** There are yellow light pillars in the city. Go to one and press **E**:
 
-| # | İş | Yer | Ne yapıyorsun |
+| # | Job (in-game title) | Place | What you do |
 |---|---|---|---|
-| 1 | **Galata Baskını** 🔫 | Galata | 5 silahlı kaçakçıyı etkisiz hale getir, çalınan çantayı al, iskeleye götür |
-| 2 | **İskele Savunması** 🔫 | Karaköy İskelesi | Kemal Usta'yı iki saldırı dalgasına karşı koru (4 + 5 düşman) |
-| 3 | **Kaçak Kamyonet** 🚗🔫 | Taksim | Kaçan kamyonete araçla 4 kez çarp; durunca inen 3 kişilik ekiple çatış |
-| 4 | **Boğaz Yarışı** 🏁 | Garaj | Araçla 4 neon kapıdan süre bitmeden geç (süre mesafeye göre hesaplanıyor) |
-| 5 | **Kayıp Kargolar** 📦 | Garaj | Şehre dağılan 8 paketi 15 dakikada topla, garaja getir |
-| 6 | **Taksi Ustası** 🚕 | Garaj | Sarı taksiyle iki müşteriyi süre bitmeden yerine bırak |
+| 1 | **Galata Baskını** (Galata Raid) 🔫 | Galata | Take down 5 armed smugglers, take the stolen bag, bring it to the pier |
+| 2 | **İskele Savunması** (Pier Defense) 🔫 | Karaköy Pier | Protect Kemal Usta from two attack waves (4 + 5 enemies) |
+| 3 | **Kaçak Kamyonet** (Runaway Van) 🚗🔫 | Taksim | Ram the fleeing van 4 times with a car; when it stops, fight the 3-person crew that gets out |
+| 4 | **Boğaz Yarışı** (Bosphorus Race) 🏁 | Garage | Drive through 4 neon gates before time runs out (time is computed from the distance) |
+| 5 | **Kayıp Kargolar** (Lost Cargo) 📦 | Garage | Collect the 8 packages scattered around the city in 15 minutes and bring them to the garage |
+| 6 | **Taksi Ustası** (Taxi Master) 🚕 | Garage | Drop off two customers with the yellow taxi before time runs out |
 
-   - Her iş **itibar** (★) kazandırıyor. Toplam itibar sağ altta görünüyor ve kaydediliyor.
-   - Süre biterse ya da kamyonet kaçarsa iş başarısız oluyor. Sütuna dönüp yeniden başlayabilirsin.
-   - Yan iş çalışırken GPS, işaretçi ve harita okları o işi gösteriyor. İş bitince ana göreve dönüyorlar.
-   - Yan işler ana hikâyeden bağımsız; hikâyeyi bozmuyor.
-4. **Silahlı çatışma (hocanın isteği).**
-   - **Sağ tık:** nişan al (kamera omuza yaklaşır, karakter iki elle hedefe döner).
-   - **Sol tık:** ateş.
-   - **R:** şarjör değiştir.
-   - Gamepad: LT nişan, RT ateş, B şarjör.
-   - Kafaya isabet 2,5 kat hasar veriyor. Uzaktan atışın hasarı azalıyor.
-   - Düşmanlar seni görünce ya da silah sesini duyunca saldırıyor.
-     - 8–16 m mesafede kalıp yana kayıyorlar.
-     - Kısa seriler hâlinde ateş ediyorlar. Koşarsan ya da uzaktaysan daha az isabet ediyorlar. Her serinin ilk mermisi uyarı amaçlı.
-     - Biri vurulunca 25 m içindeki arkadaşları da çatışmaya katılıyor.
-   - Araçtayken düşman mermisi arabaya hasar veriyor, sana ise çok daha az işliyor.
-   - Ölen düşmanlar bazen mermi bırakıyor. İşlerin içinde mermi ve ilk yardım kutuları da var.
-   - Siviller vurulamaz; silah sesini duyunca kaçarlar. Metro robotları da silah sesini duyar.
+   - Every job earns **reputation** (★). The total reputation shows at the bottom right and is saved.
+   - If time runs out or the van escapes, the job fails. Go back to the pillar to start again.
+   - While a side job is running, the GPS, the marker and the map arrows point to that job. When the job ends, they return to the main mission.
+   - Side jobs are independent of the main story and do not break it.
+4. **Gunfights (requested by the teacher).**
+   - **Right click:** aim (the camera moves to the shoulder, the character turns to the target with both hands).
+   - **Left click:** fire.
+   - **R:** reload.
+   - Gamepad: LT aim, RT fire, B reload.
+   - A headshot does 2.5× damage. Long-range shots do less damage.
+   - Enemies attack when they see you or hear a gunshot.
+     - They stay at 8–16 m and strafe.
+     - They fire in short bursts. They hit less if you run or are far away. The first bullet of every burst is a warning shot.
+     - When one is hit, its friends within 25 m join the fight.
+   - While you are in a vehicle, enemy bullets damage the car and hurt you much less.
+   - Dead enemies sometimes drop ammo. The jobs also contain ammo and first-aid boxes.
+   - Civilians cannot be shot; they flee when they hear gunshots. The metro robots hear gunshots too.
 
-## Kurulum (adım adım)
-1. Bu ZIP'teki `Assets/_BelowTheCity` klasörünü projendeki aynı klasörün **üstüne kopyala**. "Değiştir" de.
-   - Yeni klasörler gelecek: `Art/Characters/People` (11 karakter), `Scripts/Combat`, `Scripts/SideJobs`.
-   - Yeni ses dosyaları: `Audio/SFX/gunshot_*` vb.
-2. Unity'ye dön. Dosyalar içe aktarılırken birkaç dakika bekle (yaklaşık 20 MB yeni karakter verisi).
-3. Menüden **Below The City → Run Full Setup (All Parts)** çalıştır.
-   - Karakterler, düşmanlar, silahlar, park hâlindeki arabalar ve yan işler otomatik kuruluyor.
-   - Gerçek harita (`Map/istanbul.osm`) varsa her şey gerçek İstanbul'a yerleştiriliyor.
-4. `BTC_MainMenu` sahnesini aç → **Play**.
+## Setup (step by step)
+1. **Copy** the `Assets/_BelowTheCity` folder in this ZIP **over** the same folder in your project. Choose "Replace".
+   - New folders arrive: `Art/Characters/People` (11 characters), `Scripts/Combat`, `Scripts/SideJobs`.
+   - New audio files: `Audio/SFX/gunshot_*` etc.
+2. Go back to Unity. Wait a few minutes while the files are imported (about 20 MB of new character data).
+3. Run **Below The City → Run Full Setup (All Parts)** from the menu.
+   - Characters, enemies, weapons, parked cars and side jobs are set up automatically.
+   - If the real map (`Map/istanbul.osm`) is there, everything is placed in the real Istanbul.
+4. Open the `BTC_MainMenu` scene → **Play**.
 
-> **Not:** Kontroller yeni eklendi (Fire/Aim/Reload). Unity "Input Actions" dosyasının değiştiğini söylerse **Yes / Reimport** de.
+> **Note:** New controls were added (Fire/Aim/Reload). If Unity says the "Input Actions" file changed, choose **Yes / Reimport**.
 
-## Hızlı test listesi
-| # | Ne yap | Ne görmelisin | ☐ |
+## Quick test list
+| # | Do | You should see | ☐ |
 |---|---|---|---|
-| 1 | Garajdan çık, yürü | Sokaklarda farklı kıyafetlerde kadın ve erkekler yürüyor; ayakları kaymıyor | ☐ |
-| 2 | Park hâlindeki bir arabanın yanında **F** | Arabaya biniyorsun, farlar yanıyor, sürebiliyorsun | ☐ |
-| 3 | **Sağ tık** basılı tut | Kamera omuza yaklaşıyor, karakter tabancayı iki elle kaldırıyor, ortada nişangâh var | ☐ |
-| 4 | **Sol tık** | Ses, namlu ışığı, mermi izi, duvarda kıvılcım; sağ altta mermi sayısı azalıyor | ☐ |
-| 5 | **R** | Şarjör sesi; sayı 12'ye dönüyor | ☐ |
-| 6 | Galata'daki sarı sütunda **E** | "YAN İŞ · Galata Baskını" paneli; düşmanlar ateş ediyor; vurunca X işareti | ☐ |
-| 7 | 5 düşmanı yen → çantayı al → iskeleye götür | "İŞ TAMAM +250 ★"; sağ altta itibar artıyor | ☐ |
-| 8 | Taksim'deki iş: Kaçak Kamyonet | Kamyonet kaçıyor; 4 çarpmadan sonra duruyor, 3 kişi iniyor | ☐ |
-| 9 | Garajda Boğaz Yarışı | Sadece sıradaki neon kapı görünüyor; süre sayıyor | ☐ |
-| 10 | Taksi Ustası'nı taksi olmayan bir arabayla dene | "Bu iş için doğru araçla gel." uyarısı | ☐ |
+| 1 | Leave the garage and walk | Women and men in different clothes walk the streets; their feet do not slide | ☐ |
+| 2 | **F** next to a parked car | You get in, the headlights turn on, you can drive | ☐ |
+| 3 | Hold **right click** | The camera moves to the shoulder, the character raises the pistol with both hands, a crosshair in the middle | ☐ |
+| 4 | **Left click** | Sound, muzzle flash, bullet trail, sparks on the wall; the ammo count at the bottom right goes down | ☐ |
+| 5 | **R** | Reload sound; the count goes back to 12 | ☐ |
+| 6 | **E** at the yellow pillar in Galata | "YAN İŞ · Galata Baskını" panel; enemies fire; an X marker when you hit | ☐ |
+| 7 | Beat the 5 enemies → take the bag → bring it to the pier | "İŞ TAMAM +250 ★" (job done); reputation goes up at the bottom right | ☐ |
+| 8 | The job in Taksim: Runaway Van | The van flees; after 4 rams it stops and 3 people get out | ☐ |
+| 9 | Bosphorus Race at the garage | Only the next neon gate is visible; the timer counts | ☐ |
+| 10 | Try Taxi Master with a car that is not a taxi | A "come with the right vehicle for this job" warning | ☐ |
 
-## Sorun olursa
-- **Karakterler pembe görünüyor:** `Art/Characters/People/<isim>/Textures` klasörü eksik kopyalanmış. Klasörü yeniden kopyala → Run Full Setup.
-- **Karakterler T-pozunda duruyor:** `Art/Animations/Rocketbox` içindeki `RB_f_*.fbx` dosyaları eksik. Yeniden kopyala → Run Full Setup.
-- **Düşmanlar kımıldamıyor:** NavMesh oluşmamış. Run Full Setup'ı yeniden çalıştır. Konsolda "NavMesh" uyarısı var mı bak.
-- **Sol tık hem fırlatıyor hem ateş ediyor:** olmamalı. Elinde kutu varken ilk tık fırlatır, silah 0,25 sn bekler.
+## Troubleshooting
+- **The characters look pink:** the `Art/Characters/People/<name>/Textures` folder was not fully copied. Copy the folder again → Run Full Setup.
+- **The characters stand in a T-pose:** the `RB_f_*.fbx` files in `Art/Animations/Rocketbox` are missing. Copy them again → Run Full Setup.
+- **The enemies do not move:** the NavMesh was not built. Run Full Setup again. Check the Console for a "NavMesh" warning.
+- **Left click both throws and fires:** it should not. With a box in hand, the first click throws and the gun waits 0.25 s.
 
-## Lisans
-Yeni karakterler: Microsoft Rocketbox Avatar Library (MIT, © 2020 Microsoft). Silahlar, kutular, kapılar, sesler ve kodlar bu projede üretildi (CC0).
+## License
+New characters: Microsoft Rocketbox Avatar Library (MIT, © 2020 Microsoft). Weapons, crates, gates, sounds and code were made in this project (CC0).

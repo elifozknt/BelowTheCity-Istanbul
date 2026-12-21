@@ -1,48 +1,48 @@
-# PART 5 — Gerçekçi kurye, bölümler, yön tarifi, final kaçışı
+# PART 5 — Realistic courier, chapters, directions, final escape
 
-![Kurye önizlemesi](images/courier_preview.png)
-*Blender render'ı. Pozlar, Unity'nin Generic rig kurallarıyla hesaplandı (`tools/compilecheck/audit/anim_binding_check.py`).*
+![Courier preview](images/courier_preview.png)
+*Blender render. The poses were computed with Unity's Generic rig rules (`tools/compilecheck/audit/anim_binding_check.py`).*
 
-## Ne değişti?
-| Konu | Ayrıntı |
+## What changed?
+| Topic | Details |
 |---|---|
-| **Ana karakter** | Microsoft Rocketbox `Male_Adult_04` (MIT): kıvırcık saç, sakal, siyah ceket, beyaz tişört, siyah kot, beyaz ayakkabı. Kırmızı kart askısı + kart ve saçın üstünde güneş gözlüğü eklendi. |
-| **Animasyonlar** | Durma, yürüme, hızlı yürüme, koşu, hızlı koşu (hıza göre karışım), havada, **araç kullanma (oturma)**, telefon, sevinç. |
-| **Sürücü** | Kurye artık araçta görünüyor. Cam şeffaf, koltuk ve direksiyon var; araca binince oturma pozuna geçiyor. |
-| **Bölümler** | Ana menü → **BÖLÜMLER**: 5 bölüm. Bir bölümü bitirince sonraki açılır. Her bölüm sinematik bir başlık kartıyla başlar. |
-| **Adım adım görev** | Sol üstte görev listesi: biten adımlar üstü çizili, şimdiki adım vurgulu, sıradaki soluk. |
-| **Yön tarifi** | Haritanın altında navigasyon gibi çalışır: "120 m sonra SAĞA dön", "Düz devam et — hedef 340 m", "Geri dön". Ok işareti dönüş yönünü gösterir. |
-| **Heyecan** | Bölüm 1: paketi **5 dakikada** teslim et. Bölüm 5: çekirdek kararsız, **150 saniyede** yüzey asansörüne koş (kırmızı alarm ışıkları, siren, sarsıntı). Süre biterse Game Over olur ve sebebi ekranda yazar. |
+| **Main character** | Microsoft Rocketbox `Male_Adult_04` (MIT): curly hair, beard, black jacket, white T-shirt, black jeans, white sneakers. A red lanyard + badge and sunglasses on top of the hair were added. |
+| **Animations** | Idle, walk, fast walk, run, sprint (blended by speed), airborne, **driving (seated)**, phone, cheer. |
+| **Driver** | The courier is now visible in the vehicle. The glass is transparent, there is a seat and a steering wheel; getting in switches to the seated pose. |
+| **Chapters** | Main menu → **BÖLÜMLER** (Chapters): 5 chapters. Finishing a chapter unlocks the next one. Every chapter starts with a cinematic title card. |
+| **Step-by-step mission** | Mission list at the top left: finished steps are struck through, the current step is highlighted, the next one is faded. |
+| **Directions** | Works like a sat-nav under the map: "turn RIGHT in 120 m", "Keep straight — target 340 m", "Turn back". An arrow shows the turn direction. |
+| **Excitement** | Chapter 1: deliver the package in **5 minutes**. Chapter 5: the core is unstable, run to the surface elevator in **150 seconds** (red alarm lights, siren, shaking). If time runs out it is Game Over and the cause is shown on screen. |
 
-## Kurulum
-1. Unity'yi kapat. ZIP'teki `Assets\_BelowTheCity` klasörünü `C:\projeler\EG6-Istanbul\Assets\` içine yapıştır ve **"Hedefteki dosyaları değiştir"** de.
-   - Yeni klasörler: `Art\Characters\Courier` (model + dokular) ve `Art\Animations\Rocketbox` (10 animasyon).
-2. Unity'yi aç. İlk içe aktarma birkaç dakika sürebilir.
-3. **Below The City → Run Full Setup (All Parts)** → **Build**. Kurulum sırasında:
-   - model Generic rig olarak ayarlanır, kök kemik `Bip01` seçilir;
-   - URP malzemeleri modele bağlanır;
-   - `AC_Courier` animatörü kurulur;
-   - araçlar yeniden üretilir.
-4. **Below The City → Build → Validate Project** → 0 error.
+## Setup
+1. Close Unity. Paste the `Assets\_BelowTheCity` folder from the ZIP into `C:\projeler\EG6-Istanbul\Assets\` and choose **"Replace the files in the destination"**.
+   - New folders: `Art\Characters\Courier` (model + textures) and `Art\Animations\Rocketbox` (10 animations).
+2. Open Unity. The first import can take a few minutes.
+3. **Below The City → Run Full Setup (All Parts)** → **Build**. During setup:
+   - the model is set to a Generic rig with `Bip01` as the root bone;
+   - the URP materials are bound to the model;
+   - the `AC_Courier` animator is built;
+   - the vehicles are regenerated.
+4. **Below The City → Build → Validate Project** → 0 errors.
 
-## Yer altını hemen görmek için
-Bölümler sen bitirdikçe açılıyor. Hemen denemek istersen:
-- **Below The City → Dev → Unlock All Chapters** → Play → ana menü → **BÖLÜMLER → 4. Makinelerin Altında**.
-- Kilitleri geri kapatmak için: **Dev → Lock Chapters (fresh player)**.
+## To see the underground right away
+Chapters unlock as you finish them. To try right away:
+- **Below The City → Dev → Unlock All Chapters** → Play → main menu → **BÖLÜMLER → 4. Makinelerin Altında** (Machines Below).
+- To lock them again: **Dev → Lock Chapters (fresh player)**.
 
-## Bölümler
-| # | Bölüm | Nerede başlar | Öne çıkan |
+## Chapters
+| # | Chapter (in-game title) | Where it starts | Highlights |
 |---|---|---|---|
-| 1 | Son Teslimat | Garaj | Süreli teslimat (5 dk), araç sürme, yön tarifi |
-| 2 | Bilinmeyen Sinyal | Karaköy İskelesi | Elektrik kesintisi, sinyal tarama |
-| 3 | Station Zero | Taksim metro çıkışı | Gizlilik, Sentinel'ler |
-| 4 | Makinelerin Altında | District Zero varış | Mender, 3 enerji hattı, köprü, asansör |
-| 5 | Şehri Uyandır | Çekirdek meydanı | Çekirdek, 150 sn kaçış, havai fişekli final |
+| 1 | Son Teslimat (The Last Delivery) | Garage | Timed delivery (5 min), driving, directions |
+| 2 | Bilinmeyen Sinyal (Unknown Signal) | Karaköy Pier | Power cut, signal scan |
+| 3 | Station Zero | Taksim metro exit | Stealth, Sentinels |
+| 4 | Makinelerin Altında (Machines Below) | District Zero arrival | Mender, 3 energy lines, bridge, elevator |
+| 5 | Şehri Uyandır (Wake the City) | Core plaza | Core, 150 s escape, fireworks finale |
 
-## Sorun olursa
-| Belirti | Çözüm |
+## Troubleshooting
+| Symptom | Fix |
 |---|---|
-| Karakter kapsül olarak kaldı | Console'da `Courier model not found` uyarısı var mı bak. `Art/Characters/Courier/Courier_Rocketbox_M04.fbx` yerinde olmalı; sonra Full Setup'ı tekrar çalıştır. |
-| Karakter yürürken ileri kayıp geri sıçrıyor | Model'in Inspector → Animation sekmesinde Root Node `Bip01` olmalı. `RootBonePin` bileşeni bunu zaten engelliyor; sorun sürerse ekran görüntüsü gönder. |
-| Saç kutu gibi görünüyor | `M_Courier_Hair` malzemesinde **Alpha Clipping** açık olmalı (kurulum açıyor). |
-| Araçta karakter havada ya da gömülü | `Player → DriverModeSwitcher → Seated Visual Offset` değerinin Y'sini ±0,05 değiştir. |
+| The character is still a capsule | Check the Console for a `Courier model not found` warning. `Art/Characters/Courier/Courier_Rocketbox_M04.fbx` must be in place; then run Full Setup again. |
+| The character slides forward and snaps back while walking | In the model's Inspector → Animation tab, the Root Node must be `Bip01`. The `RootBonePin` component already prevents this; if the problem continues, send a screenshot. |
+| The hair looks like a box | **Alpha Clipping** must be on in the `M_Courier_Hair` material (the setup turns it on). |
+| The character floats or sinks in the vehicle | Change the Y of `Player → DriverModeSwitcher → Seated Visual Offset` by ±0.05. |

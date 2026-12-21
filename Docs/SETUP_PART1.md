@@ -1,58 +1,58 @@
-# PART 1 — Kurulum (Unity Editor'de yapılacaklar)
+# PART 1 — Setup (steps in the Unity Editor)
 
-> Bu paket **Unity Editor açılmadan** hazırlandı. Kod sözdizimi kontrolünden geçti, ancak Unity'de henüz derlenmedi ve çalıştırılmadı. İlk açılışta Console'u kontrol et; hata görürsen `PROGRESS.md`'deki "Bilinen riskler" bölümüne bak.
+> This package was prepared **without opening the Unity Editor**. The code passed a syntax check but had not yet been compiled or run in Unity. Check the Console on first open; if you see errors, see the "Known risks" section in `PROGRESS.md`.
 
-## 1. Proje oluştur
-1. Unity Hub → **New project** → Unity **6.3 LTS** → şablon **Universal 3D** (URP) → ad: `BelowTheCity`.
-2. Projeyi kapat. Bu ZIP'in içeriğini (`Assets/_BelowTheCity`, `Docs/`, `README.md`, `PROGRESS.md`, `.gitignore`, `.gitattributes`, `.git/`) proje köküne kopyala. Kök klasörde `Assets/`, `Packages/`, `ProjectSettings/` ile yan yana durmalı.
-3. Projeyi Unity Hub'dan aç.
+## 1. Create the project
+1. Unity Hub → **New project** → Unity **6.3 LTS** → template **Universal 3D** (URP) → name: `BelowTheCity`.
+2. Close the project. Copy the contents of this ZIP (`Assets/_BelowTheCity`, `Docs/`, `README.md`, `PROGRESS.md`, `.gitignore`, `.gitattributes`, `.git/`) to the project root. They must sit next to `Assets/`, `Packages/` and `ProjectSettings/` in the root folder.
+3. Open the project from Unity Hub.
 
-## 2. Paketler (Window → Package Manager → Unity Registry)
-| Paket | Not |
+## 2. Packages (Window → Package Manager → Unity Registry)
+| Package | Note |
 |---|---|
-| Input System | Universal 3D şablonunda genelde yüklü gelir. Kurulumda "enable backends" sorarsa **Yes** de (Editor yeniden başlar). |
-| Cinemachine (3.x) | Zorunlu. 2.x **kurma**: kod `Unity.Cinemachine` (v3) API'sini kullanır. |
-| AI Navigation | PART 2 (NavMeshSurface) için, şimdiden kur. |
-| ProBuilder | Rubrik "ProBuilder, Terrain veya modüler asset" diyor; PART 2'de sahne iyileştirmesinde kullanılacak. |
-| Test Framework | Şablonda gelir (EditMode testleri için). |
+| Input System | Usually installed with the Universal 3D template. If the installer asks to "enable backends", say **Yes** (the Editor restarts). |
+| Cinemachine (3.x) | Required. **Do not install** 2.x: the code uses the `Unity.Cinemachine` (v3) API. |
+| AI Navigation | For PART 2 (NavMeshSurface); install it now. |
+| ProBuilder | The rubric says "ProBuilder, Terrain or modular assets"; to be used for scene improvements in PART 2. |
+| Test Framework | Comes with the template (for EditMode tests). |
 
-**Project Settings → Player → Active Input Handling** = `Input System Package (New)` (veya `Both`).
+**Project Settings → Player → Active Input Handling** = `Input System Package (New)` (or `Both`).
 
 ## 3. TextMeshPro
-**Window → TextMeshPro → Import TMP Essential Resources**. Kurulum aracı bu adım yapılmadan çalışmaz (dialog uyarır).
+**Window → TextMeshPro → Import TMP Essential Resources**. The setup tool does not run until this step is done (a dialog warns you).
 
-## 4. Audio Mixer (manuel, ~2 dk)
-Unity, AudioMixer'ı koddan oluşturmak için herkese açık bir API sunmuyor.
-1. `Assets/_BelowTheCity/Audio` → sağ tık → **Create → Audio Mixer** → ad: `BTC_Mixer`.
-2. Audio Mixer penceresinde Master altına 3 grup ekle: `Music`, `SFX`, `Environment`.
-3. Her grubun (Master dahil) Volume'üne sağ tık → **Expose to script**.
-4. Exposed Parameters listesinde adları **tam olarak** şöyle değiştir: `MasterVolume`, `MusicVolume`, `SFXVolume`, `EnvironmentVolume`.
-5. Kurulumu yeniden çalıştır (adım 5). Bootstrap prefab'i mixer'ı otomatik bağlar.
+## 4. Audio Mixer (manual, ~2 min)
+Unity offers no public API for creating an AudioMixer from code.
+1. `Assets/_BelowTheCity/Audio` → right click → **Create → Audio Mixer** → name: `BTC_Mixer`.
+2. In the Audio Mixer window, add 3 groups under Master: `Music`, `SFX`, `Environment`.
+3. Right click the Volume of each group (including Master) → **Expose to script**.
+4. In the Exposed Parameters list, rename them **exactly** to: `MasterVolume`, `MusicVolume`, `SFXVolume`, `EnvironmentVolume`.
+5. Run the setup again (step 5). The Bootstrap prefab connects the mixer automatically.
 
-> Mixer yoksa oyun yine çalışır: Master ses `AudioListener.volume` üzerinden ayarlanır, diğer kaydırıcılar etkisiz kalır.
+> Without the mixer the game still runs: the Master volume is set through `AudioListener.volume`, and the other sliders have no effect.
 
-## 5. Tek tıkla kurulum
-**Menü: Below The City → Part 1 → Run Full Setup**
+## 5. One-click setup
+**Menu: Below The City → Part 1 → Run Full Setup**
 
-Bu komut şunları oluşturur veya yeniler:
-- Katmanlar: Player, Vehicle, Interactable, NPC, Water, Ground · Tag: Vehicle
-- ScriptableObject'ler: `SO_PlayerMotor`, `SO_Vehicle_Van`, `SO_Vehicle_Taxi`, 4 event kanalı
-- ~45 URP Lit **placeholder** materyal, gün batımı Skybox, Volume Profile (Bloom, ACES, Color Adjustments, White Balance, SMH, Vignette), Lighting Settings
-- Prefab'ler: `Resources/BTC_Bootstrap`, `Player`, `Vehicle_DeliveryVan`, `Vehicle_Taxi`
+This command creates or refreshes:
+- Layers: Player, Vehicle, Interactable, NPC, Water, Ground · Tag: Vehicle
+- ScriptableObjects: `SO_PlayerMotor`, `SO_Vehicle_Van`, `SO_Vehicle_Taxi`, 4 event channels
+- ~45 URP Lit **placeholder** materials, a sunset Skybox, a Volume Profile (Bloom, ACES, Color Adjustments, White Balance, SMH, Vignette), Lighting Settings
+- Prefabs: `Resources/BTC_Bootstrap`, `Player`, `Vehicle_DeliveryVan`, `Vehicle_Taxi`
 - `AC_Player` Animator (Speed blend tree + Jump)
-- Sahneler: `BTC_MainMenu`, `BTC_Istanbul` · Build Settings (0: MainMenu, 1: Istanbul)
+- Scenes: `BTC_MainMenu`, `BTC_Istanbul` · Build Settings (0: MainMenu, 1: Istanbul)
 
-Komut tekrar çalıştırılabilir. Sahneler her seferinde **sıfırdan** kurulur; elle yaptığın sahne düzenlemelerini ayrı prefab'lerde tut.
+The command can be run again. The scenes are rebuilt **from scratch** each time; keep any scene edits you make by hand in separate prefabs.
 
-## 6. Işık bake
-`BTC_Istanbul` açıkken: **Window → Rendering → Lighting → Generate Lighting** (GPU lightmapper; ilk bake birkaç dakika sürebilir). Reflection Probe'lar da bake edilir. Lightmap çıktıları `.gitignore`'da; her makinede yeniden bake edilir.
+## 6. Light baking
+With `BTC_Istanbul` open: **Window → Rendering → Lighting → Generate Lighting** (GPU lightmapper; the first bake can take a few minutes). Reflection Probes are baked too. Lightmap output is in `.gitignore`; it is re-baked on every machine.
 
 ## 7. SSAO
-Universal 3D şablonunun PC Renderer'ında Screen Space Ambient Occlusion genelde açık gelir. Kontrol: `Assets/Settings/PC_Renderer` (veya projedeki URP Renderer asset'i) → Renderer Features → **Screen Space Ambient Occlusion** yoksa **Add Renderer Feature** ile ekle.
+Screen Space Ambient Occlusion is usually on in the PC Renderer of the Universal 3D template. Check: `Assets/Settings/PC_Renderer` (or the project's URP Renderer asset) → Renderer Features → if **Screen Space Ambient Occlusion** is missing, add it with **Add Renderer Feature**.
 
 ## 8. Test
-1. `BTC_Istanbul` → Play. Garajda başlarsın. **Öğrenci TODO'ları doldurulana kadar karakter yürümez ve araç hareket etmez.** Kamera dönüşü, pause menüsü ve ayarlar çalışır.
-2. `Window → General → Test Runner → EditMode → Run All` (15 test).
-3. `BTC_MainMenu` → Play → Yeni Oyun → İstanbul yüklenir.
+1. `BTC_Istanbul` → Play. You start in the garage. **Until the student TODOs are filled in, the character does not walk and the vehicle does not move.** Camera rotation, the pause menu and settings work.
+2. `Window → General → Test Runner → EditMode → Run All` (15 tests).
+3. `BTC_MainMenu` → Play → New Game → Istanbul loads.
 
-Hızlı test için F5 kaydeder, F9 kayıttan devam eder (yalnızca Editor/Development build).
+For quick testing, F5 saves and F9 continues from the save (Editor/Development build only).

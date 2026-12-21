@@ -1,95 +1,106 @@
 # Below The City: İstanbul
 *Every city has another city beneath it.*
 
-![Lüks araçlar](Docs/images/cars_preview.jpg)
+![Luxury vehicles](Docs/images/cars_preview.jpg)
 
-CSE 4213 Game Programming final projesi. Track: **3D**. Motor: Unity **6.3 LTS**; paketler: URP, Input System, Cinemachine 3, AI Navigation.
+Final project for CSE 4213 Game Programming. Track: **3D**. Engine: Unity **6.3 LTS**. Packages: URP, Input System, Cinemachine 3, AI Navigation.
 
-İstanbul'da teslimat yapan bir kurye, gizemli bir sinyalin peşine düşer. Sinyal onu haritalarda olmayan bir metro istasyonuna, oradan da şehrin altındaki teknolojik şehre, District Zero'ya götürür. **Dual World Energy System:** yer altında onarılan enerji hatları yüzeydeki İstanbul'u değiştirir.
-- Teslimattan sonra şehir karanlığa gömülür.
-- Enerji hatları onarılınca ışıklar geri gelir.
-- Çekirdek uyanınca Boğaz'da havai fişekler patlar.
+A delivery courier in Istanbul follows a mysterious signal. It leads to a metro station that is on no map, and from there to District Zero, a high-tech city beneath Istanbul. **Dual World Energy System:** energy lines repaired underground change the Istanbul on the surface.
+- After the delivery, the city goes dark.
+- Repairing the energy lines brings the lights back.
+- When the core wakes up, fireworks go off over the Bosphorus.
 
-## Durum: PART 10
-Oyun baştan sona oynanabilir: 5 görev, 3 NPC türü, 4 sahne, kazanma ve kaybetme. Ses, VFX, kalite ayarları ve build araçları dahil.
-- Kod Unity dışında gerçek C# derleyicisiyle derlendi. **104/104 test geçti.** Kullanılan 1.313 Unity API sembolü Unity kaynağıyla doğrulandı (`Docs/TEST_REPORT.md`).
-- **Henüz Unity'de oynanarak test edilmedi ve standalone build alınmadı.** Build tek menü komutuyla alınır: `Docs/BUILD.md`.
-- **PART 10.2:** Bölüm 2 = dron kovalamacası + Galata kuşatması (tarama turu kaldırıldı). PART 10.1: Bölüm 1 takılma hatası düzeltildi, isabet kolaylaştı.
+## Status: PART 12
+The game can be played from start to finish: 5 missions, 3 NPC types, 4 scenes, win and lose conditions. Audio, VFX, quality settings and build tools are included.
+- The code was compiled outside Unity with the real C# compiler. **120/120 tests pass.** The Unity API symbols the code uses were checked against the Unity source (`Docs/TEST_REPORT.md`).
+- The build is made with one menu command: `Docs/BUILD.md`.
+- **PART 11–12** (teammate):
+  - Free-look camera while driving, seated pose for the driver.
+  - Difficulty setting.
+  - Drive-by shooting rework and a combat HUD.
+  - Guidance for the drone chase, the energy lines and every objective; road navigation for the sat-nav.
+  - Optional warm-up objectives at the start of chapter 1 (walk, run, drive calmly).
+  - Teacher avatar (MetaPerson Creator) with Mixamo idle/walk/run animations.
+- **PART 10.1–10.5:** chapter 2 is now a drone chase + Galata Tower siege (the scanning round was removed). Fixes for chapter 1 getting stuck; easier hits, aim assist and enemy health bars; markers for the last gunmen.
 - **PART 10** (`Docs/SETUP_PART10.md`):
-  - Yetenekler: kaçış (C), odak / ağır çekim (V), el bombası (G), silah değiştirme (1/2), adrenalin, zırh.
-  - **Erzak sandıkları:** ödül şeridi dönen kutu açılımı (sıradan / nadir / efsanevi).
-  - Sahneden çizilen **okunaklı mini harita**.
-  - Büyük yazılı **görev paneli**.
-- **PART 9** (`Docs/SETUP_PART9.md`): **1. bölüm artık aksiyonlu.**
-  - SUV kovalamacası; araçtan ateş edebiliyorsun.
-  - İskelede pusu ve takviye dalgası.
-  - Zincirleme patlayan kırmızı variller.
-  - Ağır çekim, hasar yönü göstergesi.
+  - Abilities: dodge (C), focus / slow motion (V), grenade (G), weapon switch (1/2), adrenaline, armor.
+  - **Supply crates:** opening animation with a spinning reward reel (common / rare / legendary).
+  - **Readable minimap** rendered from the scene.
+  - **Mission panel** with large text.
+- **PART 9** (`Docs/SETUP_PART9.md`): **chapter 1 is now action-packed.**
+  - SUV chase; you can shoot from the car.
+  - Ambush at the pier and a wave of reinforcements.
+  - Red barrels that explode in chains.
+  - Slow motion, damage direction indicator.
 - **PART 8** (`Docs/SETUP_PART8.md`):
-  - **Bütün park hâlindeki arabalara binilebiliyor.**
-  - Kapsül figürler yerine **8 gerçek insan modeli** var (Rocketbox, MIT); kadın ve erkek animasyonları ayrı.
-  - **6 yan iş**: Galata Baskını, İskele Savunması, Kaçak Kamyonet kovalamacası, Boğaz Yarışı, Kayıp Kargolar, Taksi Ustası. Her iş itibar (★) kazandırıyor.
-  - **Silahlı çatışma**: nişan (sağ tık), ateş (sol tık), şarjör (R). Kafaya isabet, siper alan ve seri atan düşmanlar (güvenlik görevlileri, paralı asker).
-- **PART 7** (`Docs/SETUP_PART7.md`): **gerçek İstanbul haritası** (OpenStreetMap). Gerçek sokaklar, bina tabanları, kıyı, tepeler, Galata ve 15 Temmuz köprüleri, camiler, Kız Kulesi. Görev mekânları gerçek yerlerine taşınıyor.
+  - **Every parked car can be driven.**
+  - **8 real human models** (Rocketbox, MIT) instead of capsule figures, with separate female and male animations.
+  - **6 side jobs**: Galata Raid, Pier Defense, Runaway Van chase, Bosphorus Race, Lost Cargo, Taxi Master. Every job earns reputation (★).
+  - **Gunfights**: aim (right click), fire (left click), reload (R). Headshots; enemies that take cover and fire in bursts (security guards, mercenaries).
+- **PART 7** (`Docs/SETUP_PART7.md`): **real Istanbul map** (OpenStreetMap). Real streets, building footprints, coastline, hills, the Galata and 15 July bridges, mosques, the Maiden's Tower. Mission locations are moved to their real places.
 - **PART 6** (`Docs/SETUP_PART6.md`):
-  - Özgün **lüks araçlar**: vernikli boya, LED şeritler, neon alt ışık.
-  - **Kaza hasarı**: göçük, kıvılcım, kırık far, duman ve kaza sesleri.
-  - **Devrilen araç** kendi kendine ya da **R** tuşuyla düzelir.
-  - **Sürülebilir Boğaz köprüsü** ve karşıda **Üsküdar**.
-  - Kat hizalı, gece pencereleri yanan **gerçekçi bina cepheleri**; neon havası korundu.
-- **Hocanın karakteri:** MetaPerson Creator + Mixamo dosyalarını `Art/Characters/Teacher` ve `Art/Animations/Mixamo` klasörlerine koyunca kurulum hocayı otomatik olarak oyuncu ve sürücü yapar. Dosyalar yoksa Rocketbox kuryesi (MIT) kullanılır.
+  - Original **luxury vehicles**: clear-coat paint, LED strips, neon underglow.
+  - **Crash damage**: dents, sparks, broken headlights, smoke and crash sounds.
+  - **A flipped car** rights itself, or press **R**.
+  - **Drivable Bosphorus bridge**, with **Üsküdar** on the other side.
+  - **Realistic building facades** with floor-aligned windows that light up at night; the neon look is kept.
 
-## Kurulum
-1. Unity 6.3 LTS ile **Universal 3D** projesi oluştur. Paketler: Cinemachine 3.x, Input System, AI Navigation (ProBuilder isteğe bağlı).
-2. Bu repodaki `Assets/_BelowTheCity` klasörünü projenin `Assets/` klasörüne kopyala. `Window → TextMeshPro → Import TMP Essential Resources`.
-3. **Below The City → Run Full Setup (All Parts)**, sonra **Below The City → Build → Validate Project**.
-4. `BTC_MainMenu` → Play. Build için: **Below The City → Build → Windows (64-bit)**.
+## Setup
+1. Open the project with Unity **6.3 LTS** (6000.3.x) from Unity Hub (**Add → Add project from disk**, choose the folder that contains `Assets`, `Packages` and `ProjectSettings`).
+2. Optional: **Below The City → Run Full Setup (All Parts)** rebuilds every asset and scene from code, then **Below The City → Build → Validate Project**.
+3. Open `Assets/_BelowTheCity/Scenes/BTC_MainMenu` → Play. Always start from the main menu.
+4. Build: **Below The City → Build → Windows (64-bit)**.
 
-Ayrıntılı adımlar: `Docs/SETUP_PART1.md` … `Docs/SETUP_PART10.md`
+Detailed steps: `Docs/SETUP_PART1.md` … `Docs/SETUP_PART10.md`
 
-## Kontroller
-| Eylem | Klavye/Fare | Gamepad |
+## Controls
+| Action | Keyboard/Mouse | Gamepad |
 |---|---|---|
-| Hareket / kamera | WASD / fare, touchpad veya ok tuşları | Sol / sağ çubuk |
-| Kamera yakınlaştır | Tekerlek / iki parmak kaydırma | — |
-| Koş / zıpla | Shift / Space | Sol çubuk bas / A |
-| Araca bin–in | F | Y |
-| Nişan al / ateş et / şarjör | Sağ tık / Sol tık / R | LT / RT / B |
-| Araçtan ateş | Sol tık | RB |
-| Kaçış / Odak / El bombası | C / V / G | R3 / D-pad sol / LB |
-| Silah 1-2 | 1 / 2 | D-pad sağ |
-| Kontrol yardımı | F1 | — |
-| Gaz / fren–geri / direksiyon | W / S / A–D | RT / LT / sol çubuk |
-| El freni / korna | Space / H | B / sol çubuk bas |
-| Devrilen aracı düzelt | R | D-pad ↓ |
-| Etkileşim, al-bırak / fırlat | E / Sol tık | X / RT |
-| Tarayıcı / telefon / harita | Q / Tab / M | RB / D-pad ↑ / Select |
-| Duraklat | Esc / P | Start |
-| FPS göstergesi / 30 sn benchmark | F2 / F10 | — |
-| Geliştirici: hızlı kayıt / yükle / AI etiketleri | F5 / F9 / F3 | — |
+| Move / camera | WASD / mouse, touchpad or arrow keys | Left / right stick |
+| Camera zoom | Wheel / two-finger scroll | — |
+| Run / jump | Shift / Space | Left stick press / A |
+| Enter–exit vehicle | F | Y |
+| Aim / fire / reload | Right click / Left click / R | LT / RT / B |
+| Shoot from vehicle | Left click | RB |
+| Dodge / Focus / Grenade | C / V / G | R3 / D-pad left / LB |
+| Weapon 1-2 | 1 / 2 | D-pad right |
+| Controls help | F1 | — |
+| Throttle / brake–reverse / steering | W / S / A–D | RT / LT / left stick |
+| Handbrake / horn | Space / H | B / left stick press |
+| Right a flipped vehicle | R | D-pad ↓ |
+| Interact, pick up–drop / throw | E / Left click | X / RT |
+| Scanner / phone / map | Q / Tab / M | RB / D-pad ↑ / Select |
+| Pause | Esc / P | Start |
+| FPS counter / 30 s benchmark | F2 / F10 | — |
+| Developer: quick save / load / AI labels | F5 / F9 / F3 | — |
 
-## Rubrik eşlemesi
-Tam tablo ve dürüst durum: `Docs/RUBRIC_CHECKLIST.md`
+## Rubric mapping
+Full table and honest status: `Docs/RUBRIC_CHECKLIST.md`
 
-| Kriter | Puan | Ana sistemler |
+| Criterion | Points | Main systems |
 |---|---|---|
-| NPC & AI | 25 | Civilian (6 durum), Sentinel (8 durum: görüş konisi + LOS + duyma + ekip alarmı), Mender (5 durum, müttefik), NavMesh, takılma kurtarma |
-| Player & camera | 15 | `PlayerController` (CharacterController), Input System (klavye, fare, touchpad, gamepad), Cinemachine ThirdPersonFollow + Deoccluder |
-| Core loop | 10 | `GameManager` + `GameStateMachine`, 5 bölüm (kilit açma), süreli hedefler, kontrol noktaları, Game Over (sebepli) / Victory, menüler |
-| Level design | 10 | Karaköy, Galata, Taksim, garaj, metro, sarnıç, District Zero (4 ada + üst kat); prosedürel PBR dokular |
-| Physics | 8 | WheelCollider araçlar, fırlatılabilir enerji hücresi ve yuvası, kol/köprü, hareketli platform, trigger'lar, raycast'ler |
-| UI | 7 | Olayla güncellenen HUD, adım listesi, yön tarifi, geri sayım, bölüm kartı, minimap + GPS, telefon, world-space istemler, ?/! simgeleri, ayarlar |
-| Animation/VFX | 8 | Rocketbox kurye: hız karışımlı blend tree, havada, sürüş, telefon, sevinç; kıvılcım, patlama, havai fişek, ışık dalgası, kamera sarsıntısı, hasar flaşı, post-processing |
-| Audio | 5 | 4 müzik + 4 ambiyans (Dual World durumuna göre), 35 efekt, 3D kaynaklar, 4 kanallı ses ayarı |
-| Code | 7 | Küçük component'ler, ScriptableObject veri ve event kanalları, interface'ler, asmdef'ler, 43 birim testi |
-| Build | 5 | `BuildTools` (doğrulama + build + rapor), kalite ön ayarları, F2/F10 ölçüm, SRP Batcher, gölge bütçesi |
+| NPC & AI | 25 | Civilian (6 states), Sentinel (8 states: vision cone + LOS + hearing + team alert), Mender (5 states, ally), armed enemies (`EnemyBrain`), NavMesh, stuck recovery |
+| Player & camera | 15 | `PlayerController` (CharacterController), Input System (keyboard, mouse, touchpad, gamepad), Cinemachine ThirdPersonFollow + Deoccluder |
+| Core loop | 10 | `GameManager` + `GameStateMachine`, 5 chapters (unlocking), timed objectives, checkpoints, Game Over (with cause) / Victory, menus |
+| Level design | 10 | Real Istanbul from OpenStreetMap: Karaköy, Galata, Taksim, garage, metro, cistern, District Zero (4 islands + upper level); procedural PBR textures |
+| Physics | 8 | WheelCollider vehicles, throwable energy cell and socket, lever/bridge, moving platform, explosive barrels, pickups, supply crates, triggers, raycasts |
+| UI | 7 | Event-driven HUD, step list, directions, countdown, chapter card, minimap + GPS, phone, world-space prompts and enemy health bars, ?/! icons, settings |
+| Animation/VFX | 8 | Rocketbox courier: speed blend tree, airborne, driving, phone, cheer; sparks, explosions, fireworks, light wave, camera shake, damage flash, post-processing |
+| Audio | 5 | 4 music + 4 ambience loops (by Dual World state), 50+ effects, 3D sources, 4-channel volume settings |
+| Code | 7 | Small components, ScriptableObject data and event channels, interfaces, asmdefs, 120 unit tests |
+| Build | 5 | `BuildTools` (validation + build + report), quality presets, F2/F10 measurement, SRP Batcher, shadow budget |
 
-## Belgeler
-- Kurulum: `Docs/SETUP_PART1.md` · `SETUP_PART2.md` · `SETUP_PART3.md` · `SETUP_PART4.md` · `SETUP_PART5.md`
-- Build ve test: `Docs/BUILD.md` · `Docs/TEST_REPORT.md` · `Docs/RUBRIC_CHECKLIST.md`
-- Tasarım: `Docs/ARCHITECTURE.md` · `Docs/GDD.md`
-- Teslim: `Docs/VIDEO_PLAN.md` · `Docs/DEMO_QA.md` · `Docs/ASSET_CREDITS.md` · `Docs/STUDENT_GUIDE_PART1.md` · `PROGRESS.md`
-- Araçlar: `tools/gen_textures.py`, `tools/gen_audio.py`, `tools/gen_inputactions.py`, `tools/compilecheck/`
+## Documents
+- Setup: `Docs/SETUP_PART1.md` … `Docs/SETUP_PART10.md`
+- Build and tests: `Docs/BUILD.md` · `Docs/TEST_REPORT.md` · `Docs/RUBRIC_CHECKLIST.md`
+- Design: `Docs/ARCHITECTURE.md` · `Docs/GDD.md`
+- Submission: `Docs/VIDEO_PLAN.md` · `Docs/DEMO_QA.md` · `Docs/ASSET_CREDITS.md` · `Docs/STUDENT_GUIDE_PART1.md` · `PROGRESS.md`
+- Tools: `tools/gen_textures.py`, `tools/gen_audio.py`, `tools/gen_inputactions.py`, `tools/compilecheck/`
 
-## Krediler
-Ana karakter: Microsoft Rocketbox Avatar Library (MIT, © 2020 Microsoft). Başka üçüncü taraf asset yoktur. Geometri, dokular, müzik ve ses efektleri bu projede kodla üretildi (CC0). Font: LiberationSans (SIL OFL). Hazır oyun şablonu veya kit kullanılmamıştır. Ayrıntı: `Docs/ASSET_CREDITS.md`.
+## Credits
+- Characters and their animations: Microsoft Rocketbox Avatar Library (MIT, © 2020 Microsoft).
+- Teacher avatar: made with MetaPerson Creator (Avatar SDK), with the teacher's consent. Teacher animations: Adobe Mixamo.
+- Map data: © OpenStreetMap contributors (ODbL 1.0).
+- Font: LiberationSans (SIL OFL).
+- Geometry, textures, music and sound effects were generated by code in this project (CC0).
+- No ready-made game template or kit was used. Details: `Docs/ASSET_CREDITS.md`.

@@ -1,263 +1,269 @@
 # TEST_REPORT
 
-## PART 10.1 — 18 Aralık 2026
-- Oyuncunun bulduğu hata: takviye dalgasında NullReferenceException; oyun tıkanıyordu. Kod incelendi: `PursuerCar.ResetPursuer` → `VehicleDamage.Repair`, nesnenin `Awake`'i çalışmadan çağrılıyordu (`meshes == null`). Düzeltildi; ayrıca `StoryEncounter` sıfırlamaları birbirinden yalıtıldı.
-- Derleme 0 hata. NUnit **103/103**. **Unity'de yeniden oynanarak doğrulanmadı.**
+## PART 11–12 (teammate's changes) — 20 December 2026
+- The teammate's changes (72 C# files) were merged on top of PART 10.5. The compile-check stubs were extended for the new APIs they use (humanoid leg/shoulder bones, NavMesh area costs and carving, `NavMeshModifierVolume`, Cinemachine `ScreenComposerSettings`, model importer material remaps, skinned mesh bones/bind poses, `Texture2D.LoadImage`).
+- Compilation 0 errors. NUnit **120/120** (including the teammate's `Part11Tests` and `Part12Tests`).
+- Teacher model: stale material remaps from another computer made it render pink; the setup now drops them before building the URP materials.
 
 
-## PART 10 — 17 Aralık 2026
-| # | Test | Sonuç |
+## PART 10.1 — 18 December 2026
+- Bug found by the player: NullReferenceException in the reinforcement wave; the game got stuck. The code was reviewed: `PursuerCar.ResetPursuer` → `VehicleDamage.Repair` was called before the object's `Awake` ran (`meshes == null`). Fixed; the `StoryEncounter` resets were also isolated from each other.
+- Compilation 0 errors. NUnit **103/103**. **Not re-verified by playing in Unity.**
+
+
+## PART 10 — 17 December 2026
+| # | Test | Result |
 |---|---|---|
-| 1 | Derleme (4 derleme) | ✅ 0 hata |
-| 2 | NUnit | ✅ **103/103**. 7 yeni test: sandık nadirlik dilimleri ve tüfek kuralı, her nadirlikte ödül var, zırh %70 emiyor, kaçış eğrisi tam mesafe, ödül şeridi yavaşlaması, mini harita UV penceresi, kameraya göre döndürme. Checklist testi yeni biçime göre güncellendi |
-| 3 | Harita çizici (MinimapBaker) | ✅ Unity dışında mono ile çalıştırıldı (sentetik sahne): zemin, yol (aynı yükseklikte boyalı yol dahil), bina çatısı ve deniz doğru sınıflandı; isim/materyal sınıflandırması doğru |
-| 4 | Unity API | ✅ 1.313 sembol. Yeni bulgu yalnızca `Mathf.Max(params float[])` (gerçek imza; doğrulayıcı params'ı saymıyor). `enableWordWrapping` → `textWrappingMode` olarak düzeltildi |
-| 5 | Yeni sesler | ✅ sandık açılışı + şerit tıkırtısı |
+| 1 | Compilation (4 compilations) | ✅ 0 errors |
+| 2 | NUnit | ✅ **103/103**. 7 new tests: crate rarity bands and the rifle rule, every rarity has rewards, armor absorbs 70%, full dodge-curve distance, reward reel deceleration, minimap UV window, camera-relative rotation. The checklist test was updated for the new format |
+| 3 | Map baker (MinimapBaker) | ✅ Run outside Unity with mono (synthetic scene): ground, road (including a road painted at the same height), building roof and sea classified correctly; name/material classification correct |
+| 4 | Unity API | ✅ 1,313 symbols. The only new finding is `Mathf.Max(params float[])` (a real signature; the verifier does not count params). `enableWordWrapping` → fixed to `textWrappingMode` |
+| 5 | New sounds | ✅ crate opening + reel ticking |
 
-### Manuel test
-`Docs/SETUP_PART10.md` → 8 adım. **Henüz Unity'de oynanarak test edilmedi.**
+### Manual test
+`Docs/SETUP_PART10.md` → 8 steps. **Not yet tested by playing in Unity.**
 
 
-## PART 9 — 15 Aralık 2026
-| # | Test | Sonuç |
+## PART 9 — 15 December 2026
+| # | Test | Result |
 |---|---|---|
-| 1 | Derleme: Scripts ×2, Editor, Tests | ✅ 0 hata |
-| 2 | NUnit EditMode | ✅ **95/95**. 5 yeni test: patlama hasarı ve düşüşü; hikâye çatışmasının hangi hedefte açık olduğu; Defeat hedefi eşleşmesi ve enum sırası; hasar yönü açısı; SoundId sırası |
-| 3 | Unity API doğrulaması | ✅ 1.268 sembol (AddExplosionForce, ParticleSystem modülleri, RaycastNonAlloc…). Kalan 16 madde bilinen istisnalar |
-| 4 | Yeni sesler | ✅ 2 patlama + ağır çekim sesi; tepe ≤ 0,9 |
-| 5 | Lint | ✅ yeni bulgu yok |
+| 1 | Compilation: Scripts ×2, Editor, Tests | ✅ 0 errors |
+| 2 | NUnit EditMode | ✅ **95/95**. 5 new tests: explosion damage and falloff; which objective a story encounter is active in; Defeat objective matching and enum order; damage direction angle; SoundId order |
+| 3 | Unity API verification | ✅ 1,268 symbols (AddExplosionForce, ParticleSystem modules, RaycastNonAlloc…). The remaining 16 items are known exceptions |
+| 4 | New sounds | ✅ 2 explosions + slow-motion sound; peak ≤ 0.9 |
+| 5 | Lint | ✅ no new findings |
 
-### Manuel test (PART 9)
-`Docs/SETUP_PART9.md` → "Hızlı test" (9 adım). **Henüz Unity'de oynanarak test edilmedi.**
+### Manual test (PART 9)
+`Docs/SETUP_PART9.md` → "Quick test" (9 steps). **Not yet tested by playing in Unity.**
 
 
-## PART 8 — 15 Aralık 2026
-| # | Test | Sonuç |
+## PART 8 — 15 December 2026
+| # | Test | Result |
 |---|---|---|
-| 1 | Derleme: Scripts ×2, Editor, Tests | ✅ 0 hata |
-| 2 | NUnit EditMode | ✅ **90/90**. 10 yeni test: şarjör hesabı, düşman isabet olasılığı (mesafe, koşma, ilk mermi), mesafeyle hasar düşüşü, iki kemik kol IK'sı (kemik boyları korunuyor), dik vektör, sağlık, yan iş adım eşleşmesi (araç / taksi kuralı), rota süresi, itibar yıldızları, SoundId sırası |
-| 3 | Unity API doğrulaması | ✅ 1.256 sembol doğrulandı. Kalan 16 madde PART 7'deki bilinen durumlar (`#if` arkasındaki URP üyeleri, çok boyutlu dizi sayımı, `EncodeToPNG` uzantısı) |
-| 4 | Animasyon bağlama | ✅ kadın klipleri (f_*) 4 kadın modelin iskeletini sürüyor (F05: 178 kemik). Erkek klipleri güvenlik görevlisini sürüyor. Bütün modellerde IK kemikleri bulundu (`Bip01 R UpperArm/Forearm/Hand`, `Spine2`, `Head`) |
-| 5 | Yeni sesler | ✅ 13 efekt üretildi; tepe ≤ 0,9, NaN yok |
-| 6 | Lint | ✅ yeni bulgu yok (iki sahte-null bulgusu düzeltildi; HUD'daki kare başı string üretimi kaldırıldı) |
+| 1 | Compilation: Scripts ×2, Editor, Tests | ✅ 0 errors |
+| 2 | NUnit EditMode | ✅ **90/90**. 10 new tests: magazine math, enemy hit probability (distance, running, first bullet), damage falloff with distance, two-bone arm IK (bone lengths kept), perpendicular vector, health, side-job step matching (vehicle / taxi rule), route time, reputation stars, SoundId order |
+| 3 | Unity API verification | ✅ 1,256 symbols verified. The remaining 16 items are the known cases from PART 7 (URP members behind `#if`, multidimensional array counting, the `EncodeToPNG` extension) |
+| 4 | Animation binding | ✅ the female clips (f_*) drive the skeletons of the 4 female models (F05: 178 bones). The male clips drive the security guard. The IK bones were found in every model (`Bip01 R UpperArm/Forearm/Hand`, `Spine2`, `Head`) |
+| 5 | New sounds | ✅ 13 effects generated; peak ≤ 0.9, no NaN |
+| 6 | Lint | ✅ no new findings (two fake-null findings fixed; per-frame string building in the HUD removed) |
 
-### Manuel test (PART 8)
-`Docs/SETUP_PART8.md` → "Hızlı test listesi" (10 adım). **Henüz Unity'de oynanarak test edilmedi.**
+### Manual test (PART 8)
+`Docs/SETUP_PART8.md` → "Quick test list" (10 steps). **Not yet tested by playing in Unity.**
 
 
-## PART 7 — 15 Aralık 2026
-| # | Test | Sonuç |
+## PART 7 — 15 December 2026
+| # | Test | Result |
 |---|---|---|
-| 1 | Derleme: Scripts ×2, Editor, Tests | ✅ 0 hata |
-| 2 | NUnit EditMode | ✅ **80/80**. 11 yeni test: OSM okuma, multipolygon, birimler, projeksiyon (Karaköy→Galata 460 m, →Taksim 1,83 km), çapraz sızıntısız kıyı dolgusu, mesafe alanı, tepeler, poligon üçgenleme, yol ofsetleri, yol stilleri, köprü profili |
-| 3 | Unity API doğrulaması | ✅ 1.228 sembol. Terrain API'leri Unity kaynağıyla elle karşılaştırıldı (otomatik araç çok boyutlu dizilerde sayıyı yanlış okuyor) |
-| 4 | Uçtan uca harita analizi, sentetik İstanbul kıyısı ile (mono, editör kodunun kendisi) | ✅ 3533×2499 ızgara 1 sn'de. Deniz %36, Karaköy kıyıda, Galata 41 m, Taksim 57 m, Kız Kulesi denizde, Üsküdar kıyısı bulundu |
-| 5 | Lint | ✅ yeni bulgu yok |
+| 1 | Compilation: Scripts ×2, Editor, Tests | ✅ 0 errors |
+| 2 | NUnit EditMode | ✅ **80/80**. 11 new tests: OSM reading, multipolygons, units, projection (Karaköy→Galata 460 m, →Taksim 1.83 km), coast fill without diagonal leaks, distance field, hills, polygon triangulation, road offsets, road styles, bridge profile |
+| 3 | Unity API verification | ✅ 1,228 symbols. The Terrain APIs were compared with the Unity source by hand (the automatic tool miscounts multidimensional arrays) |
+| 4 | End-to-end map analysis with a synthetic Istanbul coastline (mono, the editor code itself) | ✅ 3533×2499 grid in 1 s. Sea 36%, Karaköy on the shore, Galata 41 m, Taksim 57 m, Maiden's Tower in the sea, Üsküdar shore found |
+| 5 | Lint | ✅ no new findings |
 
-### Manuel test (PART 7)
-| # | Adım | Beklenen | ☐ |
+### Manual test (PART 7)
+| # | Step | Expected | ☐ |
 |---|---|---|---|
-| 1 | 3 - OSM dosyasını kontrol et | Deniz %25–45; önizlemede Haliç, Boğaz ve iki yaka doğru | ☐ |
-| 2 | 4 - Sahneyi kur → Play | Garajdan çıkınca gerçek Tophane sokakları; aşağıda Boğaz, karşıda Üsküdar | ☐ |
-| 3 | Karaköy İskelesi'ne sür | İskele kıyıda, denize bakıyor; Kemal Usta orada | ☐ |
-| 4 | Galata'ya çık | Yokuş; kule meydanda, sinyaller yerinde | ☐ |
-| 5 | Taksim'e çık | Meydan ve metro girişi; metroya iniş çalışıyor | ☐ |
-| 6 | Galata Köprüsü'nden geç | Sürülebilir, korkuluklar engelliyor, tramvay geçiyor | ☐ |
-| 7 | Elektrik kesintisi (Bölüm 2) | Lambalar, neon, pencereler ve vitrinler kararıyor | ☐ |
+| 1 | 3 - Check the OSM file | Sea 25–45%; the Golden Horn, the Bosphorus and both shores correct in the preview | ☐ |
+| 2 | 4 - Build the scene → Play | Real Tophane streets after leaving the garage; the Bosphorus below, Üsküdar across | ☐ |
+| 3 | Drive to Karaköy Pier | The pier is on the shore, facing the sea; Kemal Usta is there | ☐ |
+| 4 | Go up to Galata | Uphill; the tower on the square, the signals in place | ☐ |
+| 5 | Go up to Taksim | The square and the metro entrance; going down into the metro works | ☐ |
+| 6 | Cross the Galata Bridge | Drivable, the railings block, the tram passes | ☐ |
+| 7 | Power cut (Chapter 2) | Lamps, neon, windows and shop windows go dark | ☐ |
 
 
-## PART 6 — 8 Aralık 2026
-| # | Test | Sonuç |
+## PART 6 — 8 December 2026
+| # | Test | Result |
 |---|---|---|
-| 1 | Derleme (`tools/compilecheck/build.sh`): Scripts ×2, Editor, Tests | ✅ 0 hata |
-| 2 | NUnit EditMode | ✅ **69/69**. 14 yeni test: darbe gücü, sağlık ve güç, göçük (yakın/uzak, sınır, ayrık köşe noktaları), kaza sesi seçimi, devrilme, sayaç, manuel düzeltme, yön koruma, köprü rampası eğimi, halat yüksekliği, LED gösterisi |
-| 3 | Unity API doğrulaması | ✅ 1.170 sembolden 1.157'si otomatik doğrulandı. Kalan 13 sembol, daha önce elle doğrulanmış `#if` arkasındaki URP ve Cinemachine API'leri |
-| 4 | Lint ve performans lint'i | ✅ yeni dosyalarda bulgu yok |
-| 5 | Araç FBX'leri: assimp ile köşe noktaları ve düğümler okundu | ✅ LED_Head z = +2,3 (ön +Z), LED_Tail z = −2,4, düğümler birim matris, metre ölçeği |
-| 6 | Araç görsel kontrolü: FBX'ler Blender'a geri yüklenip Cycles ile render edildi (`Docs/images/cars_preview.jpg`) | ✅ |
-| 7 | Cephe dokuları: kat ızgarası 3,2 m, karo 25,6 × 12,8 m; yanan pencere oranı %6–9 (ofis %29) | ✅ `Docs/images/facades_preview.jpg` |
-| 8 | Köprü yerleşimi: `BridgeGeometry` ile aynı formüllerle Blender render'ı (`Docs/images/bridge_layout.jpg`) | ✅ halatlar kulelere oturuyor, askılar yola iniyor, vapur rotası ana açıklıktan geçiyor |
-| 9 | Kaza sesleri: süre, tepe ve RMS ölçüldü | ✅ tepe 0,9, RMS −20…−22 dBFS (mevcut seslerle aynı seviye) |
+| 1 | Compilation (`tools/compilecheck/build.sh`): Scripts ×2, Editor, Tests | ✅ 0 errors |
+| 2 | NUnit EditMode | ✅ **69/69**. 14 new tests: impact strength, health and power, dent (near/far, boundary, split vertices), crash sound choice, flipping, timer, manual righting, heading preservation, bridge ramp grade, cable height, LED show |
+| 3 | Unity API verification | ✅ 1,157 of 1,170 symbols verified automatically. The remaining 13 are URP and Cinemachine APIs behind `#if`, verified by hand earlier |
+| 4 | Lint and performance lint | ✅ no findings in the new files |
+| 5 | Vehicle FBXs: vertices and nodes read with assimp | ✅ LED_Head z = +2.3 (front +Z), LED_Tail z = −2.4, identity node matrices, meter scale |
+| 6 | Vehicle visual check: the FBXs were loaded back into Blender and rendered with Cycles (`Docs/images/cars_preview.jpg`) | ✅ |
+| 7 | Facade textures: floor grid 3.2 m, tile 25.6 × 12.8 m; lit window ratio 6–9% (office 29%) | ✅ `Docs/images/facades_preview.jpg` |
+| 8 | Bridge layout: Blender render with the same formulas as `BridgeGeometry` (`Docs/images/bridge_layout.jpg`) | ✅ the cables sit on the towers, the hangers reach the road, the ferry route passes through the main span |
+| 9 | Crash sounds: duration, peak and RMS measured | ✅ peak 0.9, RMS −20…−22 dBFS (same level as the existing sounds) |
 
-### Manuel test (PART 6)
-| # | Adım | Beklenen | ☐ |
+### Manual test (PART 6)
+| # | Step | Expected | ☐ |
 |---|---|---|---|
-| 1 | Karaköy sahil yolundaki siyah sedana bin | Lüks model, LED farlar, camdan sürücü görünüyor | ☐ |
-| 2 | Park etmiş araca 40 km/s ile çarp | Kaza sesi, kıvılcım, iki araçta da göçük; park eden araç itiliyor | ☐ |
-| 3 | Önden duvara sert çarp | O taraftaki far ışığı söner, cam sesi; birkaç kazadan sonra motordan duman çıkar | ☐ |
-| 4 | Aracı rampadan ters çevir | "Araç devrildi! R…" ipucu; R ile ya da 2,5 sn sonra araç tekerleklerinin üstünde | ☐ |
-| 5 | Doğuya sür → ÜSKÜDAR tabelası → köprü | Rampa rahat çıkılıyor, LED halatlar renk değiştiriyor, Üsküdar'a iniyor | ☐ |
-| 6 | Üsküdar seyir terası | Cami, minare ışıkları, karşıda Karaköy ve Galata | ☐ |
-| 7 | Bölüm 2 (elektrik kesintisi) | Neonlar, pencereler ve vitrinler kararıyor; köprü LED'leri yanmaya devam ediyor | ☐ |
-| 8 | Hoca dosyaları eklenince Full Setup | Oyuncu hoca; yürüme, koşu ve araçta oturma çalışıyor | ☐ |
+| 1 | Get in the black sedan on the Karaköy coast road | Luxury model, LED headlights, the driver visible through the glass | ☐ |
+| 2 | Hit a parked car at 40 km/h | Crash sound, sparks, dents on both cars; the parked car is pushed | ☐ |
+| 3 | Hit a wall hard head-on | The headlight on that side goes out, glass sound; smoke from the engine after a few crashes | ☐ |
+| 4 | Flip the car off a ramp | "Araç devrildi! R…" (vehicle flipped) hint; the car is back on its wheels with R or after 2.5 s | ☐ |
+| 5 | Drive east → ÜSKÜDAR sign → bridge | The ramp is easy to climb, the LED cables change color, it lands in Üsküdar | ☐ |
+| 6 | Üsküdar viewing terrace | Mosque, minaret lights, Karaköy and Galata across | ☐ |
+| 7 | Chapter 2 (power cut) | Neon, windows and shop windows go dark; the bridge LEDs stay on | ☐ |
+| 8 | Full Setup after adding the teacher files | The player is the teacher; walking, running and sitting in the car work | ☐ |
 
 
-## PART 5 — 8 Aralık 2026
-| # | Test | Sonuç |
+## PART 5 — 8 December 2026
+| # | Test | Result |
 |---|---|---|
-| 1 | Derleme (`tools/compilecheck/build.sh`): Scripts ×2, Editor, Tests | ✅ 0 hata |
-| 2 | NUnit EditMode | ✅ **55/55** (12 yeni: bölüm kuralları, sayaç, yön tarifi, görev listesi, kök pin) |
-| 3 | Unity API doğrulaması | ✅ 1.100 sembol. Bilinen 15 sembolü otomatik araç bulamadı; bunlar elle doğrulandı |
-| 4 | Serialized alan yolları (212) | ✅ hepsi çözüldü |
-| 5 | Lint ve performans lint'i | ✅ yeni sorun yok |
-| 6 | **Animasyon bağlama:** Rocketbox klipleri `Male_Adult_04` modeline Unity Generic kurallarıyla uygulanıp kaplama hesaplandı (`audit/anim_binding_check.py`) | ✅ duruş, yürüme, hızlı koşu ve oturma pozları doğru. Kök kemikte ileri hareket var → `RootBonePin` + Root Node `Bip01` |
-| 7 | Klip hızları kökten ölçüldü: yürüme 1,01 · hızlı yürüme 1,50 · koşu 2,41 · hızlı koşu 5,84 m/s | Blend tree eşikleri ve zaman ölçekleri bu değerlere göre ayarlandı |
-| 8 | Aksesuar yerleşimi: model ölçüleri (göğüs yüzeyi 0,137 m, alın ~0,11 m) | ✅ kart askısı ve gözlük gövdenin içinde kalmıyor |
-| 9 | Görsel kontrol: Blender Cycles render'ı (`Docs/images/courier_preview.png`) | ✅ |
+| 1 | Compilation (`tools/compilecheck/build.sh`): Scripts ×2, Editor, Tests | ✅ 0 errors |
+| 2 | NUnit EditMode | ✅ **55/55** (12 new: chapter rules, timer, directions, mission list, root pin) |
+| 3 | Unity API verification | ✅ 1,100 symbols. 15 known symbols the automatic tool could not find were verified by hand |
+| 4 | Serialized field paths (212) | ✅ all resolved |
+| 5 | Lint and performance lint | ✅ no new problems |
+| 6 | **Animation binding:** the Rocketbox clips were applied to the `Male_Adult_04` model with Unity's Generic rules and the skinning was computed (`audit/anim_binding_check.py`) | ✅ idle, walk, sprint and sitting poses correct. The root bone moves forward → `RootBonePin` + Root Node `Bip01` |
+| 7 | Clip speeds measured from the root: walk 1.01 · fast walk 1.50 · run 2.41 · sprint 5.84 m/s | The blend tree thresholds and time scales were set from these values |
+| 8 | Accessory placement: model dimensions (chest surface 0.137 m, forehead ~0.11 m) | ✅ the lanyard and glasses do not sink into the body |
+| 9 | Visual check: Blender Cycles render (`Docs/images/courier_preview.png`) | ✅ |
 
-### Manuel test (PART 5)
-| # | Adım | Beklenen | ☐ |
+### Manual test (PART 5)
+| # | Step | Expected | ☐ |
 |---|---|---|---|
-| 1 | Yeni Oyun | "BÖLÜM 1 — SON TESLİMAT" kartı; kurye garajda, kart askısı ve gözlük görünüyor | ☐ |
-| 2 | Yürü / koş | Ayaklar kaymıyor; vücut çarpışma kapsülünden ayrılmıyor | ☐ |
-| 3 | Kamyonete bin | Kurye koltukta oturuyor, camdan görünüyor; 5:00 geri sayımı başlıyor | ☐ |
-| 4 | Sür | Haritanın altında "… m sonra SAĞA/SOLA dön" değişiyor | ☐ |
-| 5 | Süreyi bitir | Game Over: "Teslimat gecikti…" → kontrol noktasından devam → sayaç yeniden 5:00 | ☐ |
-| 6 | Bölüm 1'i bitir | "YENİ BÖLÜM AÇILDI" → menüde Bölüm 2 açık | ☐ |
-| 7 | Dev → Unlock All → Bölüm 5 | Çekirdek meydanında başlar; konsol → 2:30 sayaç, kırmızı alarm, siren, sarsıntı | ☐ |
-| 8 | Asansöre yetiş | İstanbul'da havai fişek, Victory | ☐ |
+| 1 | New Game | "BÖLÜM 1 — SON TESLİMAT" card; the courier in the garage, lanyard and glasses visible | ☐ |
+| 2 | Walk / run | The feet do not slide; the body does not separate from the collision capsule | ☐ |
+| 3 | Get in the van | The courier sits in the seat, visible through the glass; the 5:00 countdown starts | ☐ |
+| 4 | Drive | "turn RIGHT/LEFT in … m" changes under the map | ☐ |
+| 5 | Let time run out | Game Over: "Teslimat gecikti…" (delivery late) → continue from checkpoint → timer back at 5:00 | ☐ |
+| 6 | Finish Chapter 1 | "YENİ BÖLÜM AÇILDI" (new chapter unlocked) → Chapter 2 open in the menu | ☐ |
+| 7 | Dev → Unlock All → Chapter 5 | Starts at the core plaza; console → 2:30 timer, red alarm, siren, shaking | ☐ |
+| 8 | Make it to the elevator | Fireworks in Istanbul, Victory | ☐ |
 
 ---
 
 
-## PART 4 — 7 Aralık 2026 (final)
+## PART 4 — 7 December 2026 (final)
 
-### Ortam
-Unity Editor bu bulut ortamında yok. Unity indirme ve paket sunucularına ağ erişimi engelli, bu yüzden **Unity'de çalıştırma ve standalone build burada yapılamadı.** Yapılabilen tüm testler gerçek araçlarla yapıldı:
-- Roslyn C# derleyicisi (.NET SDK 8.0.134), C# 9 (Unity 6 ile aynı dil sürümü)
+### Environment
+The Unity Editor is not available in this cloud environment. Network access to Unity's download and package servers is blocked, so **running in Unity and making a standalone build could not be done here.** Every test that could be done was done with real tools:
+- Roslyn C# compiler (.NET SDK 8.0.134), C# 9 (the same language version as Unity 6)
 - NUnit 2.6.3, mono 6.8
-- Unity'nin gerçek C# kaynakları (git ile alındı):
-  - UnityCsReference `6000.3` dalı
+- Unity's real C# sources (fetched with git):
+  - UnityCsReference `6000.3` branch
   - Unity-Technologies/InputSystem (1.20.3)
   - com.unity.cinemachine (3.1.8)
   - Graphics `6000.3/staging` (URP + Core RP)
-  - uGUI (TMP dahil)
+  - uGUI (including TMP)
   - NavMeshComponents
 
-### Gerçekten yapılan testler
-| # | Test | Araç | Sonuç |
+### Tests actually run
+| # | Test | Tool | Result |
 |---|---|---|---|
-| 1 | Tüm C# kodu asmdef ayrımıyla derleme: Scripts (oyuncu build'i gibi), Scripts (`UNITY_EDITOR`, `DEVELOPMENT_BUILD`), Editor, Tests | Roslyn + `tools/compilecheck/stubs` | ✅ 4 assembly, **0 hata** |
-| 2 | EditMode testleri | NUnit console | ✅ **43/43 geçti** (önceki partlardan 35 + PART 4'te 8 yeni) |
-| 3 | Kullanılan her Unity API sembolünün gerçekten var olduğu (ad + parametre sayısı) | Roslyn semantic model + `verify_api.py` | ✅ **1.024 sembol**: 1.009'u otomatik doğrulandı. 15'ini araç `#if` blokları yüzünden bulamadı; hepsi kaynakta elle bulundu (ör. `UniversalRenderPipelineAsset.shadowDistance`, satır 1463) |
-| 4 | Cinemachine alan yolları (`DefaultBlend.Time`, `AvoidObstacles.*`, `TrackerSettings.BindingMode`, `CollideAgainst`, Impulse alanları) | Cinemachine 3.1.8 kaynağı | ✅ |
-| 5 | Editörün bağladığı 197 serialized alan yolu runtime'da var mı | Python | ✅ çözülemeyen yol yok |
-| 6 | Unity lint: mesaj imzaları, `UnityEngine.Object` üzerinde `?.` / `??`, string `StartCoroutine` | Roslyn (`Lint.cs`) | ✅ 1 gerçek risk düzeltildi (`Shader.Find ?? ...`). Kalan 24 `?.` kapanınca null'lanan singleton'larda, güvenli |
-| 7 | Performans lint: `Update`/`LateUpdate`/`OnGUI`/`Tick` içinde lookup, LINQ, `new`, string | Roslyn (`PerfLint.cs`) | ✅ yalnızca F2 overlay metni vardı; saniyede 4'e indirildi |
-| 8 | Görev grafiği: 18 hedefin tetikleyicisi ve GPS hedefi | Python | ✅ hepsi bağlı |
-| 9 | Ses QA: 43 klibin tepe seviyesi, RMS, döngü dikişi ve kırpılması | numpy + ffmpeg | ✅ kırpılma yok; efektler −17 dB RMS'e eşitlendi; motor/asansör/kıvılcım döngü dikişi < 0,01 |
-| 10 | Dokular: 22 PNG'nin görsel kontrolü (kontakt sayfası) | PIL | ✅ |
-| 11 | Sözdizimi + sınıf adı = dosya adı (141 dosya) | tree-sitter | ✅ |
+| 1 | Compiling all C# code with the asmdef split: Scripts (like a player build), Scripts (`UNITY_EDITOR`, `DEVELOPMENT_BUILD`), Editor, Tests | Roslyn + `tools/compilecheck/stubs` | ✅ 4 assemblies, **0 errors** |
+| 2 | EditMode tests | NUnit console | ✅ **43/43 passed** (35 from earlier parts + 8 new in PART 4) |
+| 3 | Every Unity API symbol used really exists (name + parameter count) | Roslyn semantic model + `verify_api.py` | ✅ **1,024 symbols**: 1,009 verified automatically. The tool could not find 15 because of `#if` blocks; all were found in the source by hand (e.g. `UniversalRenderPipelineAsset.shadowDistance`, line 1463) |
+| 4 | Cinemachine field paths (`DefaultBlend.Time`, `AvoidObstacles.*`, `TrackerSettings.BindingMode`, `CollideAgainst`, Impulse fields) | Cinemachine 3.1.8 source | ✅ |
+| 5 | Do the 197 serialized field paths wired by the editor exist at runtime? | Python | ✅ no unresolved path |
+| 6 | Unity lint: message signatures, `?.` / `??` on `UnityEngine.Object`, string `StartCoroutine` | Roslyn (`Lint.cs`) | ✅ 1 real risk fixed (`Shader.Find ?? ...`). The remaining 24 `?.` are on singletons that are nulled on shutdown; safe |
+| 7 | Performance lint: lookups, LINQ, `new`, strings in `Update`/`LateUpdate`/`OnGUI`/`Tick` | Roslyn (`PerfLint.cs`) | ✅ only the F2 overlay text; reduced to 4 times per second |
+| 8 | Mission graph: the trigger and GPS target of all 18 objectives | Python | ✅ all wired |
+| 9 | Audio QA: peak level, RMS, loop seam and clipping of 43 clips | numpy + ffmpeg | ✅ no clipping; effects normalized to −17 dB RMS; engine/elevator/spark loop seams < 0.01 |
+| 10 | Textures: visual check of 22 PNGs (contact sheet) | PIL | ✅ |
+| 11 | Syntax + class name = file name (141 files) | tree-sitter | ✅ |
 
-Yeniden çalıştırma: `tools/compilecheck/build.sh` (README aynı klasörde).
+Re-run: `tools/compilecheck/build.sh` (README in the same folder).
 
-### Sınırlar (stub'larla test edilemeyenler)
-- Sahne/prefab bağlantıları, shader'lar, fizik ve NavMesh davranışı, gerçek ses çalma, Cinemachine impulse hissi.
-- PlayMode davranışı.
+### Limits (what cannot be tested with stubs)
+- Scene/prefab references, shaders, physics and NavMesh behaviour, real audio playback, the feel of Cinemachine impulses.
+- PlayMode behaviour.
 
-Bunlar için Unity'de: **Below The City → Build → Validate Project** (otomatik) ve aşağıdaki manuel liste.
+For these, in Unity: **Below The City → Build → Validate Project** (automatic) and the manual list below.
 
-### Manuel oynanış testi (PART 4)
-| # | Adım | Beklenen | ☐ |
+### Manual playtest (PART 4)
+| # | Step | Expected | ☐ |
 |---|---|---|---|
-| 1 | Validate Project | 0 error | ☐ |
-| 2 | Ana menü | İstanbul müziği + şehir ambiyansı; butonlarda hover/tık sesi | ☐ |
-| 3 | Ayarlar → Müzik 0 | Müzik susar, efektler devam eder | ☐ |
-| 4 | Ayarlar → Grafik Düşük | Post-process kapanır (build'de görüntü de yumuşar) | ☐ |
-| 5 | Yürü / koş / zıpla | Adım sesleri (koşarken daha yüksek), zıplama ve iniş sesi | ☐ |
-| 6 | Kamyonet | 3D motor sesi devire göre değişir; H korna; duvara çarpınca metal ses + sarsıntı | ☐ |
-| 7 | Teslimat sonrası | Gergin müzik + deniz ambiyansı (karartma) | ☐ |
-| 8 | Metro Sentinel | ? → bip, ! → alarm; yakalanınca zap + Game Over müziği | ☐ |
-| 9 | District Zero | Kıvılcım sesi hat onarılınca kesilir; asansör yalnızca hareket ederken uğuldar | ☐ |
-| 10 | Çekirdek | Patlama sesi + güçlü sarsıntı; müzik final temasına geçer | ☐ |
-| 11 | Galata finali | Havai fişek patlamaları 3D; Victory müziği | ☐ |
-| 12 | Duvarlar ve yollar | Dokular uzamıyor; tuğla/taş ölçeği gerçekçi; su dalgalanıyor | ☐ |
-| 13 | F2 / F10 | Gösterge açılır; 30 sn sonra sonuç bildirimi + CSV dosyası | ☐ |
-| 14 | Ayarlar → Kamera Sarsıntısı kapalı | Hiç sarsıntı yok | ☐ |
-| 15 | Standalone build | Açılır, menü → oyun → Esc → Ana menü; Console/Player.log'da hata yok | ☐ |
+| 1 | Validate Project | 0 errors | ☐ |
+| 2 | Main menu | Istanbul music + city ambience; hover/click sounds on the buttons | ☐ |
+| 3 | Settings → Music 0 | The music stops, effects continue | ☐ |
+| 4 | Settings → Graphics Low | Post-processing turns off (the image also softens in a build) | ☐ |
+| 5 | Walk / run / jump | Footstep sounds (louder when running), jump and landing sounds | ☐ |
+| 6 | Van | 3D engine sound changes with RPM; H horn; metal sound + shake when hitting a wall | ☐ |
+| 7 | After the delivery | Tense music + sea ambience (blackout) | ☐ |
+| 8 | Metro Sentinel | ? → beep, ! → alarm; when caught, zap + Game Over music | ☐ |
+| 9 | District Zero | The spark sound stops when a line is repaired; the elevator hums only while moving | ☐ |
+| 10 | Core | Explosion sound + strong shake; the music switches to the finale theme | ☐ |
+| 11 | Galata finale | 3D firework bursts; Victory music | ☐ |
+| 12 | Walls and roads | Textures do not stretch; realistic brick/stone scale; the water ripples | ☐ |
+| 13 | F2 / F10 | The counter opens; after 30 s a result notification + CSV file | ☐ |
+| 14 | Settings → Camera Shake off | No shaking at all | ☐ |
+| 15 | Standalone build | Opens, menu → game → Esc → Main menu; no errors in the Console/Player.log | ☐ |
 
-### Performans ölçümleri (kullanıcı dolduracak, F10)
-| Sahne | Kalite | Ortalama FPS | %1 düşük | Batches | Donanım |
+### Performance measurements (to be filled in by the user, F10)
+| Scene | Quality | Average FPS | 1% low | Batches | Hardware |
 |---|---|---|---|---|---|
-| İstanbul (araçla) | Yüksek | | | | |
-| Metro | Yüksek | | | | |
-| District Zero | Yüksek | | | | |
+| Istanbul (driving) | High | | | | |
+| Metro | High | | | | |
+| District Zero | High | | | | |
 
 ---
 
 
-## PART 3 — 7 Aralık 2026
+## PART 3 — 7 December 2026
 
-### Gerçekten yapılanlar (Unity dışında)
-| Test | Araç | Sonuç |
+### Actually done (outside Unity)
+| Test | Tool | Result |
 |---|---|---|
-| 124 C# dosyasının sözdizimi | tree-sitter C# | ✅ 0 hata |
-| MonoBehaviour / SO sınıf adı = dosya adı | Python | ✅ |
-| Editörün bağladığı 170 serialized alan adı runtime'da var mı | Python regex | ✅ (yalnızca Cinemachine/TagManager alanları dışarıda, beklenen) |
-| PART 3 saf mantığı (`WorldCondition`, `MissionLogic`) gerçek derleme + çalıştırma | Mono `mcs` + küçük NUnit taklidi, Unity'siz | ✅ 9/10. 10. test (`Clone`) Unity'nin `JsonUtility`'sine ihtiyaç duyduğu için orada çalışmadı; Unity Test Runner'da çalıştırılmalı |
+| Syntax of 124 C# files | tree-sitter C# | ✅ 0 errors |
+| MonoBehaviour / SO class name = file name | Python | ✅ |
+| Do the 170 serialized field names wired by the editor exist at runtime? | Python regex | ✅ (only Cinemachine/TagManager fields excluded, as expected) |
+| Real compilation + run of the PART 3 pure logic (`WorldCondition`, `MissionLogic`) | Mono `mcs` + a small NUnit stand-in, without Unity | ✅ 9/10. The 10th test (`Clone`) needs Unity's `JsonUtility`, so it did not run there; it must be run in the Unity Test Runner |
 
-### Yapılmayanlar (Unity Editor gerekli)
-Derleme, 35 EditMode testi, NavMesh bake (3 sahne), oynanış, build.
+### Not done (needs the Unity Editor)
+Compilation, 35 EditMode tests, NavMesh bake (3 scenes), gameplay, build.
 
-### Manuel oynanış testi (PART 3)
-| # | Adım | Beklenen | ☐ |
+### Manual playtest (PART 3)
+| # | Step | Expected | ☐ |
 |---|---|---|---|
-| 1 | Görev 1'i bitir, Galata'ya bak | Lambalar ve neonlar sönük, tramvay durmuş, vatandaşlar kesintiden bahsediyor | ☐ |
-| 2 | Metro sarnıcının sonundaki kapı | Görev 3 öncesi "mühürlü", sonra District Zero yüklenir | ☐ |
-| 3 | Mender'e E | Uyanır, takip eder; tekrar E → bekler | ☐ |
-| 4 | Hücreyi al, kolu çek, köprüden geç, yuvaya koy | node_A onarılır; güç hattı yanar; görev hedefi ilerler | ☐ |
-| 5 | Doğu adasına Mender ile git | Mender arızaya gider, onarım kıvılcımı, node_B onarılır | ☐ |
-| 6 | 2 hat onarılınca | "Güvenlik sistemi yeniden başlatıldı"; çekirdek muhafızları devriyeye başlar | ☐ |
-| 7 | Asansör → üst kat konsolu | node_C; bariyer kalkar | ☐ |
-| 8 | Hücreyi sıra gelmeden fırlatarak onar | Görev hedefi sırası gelince otomatik geçilir | ☐ |
-| 9 | Çekirdek konsolu | Halkalar hızlanır, patlama, şehir ışıkları dalga hâlinde yanar | ☐ |
-| 10 | Yüzey asansörü | Galata'da doğ; havai fişekler; ~6 sn sonra Victory | ☐ |
-| 11 | Uçuruma düş | Game Over → son DZ kontrol noktası | ☐ |
-| 12 | Kaydet (F5), ana menü, Devam | Onarılan düğümler, köprü ve çekirdek durumu korunur | ☐ |
+| 1 | Finish Mission 1, look at Galata | Lamps and neon off, the tram stopped, citizens talk about the outage | ☐ |
+| 2 | The door at the end of the metro cistern | "Sealed" before Mission 3, then District Zero loads | ☐ |
+| 3 | E on the Mender | Wakes up and follows; E again → waits | ☐ |
+| 4 | Take the cell, pull the lever, cross the bridge, put it in the socket | node_A repaired; the power line lights up; the mission objective advances | ☐ |
+| 5 | Go to the east island with the Mender | The Mender goes to the fault, repair sparks, node_B repaired | ☐ |
+| 6 | After 2 lines are repaired | "Güvenlik sistemi yeniden başlatıldı" (security system restarted); the core guards start patrolling | ☐ |
+| 7 | Elevator → upper-level console | node_C; the barrier lifts | ☐ |
+| 8 | Repair a node early by throwing the cell | The mission objective is skipped automatically when its turn comes | ☐ |
+| 9 | Core console | The rings speed up, explosion, the city lights come on in a wave | ☐ |
+| 10 | Surface elevator | Spawn in Galata; fireworks; Victory after ~6 s | ☐ |
+| 11 | Fall into the chasm | Game Over → last DZ checkpoint | ☐ |
+| 12 | Save (F5), main menu, Continue | Repaired nodes, the bridge and the core state are kept | ☐ |
 
 
-## PART 2 — 7 Aralık 2026
+## PART 2 — 7 December 2026
 
-### Gerçekten yapılanlar (Unity dışında)
-| Test | Araç | Sonuç |
+### Actually done (outside Unity)
+| Test | Tool | Result |
 |---|---|---|
-| 104 C# dosyasının sözdizimi | tree-sitter C# | ✅ 0 hata |
-| Editör kodunun bağladığı her serialized alan adı bir runtime scriptinde var mı? | Python regex denetimi | ✅ çözülemeyen ad yok (Cinemachine alanları bilerek "isteğe bağlı") |
-| MonoBehaviour / ScriptableObject sınıf adı = dosya adı | Python | ✅ uyumsuzluk yok |
-| Materyal adı referansları | Python | ✅ hepsi tanımlı |
-| `BTC_Controls.inputactions` geçerliliği | Python json | ✅ 3 harita, 20 aksiyon, 59 binding |
+| Syntax of 104 C# files | tree-sitter C# | ✅ 0 errors |
+| Does every serialized field name wired by the editor code exist in a runtime script? | Python regex check | ✅ no unresolved names (Cinemachine fields deliberately "optional") |
+| MonoBehaviour / ScriptableObject class name = file name | Python | ✅ no mismatch |
+| Material name references | Python | ✅ all defined |
+| Validity of `BTC_Controls.inputactions` | Python json | ✅ 3 maps, 20 actions, 59 bindings |
 
-### Unity'de gerçekleşen (kullanıcı ekran görüntüleri, PART 1)
-- Proje derlendi ve "Below The City" menüsü göründü.
-- Kurulum iki sahneyi oluşturdu, Play çalıştı.
+### Happened in Unity (user screenshots, PART 1)
+- The project compiled and the "Below The City" menu appeared.
+- The setup created the two scenes, and Play worked.
 
-### Yapılmayanlar (Unity Editor gerekli)
-| Test | Nasıl |
+### Not done (needs the Unity Editor)
+| Test | How |
 |---|---|
-| PART 2 derlemesi | Projeyi aç → Console 0 kırmızı |
-| 25 EditMode testi | Test Runner → EditMode → Run All |
-| NavMesh bake | Kurulum logu: `NavMesh baked -> ...` (2 kez) |
-| Oynanış | Aşağıdaki liste |
+| PART 2 compilation | Open the project → 0 red in the Console |
+| 25 EditMode tests | Test Runner → EditMode → Run All |
+| NavMesh bake | Setup log: `NavMesh baked -> ...` (twice) |
+| Gameplay | The list below |
 | Standalone build + Profiler | PART 4 |
 
-### Manuel oynanış testi (PART 2)
-| # | Adım | Beklenen | ☐ |
+### Manual playtest (PART 2)
+| # | Step | Expected | ☐ |
 |---|---|---|---|
-| 1 | Ana menü → Yeni Oyun | Garaj; mesaj: "Deniz, son paket seninle…"; görev paneli | ☐ |
-| 2 | Kamyonete yürü | "F Sür" istemi kamyonetin üstünde | ☐ |
-| 3 | F | Görev hedefi: iskeleye götür; GPS çizgisi minimapte; altın ışık sütunu | ☐ |
-| 4 | İskeleye sür | Hedef: Kemal Usta; vatandaşlar hızlı araçtan kaçar, H ile korna | ☐ |
-| 5 | Araçtan in, Kemal'e E | Konuşma balonu + mesaj; Görev 2 başlar | ☐ |
-| 6 | Galata'da Q | Mavi halka; sinyal küresi görünür; 3 tarama + çekirdek | ☐ |
-| 7 | Taksim metro girişi | Görev 2'den önce "kapalı" mesajı; sonra BTC_Metro yüklenir | ☐ |
-| 8 | Metro: Sentinel görüş alanına gir | ? → ! ikon, ışık sarı → kırmızı, diğer robotlar gelir | ☐ |
-| 9 | Kolon arkasına saklan | Search → Return | ☐ |
-| 10 | Kutu al (E), fırlat (Sol tık) | Robot sese gider (Investigate) | ☐ |
-| 11 | Yakalan | Game Over → Tekrar dene → peron checkpoint'i | ☐ |
-| 12 | Gizli panel (E), rampa | Görev 3 tamamlanır; sarnıç girişi görünür | ☐ |
-| 13 | M / Tab / F3 | Tam harita / telefon / AI durum etiketleri | ☐ |
-| 14 | Touchpad + ok tuşları + iki parmak | Kamera döner, zoom çalışır | ☐ |
-| 15 | 5 dk bekle (İstanbul) | Hiçbir vatandaş takılı kalmaz | ☐ |
+| 1 | Main menu → New Game | Garage; message: "Deniz, son paket seninle…" (Deniz, the last package is yours…); mission panel | ☐ |
+| 2 | Walk to the van | "F Sür" (F Drive) prompt above the van | ☐ |
+| 3 | F | Mission objective: take it to the pier; GPS line on the minimap; golden light pillar | ☐ |
+| 4 | Drive to the pier | Objective: Kemal Usta; citizens flee from a fast car, horn with H | ☐ |
+| 5 | Get out, E on Kemal | Speech bubble + message; Mission 2 starts | ☐ |
+| 6 | Q in Galata | Blue ring; the signal sphere appears; 3 scans + core | ☐ |
+| 7 | Taksim metro entrance | "Closed" message before Mission 2; then BTC_Metro loads | ☐ |
+| 8 | Metro: step into a Sentinel's view | ? → ! icon, light yellow → red, the other robots come | ☐ |
+| 9 | Hide behind a column | Search → Return | ☐ |
+| 10 | Take a box (E), throw it (Left click) | The robot goes to the noise (Investigate) | ☐ |
+| 11 | Get caught | Game Over → Try again → platform checkpoint | ☐ |
+| 12 | Hidden panel (E), ramp | Mission 3 completes; the cistern entrance appears | ☐ |
+| 13 | M / Tab / F3 | Full map / phone / AI state labels | ☐ |
+| 14 | Touchpad + arrow keys + two fingers | The camera turns, zoom works | ☐ |
+| 15 | Wait 5 min (Istanbul) | No citizen gets stuck | ☐ |
 
 ## PART 1
-Bkz. Git geçmişi; 15 test, sözdizimi kontrolü, kurulum Unity'de çalıştı.
+See the Git history; 15 tests, syntax check, the setup ran in Unity.
