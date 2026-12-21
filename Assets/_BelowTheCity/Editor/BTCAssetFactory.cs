@@ -24,8 +24,17 @@ namespace BelowTheCity.EditorTools
         public InputActionAsset Input;
         public PlayerMotorSettings Motor;
         public VehicleSettings VanSettings, TaxiSettings;
-        public FloatEventChannelSO SpeedChannel;
-        public BoolEventChannelSO DrivingChannel;
+        // Loaded by path when used: a new scene can unload an asset that only this C# object holds (the speedometer lost it).
+        public FloatEventChannelSO SpeedChannel
+        {
+            get => AssetDatabase.LoadAssetAtPath<FloatEventChannelSO>(BTCPaths.Events + "/EVT_VehicleSpeedKmh.asset");
+            set { }
+        }
+        public BoolEventChannelSO DrivingChannel
+        {
+            get => AssetDatabase.LoadAssetAtPath<BoolEventChannelSO>(BTCPaths.Events + "/EVT_PlayerDriving.asset");
+            set { }
+        }
         public VoidEventChannelSO PlayerDiedChannel, VictoryChannel;
         public VolumeProfile Volume;
         public Material Skybox;
@@ -73,6 +82,12 @@ namespace BelowTheCity.EditorTools
         public GameObject[] ParkedCars = new GameObject[0];
         public GameObject Barrel, Pursuer;              // PART 9
         public BelowTheCity.Combat.WeaponDefinition PlayerRifle;   // PART 10
+        /// <summary>Key 3: one-shot sniper. Loaded by path (a new scene can unload an asset only this object holds).</summary>
+        public BelowTheCity.Combat.WeaponDefinition PlayerSniper
+        {
+            get => AssetDatabase.LoadAssetAtPath<BelowTheCity.Combat.WeaponDefinition>(BTCPaths.ScriptableObjects + "/Combat/WPN_PlayerSniper.asset");
+            set { }
+        }
         public GameObject Grenade, Crate, GoldenCrate, Drone;
         public readonly Dictionary<string, Material> Mat = new Dictionary<string, Material>();
 

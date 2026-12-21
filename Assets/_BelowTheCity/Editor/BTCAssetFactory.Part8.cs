@@ -48,6 +48,8 @@ namespace BelowTheCity.EditorTools
             a.GuardPistol = Weapon("WPN_Guard", "Güvenlik tabancası", 6f, 0.32f, false, 12, 999, 999, 1.6f, 60f, 4f, 2f, 40f);
             a.PlayerRifle = Weapon("WPN_PlayerRifle", "Tüfek", 24f, 0.11f, true, 30, 90, 240, 1.8f, 140f, 2.2f, 0.6f, 60f);   // PART 10
             a.Rifle = Weapon("WPN_Rifle", "Tüfek", 5f, 0.14f, true, 30, 999, 999, 2f, 90f, 5f, 2f, 60f);
+            // Key 3: 150 damage > every enemy's health (guards 90-100, mercenary 140) = one shot. The pistol (34) needs 3 for a guard.
+            Weapon("WPN_PlayerSniper", "Keskin nişancı tüfeği", 150f, 1.1f, false, 5, 15, 30, 2.4f, 250f, 4f, 0.05f, 80f);
 
             a.Mat["Tracer"] = Unlit("Tracer", new Color(1f, 0.85f, 0.55f));
             a.Mat["Gun_Metal"] = Lit("Gun_Metal", new Color(0.09f, 0.09f, 0.1f), 0.55f, 0.85f, null);
@@ -114,6 +116,21 @@ namespace BelowTheCity.EditorTools
             return gun;
         }
 
+        /// <summary>Sniper rifle: the rifle body with a long barrel and a scope. Muzzle at the new tip.</summary>
+        private static GameObject BuildSniper(BTCAssets a, Transform parent, out Transform muzzle)
+        {
+            var gun = BuildGun(a, parent, true, out muzzle);
+            gun.name = "Sniper";
+            var metal = a.M("Gun_Metal");
+            EditorUtil.Box("LongBarrel", gun.transform, new Vector3(0f, 0.04f, 0.68f), new Vector3(0.02f, 0.02f, 0.3f), metal, false);
+            EditorUtil.Box("Scope", gun.transform, new Vector3(0f, 0.11f, 0.12f), new Vector3(0.035f, 0.035f, 0.2f), metal, false);
+            var mag = gun.transform.Find("Magazine");
+            if (mag != null) mag.localScale = new Vector3(mag.localScale.x, mag.localScale.y * 0.5f, mag.localScale.z);
+            foreach (var r in gun.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
+            muzzle.localPosition = new Vector3(0f, 0.04f, 0.84f);
+            return gun;
+        }
+
         // ================================================================ player pistol
 
         /// <summary>PlayerWeapon + ArmAim on the installed character (Rocketbox Generic or Humanoid teacher).</summary>
@@ -122,8 +139,8 @@ namespace BelowTheCity.EditorTools
             if (a.PlayerPistol == null) return;
             var animator = visual.GetComponentInChildren<Animator>();
             var bones = ArmBones(animator);
-            Transform muzzle, rifleMuzzle;
-            GameObject gun, rifle;
+            Transform muzzle, rifleMuzzle, sniperMuzzle;
+            GameObject gun, rifle, sniper;
             ArmAim arms = null;
             if (bones != null)
             {
@@ -131,6 +148,8 @@ namespace BelowTheCity.EditorTools
                 gun.SetActive(false);   // shown while aiming
                 rifle = BuildGun(a, animator.transform, true, out rifleMuzzle);   // PART 10: second weapon (crates)
                 rifle.SetActive(false);
+                sniper = BuildSniper(a, animator.transform, out sniperMuzzle);
+                sniper.SetActive(false);
                 arms = animator.gameObject.AddComponent<ArmAim>();
                 ConfigureArms(arms, bones, gun.transform);
                 var seated = animator.GetComponent<BelowTheCity.Character.SeatedPose>();
@@ -144,6 +163,9 @@ namespace BelowTheCity.EditorTools
                 rifle = BuildGun(a, visual.transform, true, out rifleMuzzle);
                 rifle.transform.localPosition = new Vector3(0.22f, 1.25f, 0.35f);
                 rifle.SetActive(false);
+                sniper = BuildSniper(a, visual.transform, out sniperMuzzle);
+                sniper.transform.localPosition = new Vector3(0.22f, 1.25f, 0.35f);
+                sniper.SetActive(false);
             }
 
             var w = root.AddComponent<PlayerWeapon>();
@@ -157,6 +179,12 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetRef(w, "secondaryGun", rifle.transform);
             EditorUtil.SetRef(w, "secondaryMuzzle", rifleMuzzle);
             if (a.PlayerRifle != null) EditorUtil.SetRef(w, "secondary", a.PlayerRifle);
+            if (a.PlayerSniper != null)
+            {
+                EditorUtil.SetRef(w, "tertiary", a.PlayerSniper);
+                EditorUtil.SetRef(w, "tertiaryGun", sniper.transform);
+                EditorUtil.SetRef(w, "tertiaryMuzzle", sniperMuzzle);
+            }
 
             // PART 10: abilities (dodge, focus, grenades, adrenaline)
             var ab = root.AddComponent<BelowTheCity.Abilities.PlayerAbilities>();

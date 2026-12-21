@@ -36,14 +36,27 @@ namespace BelowTheCity.Combat
         [SerializeField] private Transform secondaryMuzzle;
         [SerializeField] private bool secondaryUnlocked;
 
+        [Header("Third weapon: sniper rifle (key 3), owned from the start")]
+        [Tooltip("One-shot weapon: damage above every enemy's health. Slow to fire, few rounds.")]
+        [SerializeField] private WeaponDefinition tertiary;
+        [SerializeField] private Transform tertiaryGun;
+        [SerializeField] private Transform tertiaryMuzzle;
+
         private WeaponDefinition primary;
         private Transform primaryMuzzle;
         private int slot;
-        private readonly int[] slotMag = new int[2], slotReserve = new int[2];
+        private const int SlotCount = 3;
+        private readonly int[] slotMag = new int[SlotCount], slotReserve = new int[SlotCount];
 
         /// <summary>Permanent damage bonus from legendary crates ("altın mermi").</summary>
         public float DamageBonus { get; private set; } = 1f;
         public bool HasSecondary => secondary != null && secondaryUnlocked;
+        public bool HasTertiary => tertiary != null;
+        /// <summary>Slot 0 pistol, 1 rifle (crates), 2 sniper.</summary>
+        public bool Owns(int s) => s == 0 || (s == 1 && HasSecondary) || (s == 2 && HasTertiary);
+        private WeaponDefinition DefOf(int s) => s == 0 ? primary : s == 1 ? secondary : tertiary;
+        private Transform GunOf(int s) => s == 0 ? primaryGun : s == 1 ? secondaryGun : tertiaryGun;
+        private Transform MuzzleOf(int s) => s == 0 ? primaryMuzzle : s == 1 ? secondaryMuzzle : tertiaryMuzzle;
         public int Slot => slot;
         public event Action WeaponChanged;
 
@@ -80,7 +93,9 @@ namespace BelowTheCity.Combat
             primaryMuzzle = muzzle;
             if (weapon != null) { Magazine = weapon.magazine; Reserve = weapon.startReserve; }
             if (secondary != null) { slotMag[1] = secondary.magazine; slotReserve[1] = secondary.startReserve; }
+            if (tertiary != null) { slotMag[2] = tertiary.magazine; slotReserve[2] = tertiary.startReserve; }
             if (secondaryGun != null) secondaryGun.gameObject.SetActive(false);
+            if (tertiaryGun != null) tertiaryGun.gameObject.SetActive(false);
         }
 
         public void UnlockSecondary()
@@ -96,16 +111,19 @@ namespace BelowTheCity.Combat
 
         public void SelectSlot(int s)
         {
-            if (s == slot || (s == 1 && !HasSecondary) || s < 0 || s > 1) return;
+            if (s == slot || s < 0 || s >= SlotCount || !Owns(s)) return;
             slotMag[slot] = Magazine; slotReserve[slot] = Reserve;
             slot = s;
-            weapon = s == 0 ? primary : secondary;
-            muzzle = s == 0 ? primaryMuzzle : secondaryMuzzle;
+            weapon = DefOf(s);
+            muzzle = MuzzleOf(s);
             Magazine = slotMag[s]; Reserve = slotReserve[s];
             reloadEnd = -1f;
-            var show = s == 0 ? primaryGun : secondaryGun;
-            var hide = s == 0 ? secondaryGun : primaryGun;
-            if (hide != null) hide.gameObject.SetActive(false);
+            var show = GunOf(s);
+            for (int i = 0; i < SlotCount; i++)
+            {
+                var hide = GunOf(i);
+                if (i != s && hide != null) hide.gameObject.SetActive(false);
+            }
             if (arms != null && show != null) arms.SetGun(show);
             Sfx.Play2D(SoundId.Reload, 0.5f);
             AmmoChanged?.Invoke(Magazine, Reserve);
@@ -115,7 +133,7 @@ namespace BelowTheCity.Combat
         private void AddAmmoTo(int s, int amount)
         {
             if (s == slot) { AddAmmo(amount); return; }
-            var def = s == 0 ? primary : secondary;
+            var def = DefOf(s);
             if (def == null) return;
             slotReserve[s] = Mathf.Clamp(slotReserve[s] + amount, 0, def.maxReserve);
         }
@@ -124,8 +142,8 @@ namespace BelowTheCity.Combat
         public void AddAmmoAll(int amount)
         {
             AddAmmo(amount);
-            int other = 1 - slot;
-            if (other == 0 || HasSecondary) AddAmmoTo(other, amount);
+            for (int s = 0; s < SlotCount; s++)
+                if (s != slot && Owns(s)) AddAmmoTo(s, s == 2 ? Mathf.Max(1, amount / 6) : amount);   // sniper: a few rounds
         }
 
         private void OnEnable()
@@ -136,6 +154,7 @@ namespace BelowTheCity.Combat
             input.DriveFirePressed += OnDriveFirePressed;
             input.Weapon1Pressed += SelectPrimary;
             input.Weapon2Pressed += SelectSecondary;
+            input.Weapon3Pressed += SelectTertiary;
             input.NextWeaponPressed += NextWeapon;
         }
 
@@ -145,7 +164,16 @@ namespace BelowTheCity.Combat
             if (!HasSecondary) { GameNotifications.Toast("Tüfek yok — erzak sandıklarında bulabilirsin."); return; }
             SelectSlot(1);
         }
-        private void NextWeapon() { if (slot == 0) SelectSecondary(); else SelectSlot(0); }
+        private void SelectTertiary() => SelectSlot(2);
+        /// <summary>D-pad right: the next weapon you own (pistol -> rifle -> sniper -> pistol).</summary>
+        private void NextWeapon()
+        {
+            for (int i = 1; i <= SlotCount; i++)
+            {
+                int s = (slot + i) % SlotCount;
+                if (Owns(s)) { SelectSlot(s); return; }
+            }
+        }
 
         private void OnDisable()
         {
@@ -156,6 +184,7 @@ namespace BelowTheCity.Combat
                 input.DriveFirePressed -= OnDriveFirePressed;
                 input.Weapon1Pressed -= SelectPrimary;
                 input.Weapon2Pressed -= SelectSecondary;
+                input.Weapon3Pressed -= SelectTertiary;
                 input.NextWeaponPressed -= NextWeapon;
             }
             SetAim(false);
@@ -219,7 +248,7 @@ namespace BelowTheCity.Combat
         private void SpareAmmo()
         {
             if (weapon == null || Magazine > 0 || Reserve > 0 || IsReloading) return;
-            if (slot == 1) { SelectSlot(0); GameNotifications.Toast("Tüfek boş — tabancaya geçildi."); return; }
+            if (slot != 0) { SelectSlot(0); GameNotifications.Toast(weapon.displayName + " boş — tabancaya geçildi."); return; }
             if (Time.time < nextSpare) return;
             nextSpare = Time.time + 4f;
             Reserve = Mathf.Min(weapon.magazine, weapon.maxReserve);

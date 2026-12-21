@@ -236,6 +236,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "Weapon3",
+                    "type": "Button",
+                    "id": "bbc3c932-f829-4e7b-ac4b-897fb217df88",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "NextWeapon",
                     "type": "Button",
                     "id": "59a0b62e-53b4-5916-b5ec-1fdbada2807a",
@@ -738,6 +747,17 @@
                     "processors": "",
                     "groups": "",
                     "action": "Weapon2",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "2d5fc144-b1b0-4ee1-8d2f-84db401f38bc",
+                    "path": "<Keyboard>/3",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Weapon3",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

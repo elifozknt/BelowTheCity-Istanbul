@@ -70,7 +70,8 @@ namespace BelowTheCity.UI
                 lastRifle = weapon.HasSecondary;
                 string p = lastSlot == 0 ? "<color=#5FF0F5>[1] TABANCA</color>" : "[1] tabanca";
                 string r = !lastRifle ? "<alpha=#55>[2] —<alpha=#FF>" : lastSlot == 1 ? "<color=#5FF0F5>[2] TÜFEK</color>" : "[2] tüfek";
-                weaponText.text = p + "   " + r;
+                string k = !weapon.HasTertiary ? "" : lastSlot == 2 ? "   <color=#5FF0F5>[3] KESKİN NİŞANCI</color>" : "   [3] keskin nişancı";
+                weaponText.text = p + "   " + r + k;
             }
         }
     }
