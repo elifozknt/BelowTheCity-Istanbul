@@ -1,12 +1,13 @@
 # Projeyi başka bilgisayarda açma ve şartnameyi bitirme
 
 Bu belge, projeyi GitHub'dan kendi bilgisayarına alıp kalan teslim adımlarını yapacak kişi içindir.
+Yapay zekâ yardımcısı kullanacaksan hazır metin: `Docs/ELIF_PROMPT.md`.
 Proje deposu: https://github.com/elifozknt/BelowTheCity-Istanbul (dal: **main**)
 
 ## 1. Gerekenler (bir kez)
 1. **Unity Hub**'ı kur: https://unity.com/download
 2. Unity Hub → **Installs → Install Editor** → **Unity 6000.3.31f1** (6.3 LTS).
-   Modüllerden **Windows Build Support (IL2CPP)** işaretli olsun. Sürüm tam olarak bu olmalı; başka sürüm projeyi "yükseltmek" ister.
+   Windows'ta ek modül seçmen gerekmez; exe almak için gereken destek Unity ile birlikte gelir. Sürüm tam olarak bu olmalı; başka sürüm projeyi "yükseltmek" ister.
 3. **GitHub Desktop**'ı kur: https://desktop.github.com ve GitHub hesabınla giriş yap.
 
 ## 2. Projeyi indir
@@ -40,7 +41,7 @@ Proje deposu: https://github.com/elifozknt/BelowTheCity-Istanbul (dal: **main**)
 
 ## 6. Oynanış videosu (2–3 dakika)
 - Şartname: videoda veya demoda gösterilmeyen özellik **puanlanmaz**.
-- Sırayı `Docs/VIDEO_PLAN.md` belgesinden takip et. Kaydı **exe** üzerinden yap (Editor'den değil).
+- Sırayı `Docs/VIDEO_YONERGESI.pdf` belgesinden takip et (kısa hali: `Docs/VIDEO_PLAN.md`). Kaydı **exe** üzerinden yap (Editor'den değil).
 - Kayıt programı: oCam, OBS veya Windows Game Bar (Win+G).
 - Ek özellikleri de kısa göster: yumruk (B), silah değiştirme (1–5 / T), silah dükkânı (K), görünüm (L), gözlük butonu (STİL paneli).
 
