@@ -25,6 +25,7 @@ namespace BelowTheCity.UI
         private static readonly bool[] seen = new bool[3];   // once per session, not after every restart
         private CanvasGroup group;
         private float hideAt;
+        private bool rodeBefore;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => System.Array.Clear(seen, 0, seen.Length);
@@ -38,16 +39,23 @@ namespace BelowTheCity.UI
         private void Update()
         {
             var now = PlayerLocator.IsDriving ? Context.Driving : StoryEncounter.Current != null ? Context.Fight : Context.OnFoot;
+            bool riding = PlayerLocator.Vehicle is BelowTheCity.Story.DragonMount;   // PART 16: the dragon has its own keys
+            if (riding && !rodeBefore) Show(BelowTheCity.Story.DragonMount.KeysText, firstSeconds);
+            rodeBefore = riding;
             var kb = Keyboard.current;
-            if (!seen[(int)now]) { seen[(int)now] = true; Show(now, firstSeconds); }
+            if (riding) { if (kb != null && kb.f1Key.wasPressedThisFrame) Show(BelowTheCity.Story.DragonMount.KeysText, againSeconds); }
+            else if (!seen[(int)now]) { seen[(int)now] = true; Show(now, firstSeconds); }
             else if (kb != null && kb.f1Key.wasPressedThisFrame) Show(now, againSeconds);
 
             group.alpha = Mathf.MoveTowards(group.alpha, Time.time < hideAt ? 1f : 0f, Time.unscaledDeltaTime * 2f);
         }
 
-        private void Show(Context context, float seconds)
+        private void Show(Context context, float seconds) =>
+            Show(context == Context.Driving ? drivingText : context == Context.Fight ? fightText : onFootText, seconds);
+
+        private void Show(string text, float seconds)
         {
-            label.text = context == Context.Driving ? drivingText : context == Context.Fight ? fightText : onFootText;
+            label.text = text;
             hideAt = Time.time + seconds;
         }
     }

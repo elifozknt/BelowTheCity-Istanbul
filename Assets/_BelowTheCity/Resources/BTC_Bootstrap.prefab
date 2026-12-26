@@ -148,7 +148,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: BelowTheCity.Runtime::BelowTheCity.Core.CampaignEnding
   victoryChannel: {fileID: 11400000, guid: f2b01109908af144ba13880bac933ecc, type: 2}
-  delay: 6
+  delay: 13
   finalMessage: "\u015Eehir uyand\u0131. Yer alt\u0131ndaki enerji art\u0131k \u0130stanbul'u
     besliyor. Every city has another city beneath it."
 --- !u!114 &2364877084089372810

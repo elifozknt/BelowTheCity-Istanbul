@@ -58,7 +58,7 @@ namespace BelowTheCity.UI
             }
             else if (nearVehicle != null && (nearVehicle as Component) != null)
             {
-                SetTarget(((Component)nearVehicle).transform, "<color=#FFC870>F</color>  Sür");
+                SetTarget(((Component)nearVehicle).transform, nearVehicle is BelowTheCity.Story.DragonMount ? "<color=#FFC870>F</color>  Ejderhaya bin" : "<color=#FFC870>F</color>  Sür");
             }
             else
             {

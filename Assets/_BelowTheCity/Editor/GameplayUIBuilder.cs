@@ -35,7 +35,7 @@ namespace BelowTheCity.EditorTools
             speedRoot.gameObject.SetActive(false);
 
             // ---- Controls card (left, above the health panel): only the keys for the current situation
-            var card = UIFactory.Panel("ControlsCard", t, GameplayHUDBuilder.HudBg, Vector2.zero, Vector2.zero, new Vector2(24f, 190f), new Vector2(424f, 580f));
+            var card = UIFactory.Panel("ControlsCard", t, GameplayHUDBuilder.HudBg, Vector2.zero, Vector2.zero, new Vector2(24f, 190f), new Vector2(424f, 610f));
             card.raycastTarget = false;
             var cardText = UIFactory.Text("Keys", card.transform, "", 22f, UIFactory.TextMain, TextAlignmentOptions.TopLeft);
             Anchor(cardText.rectTransform, Vector2.zero, Vector2.one, new Vector2(20f, 12f), new Vector2(-16f, -14f));
@@ -110,7 +110,7 @@ namespace BelowTheCity.EditorTools
 
         /// <summary>"Key|what it does" lines in two columns.</summary>
         /// <summary>PART 15: the explorer moves are listed here too (also written into the existing scenes by StreetLifeBuilder).</summary>
-        internal static string OnFootKeys => Keys("YÜRÜRKEN", "W A S D|Yürü", "Shift|Basılı tut: koş", "Space|Zıpla, havada bir daha", "Space tut|Havada süzül", "Z|Kanca", "H|Yankı görüşü",
+        internal static string OnFootKeys => Keys("YÜRÜRKEN", "W A S D|Yürü", "Shift|Basılı tut: koş", "Space|Zıpla, havada bir daha", "Space tut|Havada süzül", "Z|Kanca", "H|Yankı görüşü", "N|El feneri",
             "X|Eğil / havada çakıl", "E|Konuş / kullan", "F|Araca bin", "M|Harita", "L|Görünümü değiştir");
 
         private static string Keys(string title, params string[] rows)

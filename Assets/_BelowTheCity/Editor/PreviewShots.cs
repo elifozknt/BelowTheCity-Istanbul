@@ -21,6 +21,10 @@ namespace BelowTheCity.EditorTools
             (BTCPaths.IstanbulScene, "08_kuleler", new Vector3(66f, 2.6f, 8f), new Vector3(82f, 14f, -30f)),
             (BTCPaths.IstanbulScene, "09_apartman", new Vector3(-57f, 2.6f, -48f), new Vector3(-44f, 7f, -78f)),
             (BTCPaths.IstanbulScene, "10_araba", new Vector3(34.5f, 1.7f, 21.5f), new Vector3(30f, 0.7f, 16.5f)),
+            (BTCPaths.IstanbulScene, "13_ejderha", new Vector3(34f, 2.6f, -67f), new Vector3(25f, 2.4f, -77f)),
+            (BTCPaths.IstanbulScene, "14_tramvay", new Vector3(16.5f, 2.2f, -86f), new Vector3(10f, 1.9f, -96f)),
+            (BTCPaths.IstanbulScene, "15_telefon", new Vector3(-23.5f, 1.9f, 24.8f), new Vector3(-26f, 1.3f, 28.5f)),
+            (BTCPaths.IstanbulScene, "16_jenerator", new Vector3(-44.6f, 2f, 30.4f), new Vector3(-48f, 0.8f, 33f)),
             (BTCPaths.MetroScene, "11_sarnic", new Vector3(4.5f, -1.6f, 154.5f), new Vector3(4.6f, -3f, 168f)),
             (BTCPaths.DistrictZeroScene, "12_tas", new Vector3(-5.6f, 1.9f, -2.6f), new Vector3(-10.6f, 1.3f, 0f))
         };

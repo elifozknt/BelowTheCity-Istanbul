@@ -144,7 +144,7 @@ namespace BelowTheCity.EditorTools
         }
 
         /// <summary>The box palms keep their (invisible) trunk collider and get a modelled palm instead.</summary>
-        private static void Palms(Transform root, System.Random rng)
+        internal static void Palms(Transform root, System.Random rng, string meshName = "Palms")
         {
             var model = Model("BTC_Palm");
             if (model == null) return;
@@ -160,7 +160,7 @@ namespace BelowTheCity.EditorTools
                 float s = height / 6.4f;
                 group.Add(model, Matrix4x4.TRS(t.position, Quaternion.Euler(0f, rng.Next(360), 0f), new Vector3(s, s, s)), Mathf.FloorToInt(t.position.x / 60f));
             }
-            group.Build(root, "Palms", true, "Leaf");
+            group.Build(root, meshName, true, "Leaf");
         }
 
         /// <summary>3D glass balconies on the balcony bays of the facade texture, and lit lobby entrances at street level.</summary>
@@ -353,12 +353,14 @@ namespace BelowTheCity.EditorTools
             var ghostTram = EditorUtil.Empty("Tram", show.transform, from.transform.position + Vector3.up * 0.02f).transform;
             foreach (var part in tram.GetComponentsInChildren<MeshFilter>())
             {
+                var source = part.GetComponent<MeshRenderer>();
+                if (source == null || !source.enabled) continue;   // the old box tram is hidden
                 var copy = EditorUtil.Empty(part.name, ghostTram, tram.transform.InverseTransformPoint(part.transform.position));
                 copy.transform.localRotation = Quaternion.Inverse(tram.transform.rotation) * part.transform.rotation;
                 copy.transform.localScale = part.transform.lossyScale * 1.01f;
                 copy.AddComponent<MeshFilter>().sharedMesh = part.sharedMesh;
                 var r = copy.AddComponent<MeshRenderer>();
-                r.sharedMaterial = ghost;
+                r.sharedMaterials = Enumerable.Repeat(ghost, source.sharedMaterials.Length).ToArray();
                 r.shadowCastingMode = ShadowCastingMode.Off;
             }
             var light = EditorUtil.Empty("Glow", ghostTram, new Vector3(0f, 2.5f, 0f)).AddComponent<Light>();

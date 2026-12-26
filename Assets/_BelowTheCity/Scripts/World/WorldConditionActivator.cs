@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using BelowTheCity.Core;
 using UnityEngine;
@@ -30,7 +31,15 @@ namespace BelowTheCity.World
         private readonly List<Light> lights = new List<Light>();
         private readonly List<Renderer> renderers = new List<Renderer>();
         private MaterialPropertyBlock block;
+        [Header("PART 16: power cut")]
+        [Tooltip("Metres per second a change runs through the city (0 = everything at once).")]
+        [SerializeField, Min(0f)] private float waveSpeed;
+        [Tooltip("A running backup generator lights the lamps of its own district again.")]
+        [SerializeField] private bool districtAware;
+
         private bool? lastState;
+        private readonly List<bool> lightOn = new List<bool>(), rendererOn = new List<bool>();
+        private Coroutine wave;
 
         private void Awake()
         {
@@ -76,16 +85,62 @@ namespace BelowTheCity.World
             var w = WorldStateManager.Instance;
             if (w == null) return;
             bool on = condition.Evaluate(w.Data) == activeWhenTrue;
-            if (lastState == on) return;
-            lastState = on;
-
-            foreach (var go in objects) if (go != null) go.SetActive(on);
-            foreach (var b in behaviours) if (b != null) b.enabled = on;
-            foreach (var l in lights) if (l != null) l.enabled = on;
-            foreach (var r in renderers)
+            if (lastState == on && !districtAware) return;
+            bool first = lastState == null;
+            if (lastState != on)
             {
+                foreach (var go in objects) if (go != null) go.SetActive(on);
+                foreach (var b in behaviours) if (b != null) b.enabled = on;
+            }
+            lastState = on;
+            while (lightOn.Count < lights.Count) lightOn.Add(true);
+            while (rendererOn.Count < renderers.Count) rendererOn.Add(true);
+
+            if (wave != null) StopCoroutine(wave);
+            wave = null;
+            if (first || waveSpeed <= 0f) SetItems(on, float.MaxValue, Vector3.zero);
+            else wave = StartCoroutine(Wave(on));
+        }
+
+        /// <summary>Lamps change one after the other, starting where the player is, with a short flicker at the front.</summary>
+        private IEnumerator Wave(bool on)
+        {
+            Vector3 start = PlayerLocator.Position;
+            for (float reach = 0f; reach < 600f; reach += waveSpeed * Time.deltaTime)
+            {
+                SetItems(on, reach, start);
+                yield return null;
+            }
+            SetItems(on, float.MaxValue, start);
+            wave = null;
+        }
+
+        private void SetItems(bool on, float reach, Vector3 start)
+        {
+            var data = WorldStateManager.Instance != null ? WorldStateManager.Instance.Data : null;
+            for (int i = 0; i < lights.Count; i++)
+            {
+                var l = lights[i];
+                if (l == null) continue;
+                Vector3 p = l.transform.position;
+                bool want = on || (districtAware && CityDistricts.IsPowered(data, p));
+                if (want == lightOn[i] && l.enabled == want) continue;
+                float ahead = reach - Vector3.Distance(p, start);
+                if (ahead < 0f) continue;
+                bool settled = ahead > FlickerWidth || reach == float.MaxValue;
+                l.enabled = settled ? want : Mathf.PerlinNoise(Time.time * 18f, i * 3.7f) > 0.5f;
+                if (settled) lightOn[i] = want;
+            }
+            for (int i = 0; i < renderers.Count; i++)
+            {
+                var r = renderers[i];
                 if (r == null) continue;
-                if (on) r.SetPropertyBlock(null);
+                Vector3 p = r.bounds.center;
+                bool want = on || (districtAware && CityDistricts.IsPowered(data, p));
+                if (want == rendererOn[i]) continue;
+                if (reach - Vector3.Distance(p, start) < 0f) continue;
+                rendererOn[i] = want;
+                if (want) r.SetPropertyBlock(null);
                 else
                 {
                     r.GetPropertyBlock(block);
@@ -94,5 +149,7 @@ namespace BelowTheCity.World
                 }
             }
         }
+
+        private const float FlickerWidth = 14f;
     }
 }

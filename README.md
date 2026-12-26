@@ -11,10 +11,18 @@ A delivery courier in Istanbul follows a mysterious signal. It leads to a metro 
 - Repairing the energy lines brings the lights back.
 - When the core wakes up, fireworks go off over the Bosphorus.
 
-## Status: PART 15
+## Status: PART 16
 The game can be played from start to finish: 5 missions, 3 NPC types, 4 scenes, win and lose conditions. Audio, VFX, quality settings and build tools are included.
-- The code was compiled outside Unity with the real C# compiler. **130/130 tests pass.** The Unity API symbols the code uses were checked against the Unity source (`Docs/TEST_REPORT.md`).
+- The code was compiled outside Unity with the real C# compiler. **139/139 tests pass.** The Unity API symbols the code uses were checked against the Unity source (`Docs/TEST_REPORT.md`).
 - The build is made with one menu command: `Docs/BUILD.md`.
+- **PART 16: "Kerem nerede?" - darkness, phones and a dragon** (`Scripts/Story/`, placed by `Editor/StoryBuilder.cs`)
+  - **A real power cut** (`CityBlackout.cs`, `WorldConditionActivator.cs`): after the delivery the sky turns to moonlight and the lamps, windows and signs go out in a wave. A torch (N) switches itself on.
+  - **Ringing phone booths** (`PhoneBooth.cs`): Kerem calls, the talk is shown as subtitles.
+  - **Three backup generators** (`BackupGenerator.cs`): carry a battery, follow a running light over the roofs, reach a valve in time. Each one lights its own district again.
+  - **Hidden writing** (`HiddenWriting.cs`): Kerem's hints show only in the light of the torch.
+  - **The dragon of Taksim** (`DragonMount.cs`): a stone statue that wakes up when all three generators run. It can be ridden and flown over the whole map. Optional quest "Işığın Halkaları": ten rings of light (`DragonQuest.cs`).
+  - **Last scene** (`StoryFinale.cs`): Kerem at the Galata tower, the dragon circling above. The missions and the win condition are unchanged.
+  - Modelled tram; real palms and the flying dragon behind the main menu.
 - **PART 15: more freedom and a mystery case**
   - New moves (`ExplorerMoves.cs`): double jump, glide (hold Space in the air), grappling hook (Z), ground slam (X in the air), echo vision (H).
   - The case **"Kerem'in Son Gecesi"** (`CaseFile.cs`): find five echoes of the past, then accuse one of three suspects. The right answer gives reputation, equipment and a longer hook.
@@ -71,7 +79,11 @@ Detailed steps: `Docs/SETUP_PART1.md` … `Docs/SETUP_PART10.md`
 | Grappling hook (up to 35 m; Space lets go) | Z | — |
 | Ground slam | X in the air | — |
 | Echo vision | H (on foot) | — |
-| Enter–exit vehicle | F | Y |
+| Torch | N | — |
+| Enter–exit vehicle / dragon | F | Y |
+| Fly the dragon: up / down | Space / C | — |
+| Dragon: faster, slower / turn / sprint | W, S / A, D / Shift | — |
+| Dragon: breath of light | E | — |
 | Aim / fire / reload | Right click / Left click / R | LT / RT / B |
 | Crouch (sneak) / dodge roll | X / C | — |
 | Punch (no ammo, quiet) | B | — |
@@ -108,7 +120,7 @@ Full table and honest status: `Docs/RUBRIC_CHECKLIST.md`
 | UI | 7 | Event-driven HUD, step list, directions, countdown, chapter card, minimap + GPS, phone, world-space prompts and enemy health bars, ?/! icons, settings |
 | Animation/VFX | 8 | Rocketbox courier: speed blend tree, airborne, driving, phone, cheer; sparks, explosions, fireworks, light wave, camera shake, damage flash, post-processing |
 | Audio | 5 | 4 music + 4 ambience loops (by Dual World state), 50+ effects, 3D sources, 4-channel volume settings |
-| Code | 7 | Small components, ScriptableObject data and event channels, interfaces, asmdefs, 130 unit tests |
+| Code | 7 | Small components, ScriptableObject data and event channels, interfaces, asmdefs, 139 unit tests |
 | Build | 5 | `BuildTools` (validation + build + report), quality presets, F2/F10 measurement, SRP Batcher, shadow budget |
 
 ## Documents

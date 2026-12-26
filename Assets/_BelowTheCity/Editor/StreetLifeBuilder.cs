@@ -43,7 +43,11 @@ namespace BelowTheCity.EditorTools
             ("Leaf", new Color(.07f, .17f, .035f), .6f, 0f, 0f), ("LeafLight", new Color(.13f, .26f, .05f), .6f, 0f, 0f),
             ("PalmLeaf", new Color(.06f, .15f, .04f), .5f, 0f, 0f), ("Concrete", new Color(.42f, .41f, .39f), .8f, 0f, 0f),
             ("Soil", new Color(.05f, .03f, .02f), 1f, 0f, 0f), ("GlowWhite", new Color(.9f, .92f, 1f), .4f, 0f, 1.8f),
-            ("Ghost", new Color(.10f, .75f, .70f, .22f), .2f, 0f, .8f)
+            ("Ghost", new Color(.10f, .75f, .70f, .22f), .2f, 0f, .8f),
+            // PART 16
+            ("DragonA", new Color(.013f, .155f, .165f), .38f, .35f, 0f), ("DragonB", new Color(.016f, .19f, .195f), .34f, .35f, 0f),
+            ("DragonC", new Color(.010f, .115f, .135f), .42f, .35f, 0f), ("DragonBelly", new Color(.55f, .33f, .09f), .4f, .35f, 0f),
+            ("DragonWing", new Color(.03f, .26f, .27f), .55f, 0f, .12f), ("Horn", new Color(.45f, .36f, .24f), .5f, 0f, 0f)
         };
 
         [MenuItem("Below The City/Extras/Add Lost Courier + Street Life", priority = 60)]
@@ -65,11 +69,12 @@ namespace BelowTheCity.EditorTools
             ImportModels(mats);
             CityRefresh.Materials();   // PART 14: modern facades, car materials
             AdventureBuilder.PlayerPrefab(mats["Red"], mats["Black"]);   // PART 15: explorer moves
+            Decorate(BTCPaths.MainMenuScene, root => { CityRefresh.Palms(root, new System.Random(5), "MenuPalms"); StoryBuilder.Menu(root, mats); });   // PART 16
             Decorate(BTCPaths.IstanbulScene, root => Istanbul(root, mats));
             Decorate(BTCPaths.MetroScene, root => Metro(root, mats));
             Decorate(BTCPaths.DistrictZeroScene, root => DistrictZero(root, mats));
             AssetDatabase.SaveAssets();
-            Debug.Log("[BTC Extras] Lost Courier + street life added to 3 scenes.");
+            Debug.Log("[BTC Extras] Lost Courier + street life added to 4 scenes.");
         }
 
         private static void Decorate(string scenePath, System.Action<Transform> fill)
@@ -81,7 +86,7 @@ namespace BelowTheCity.EditorTools
             foreach (var card in Object.FindObjectsByType<BelowTheCity.UI.HintFader>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 EditorUtil.SetString(card, "onFootText", GameplayUIBuilder.OnFootKeys);   // PART 15: new keys on the card
-                ((RectTransform)card.transform).offsetMax = new Vector2(424f, 580f);
+                ((RectTransform)card.transform).offsetMax = new Vector2(424f, 610f);
             }
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -117,6 +122,7 @@ namespace BelowTheCity.EditorTools
 
             CityRefresh.Istanbul(root, (model, piece, p, yaw) => Prop(root, model, piece, p, yaw));   // PART 14
             CityRefresh.People(root, OnSetPiece);
+            StoryBuilder.Tram(root, mats);   // PART 16: before the ghost copies it
             CityRefresh.GhostTram(root, mats["Ghost"]);
             AdventureBuilder.Case(root, OnSetPiece, mats["Ghost"]);   // PART 15
 
@@ -126,6 +132,7 @@ namespace BelowTheCity.EditorTools
                 "Sinyal kulenin altından geliyor sandım. Yanıldım: Titreyen şehrin kendisi.");
             Log(root, mats, 3, "Taksim", new Vector3(18.5f, street, -90.5f), 45f,
                 "Haritada olmayan bir peron var. Çalışanlar ona 'Sıfır' diyor, sonra hemen susuyorlar.");
+            StoryBuilder.Istanbul(root, mats, OnSetPiece);   // PART 16
         }
 
         private static void Metro(Transform root, Dictionary<string, Material> mats)
@@ -135,6 +142,7 @@ namespace BelowTheCity.EditorTools
             Log(root, mats, 5, null, new Vector3(9.2f, 0f, 93f), 270f,
                 "Paketi gönderen kimse yok. Paket, şehrin yardım çağrısıymış.");
             CityRefresh.Riddle(root);   // PART 14
+            StoryBuilder.Metro(root, mats);   // PART 16
         }
 
         private static void DistrictZero(Transform root, Dictionary<string, Material> mats)
@@ -164,7 +172,7 @@ namespace BelowTheCity.EditorTools
         /// Places a prop. Positions use the hand-made map; on the real map they follow the set piece ("OldMapFrame").
         /// Moves aside if something already stands there, and is left out if there is no free spot.
         /// </summary>
-        private static GameObject Prop(Transform root, string model, string setPiece, Vector3 position, float yaw, bool light = false)
+        internal static GameObject Prop(Transform root, string model, string setPiece, Vector3 position, float yaw, bool light = false)
         {
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>($"{PropFolder}/{model}.fbx");
             if (asset == null) { Debug.LogError($"[BTC Extras] Model missing: {model}"); return null; }
@@ -352,7 +360,7 @@ namespace BelowTheCity.EditorTools
                     m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
                     m.SetColor("_EmissionColor", p.linear.gamma * p.glow);
                 }
-                if (p.name.Contains("Leaf")) m.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Off);   // seen from both sides
+                if (p.name.Contains("Leaf") || p.name == "DragonWing") m.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Off);   // seen from both sides
                 if (p.linear.a < 1f)
                 {
                     m.SetFloat("_Surface", 1f);

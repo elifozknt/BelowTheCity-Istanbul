@@ -94,6 +94,7 @@ namespace BelowTheCity.World
         private static void ResetStatics()
         {
             Changed = null;
+            Darkness = 0f;
             capturedScene = -1;
             skyboxInstance = null;
             postGo = null;
@@ -112,37 +113,83 @@ namespace BelowTheCity.World
             Apply(index);
         }
 
+        /// <summary>PART 16: 0 = the chosen look, 1 = the city without electricity (moonlight). CityBlackout moves it.</summary>
+        public static float Darkness { get; private set; }
+
+        private static readonly Preset Blackout = new Preset
+        {
+            sunColor = new Color(0.5f, 0.62f, 1f), sunIntensity = 0.26f, sunEuler = new Vector3(42f, 205f, 0f),
+            sky = new Color(0.055f, 0.075f, 0.15f), equator = new Color(0.04f, 0.05f, 0.085f), ground = new Color(0.015f, 0.016f, 0.025f),
+            fogColor = new Color(0.02f, 0.032f, 0.07f), fogDensity = 0.0055f, skyExposure = 0.07f, skyTint = new Color(0.18f, 0.24f, 0.5f),
+            bloom = 0.6f, saturation = -8f, filter = new Color(0.82f, 0.9f, 1f)
+        };
+
+        /// <summary>Called every frame of the transition; the expensive environment update only at its end.</summary>
+        public static void SetDarkness(float value, bool final)
+        {
+            Darkness = Mathf.Clamp01(value);
+            Paint(Presets[Current], Current == 0, final);
+        }
+
         public static void Apply(int index)
         {
-            var p = Presets[Mathf.Clamp(index, 0, Presets.Length - 1)];
-            var sun = RenderSettings.sun;
-            if (sun != null && sun.type == LightType.Directional)
-            {
-                Capture(sun);
-                bool original = index == 0;
-                sun.color = original ? sunColor0 : p.sunColor;
-                sun.intensity = original ? sunIntensity0 : p.sunIntensity;
-                sun.transform.rotation = original ? sunRot0 : Quaternion.Euler(p.sunEuler);
-                RenderSettings.ambientSkyColor = original ? sky0 : p.sky;
-                RenderSettings.ambientEquatorColor = original ? eq0 : p.equator;
-                RenderSettings.ambientGroundColor = original ? ground0 : p.ground;
-                RenderSettings.fogColor = original ? fog0 : p.fogColor;
-                RenderSettings.fogDensity = original ? fogDensity0 : p.fogDensity;
-                if (skybox0 != null)
-                {
-                    if (original) RenderSettings.skybox = skybox0;
-                    else
-                    {
-                        if (skyboxInstance == null) skyboxInstance = new Material(skybox0) { name = skybox0.name + " (look)" };
-                        if (skyboxInstance.HasProperty("_Exposure")) skyboxInstance.SetFloat("_Exposure", p.skyExposure);
-                        if (skyboxInstance.HasProperty("_SkyTint")) skyboxInstance.SetColor("_SkyTint", p.skyTint);
-                        RenderSettings.skybox = skyboxInstance;
-                    }
-                }
-                DynamicGI.UpdateEnvironment();
-                SetPost(p);
-            }
+            index = Mathf.Clamp(index, 0, Presets.Length - 1);
+            Paint(Presets[index], index == 0, true);
             Changed?.Invoke(index);
+        }
+
+        private static void Paint(Preset p, bool original, bool updateEnvironment)
+        {
+            var sun = RenderSettings.sun;
+            if (sun == null || sun.type != LightType.Directional) return;
+            Capture(sun);
+            if (original)
+            {
+                p.sunColor = sunColor0; p.sunIntensity = sunIntensity0;
+                p.sky = sky0; p.equator = eq0; p.ground = ground0;
+                p.fogColor = fog0; p.fogDensity = fogDensity0;
+                p.skyExposure = skybox0 != null && skybox0.HasProperty("_Exposure") ? skybox0.GetFloat("_Exposure") : 1f;
+                p.skyTint = skybox0 != null && skybox0.HasProperty("_SkyTint") ? skybox0.GetColor("_SkyTint") : Color.grey;
+            }
+            Quaternion rotation = original ? sunRot0 : Quaternion.Euler(p.sunEuler);
+            float t = Darkness;
+            if (t > 0f)
+            {
+                // first half: the sun goes out. second half: the moon comes up from the other side
+                p.sunIntensity = t < 0.5f ? Mathf.Lerp(p.sunIntensity, 0f, t * 2f) : Mathf.Lerp(0f, Blackout.sunIntensity, t * 2f - 1f);
+                if (t >= 0.5f) { p.sunColor = Blackout.sunColor; rotation = Quaternion.Euler(Blackout.sunEuler); }
+                p.sky = Color.Lerp(p.sky, Blackout.sky, t);
+                p.equator = Color.Lerp(p.equator, Blackout.equator, t);
+                p.ground = Color.Lerp(p.ground, Blackout.ground, t);
+                p.fogColor = Color.Lerp(p.fogColor, Blackout.fogColor, t);
+                p.fogDensity = Mathf.Lerp(p.fogDensity, Blackout.fogDensity, t);
+                p.skyExposure = Mathf.Lerp(p.skyExposure, Blackout.skyExposure, t);
+                p.skyTint = Color.Lerp(p.skyTint, Blackout.skyTint, t);
+                p.bloom = Mathf.Lerp(p.bloom, Blackout.bloom, t);
+                p.saturation = Mathf.Lerp(p.saturation, Blackout.saturation, t);
+                p.filter = Color.Lerp(p.filter, Blackout.filter, t);
+            }
+            sun.color = p.sunColor;
+            sun.intensity = p.sunIntensity;
+            sun.transform.rotation = rotation;
+            RenderSettings.ambientSkyColor = p.sky;
+            RenderSettings.ambientEquatorColor = p.equator;
+            RenderSettings.ambientGroundColor = p.ground;
+            RenderSettings.fogColor = p.fogColor;
+            RenderSettings.fogDensity = p.fogDensity;
+            if (skybox0 != null)
+            {
+                if (original && t <= 0f) RenderSettings.skybox = skybox0;
+                else
+                {
+                    if (skyboxInstance == null) skyboxInstance = new Material(skybox0) { name = skybox0.name + " (look)" };
+                    if (skyboxInstance.HasProperty("_Exposure")) skyboxInstance.SetFloat("_Exposure", p.skyExposure);
+                    if (skyboxInstance.HasProperty("_SkyTint")) skyboxInstance.SetColor("_SkyTint", p.skyTint);
+                    RenderSettings.skybox = skyboxInstance;
+                }
+            }
+            if (updateEnvironment) DynamicGI.UpdateEnvironment();
+            SetPost(p);
         }
 
         private static void Capture(Light sun)

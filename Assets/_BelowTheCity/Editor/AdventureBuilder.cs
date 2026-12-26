@@ -38,6 +38,19 @@ namespace BelowTheCity.EditorTools
                 rope.shadowCastingMode = ShadowCastingMode.Off;
                 rope.enabled = false;
 
+                // PART 16: torch
+                var beam = EditorUtil.Empty("Torch", gear, new Vector3(0.28f, 1.45f, 0.3f)).AddComponent<Light>();
+                beam.type = LightType.Spot;
+                beam.color = new Color(1f, 0.94f, 0.82f);
+                beam.range = 40f;
+                beam.spotAngle = 62f;
+                beam.innerSpotAngle = 30f;
+                beam.intensity = 60f;
+                beam.shadows = LightShadows.Soft;
+                beam.enabled = false;
+                var torch = EditorUtil.GetOrAdd<BelowTheCity.Story.Flashlight>(root);
+                EditorUtil.SetRef(torch, "beam", beam);
+
                 var moves = EditorUtil.GetOrAdd<ExplorerMoves>(root);
                 EditorUtil.SetRef(moves, "input", root.GetComponentInChildren<PlayerInputReader>(true));
                 EditorUtil.SetRef(moves, "controller", root.GetComponent<PlayerController>());

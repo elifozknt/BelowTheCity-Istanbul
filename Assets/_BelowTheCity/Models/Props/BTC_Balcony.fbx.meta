@@ -42,6 +42,31 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: BTCP_DragonA
+    second: {fileID: 2100000, guid: 131422016b5bcca48bc22a938da6fa5b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BTCP_DragonB
+    second: {fileID: 2100000, guid: 97ef310a7408ae24a82c7a6d24a14da6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BTCP_DragonBelly
+    second: {fileID: 2100000, guid: 6238a0b5867565a4f9ed41befdfb7b20, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BTCP_DragonC
+    second: {fileID: 2100000, guid: a6351a8978cd638428e12520c6363027, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BTCP_DragonWing
+    second: {fileID: 2100000, guid: cb8cd43d135b4634e8ef40587ff1b84f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: BTCP_Fish
     second: {fileID: 2100000, guid: e33b47994b022aa4bbf41eb7265c79a4, type: 2}
   - first:
@@ -84,6 +109,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: BTCP_Grey
     second: {fileID: 2100000, guid: a37a5ff1ff336f4478fb23d01ee3d49a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BTCP_Horn
+    second: {fileID: 2100000, guid: ab363610849d8d349a268c33874d37d3, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

@@ -18,6 +18,8 @@ namespace BelowTheCity.Character
         [SerializeField] private Vector3 pelvis = new Vector3(0f, 0.08f, 0.04f);
         [SerializeField, Range(0f, 40f)] private float recline = 22f;
         [SerializeField] private Vector3 foot = new Vector3(0.1f, 0.05f, 0.68f);
+        [SerializeField] private Vector3 rideFoot = new Vector3(0.72f, -0.42f, 0.15f);
+        [SerializeField] private Vector3 rideHand = new Vector3(0.2f, 0.27f, 0.54f);
         [SerializeField] private Vector3 hand = new Vector3(0.15f, 0.46f, 0.29f);
 
         private static readonly HumanBodyBones[] Posed =
@@ -59,15 +61,18 @@ namespace BelowTheCity.Character
             if (!ready || !PlayerLocator.IsDriving) return;
 
             for (int i = 0; i < bones.Length; i++) if (bones[i] != null) bones[i].localRotation = rest[i];
-            hips.SetPositionAndRotation(seat.TransformPoint(pelvis), seat.rotation * Quaternion.Euler(-recline, 0f, 0f) * hipsRest);
+            // PART 16: on the dragon the legs hang down on both sides and the body leans forward to the handles
+            bool riding = PlayerLocator.Vehicle is BelowTheCity.Story.DragonMount;
+            Vector3 footAt = riding ? rideFoot : foot, handAt = riding ? rideHand : hand;
+            hips.SetPositionAndRotation(seat.TransformPoint(pelvis), seat.rotation * Quaternion.Euler(riding ? 14f : -recline, 0f, 0f) * hipsRest);
 
             for (int side = -1; side <= 1; side += 2)
             {
                 bool left = side < 0;
                 Limb(left ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg, left ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg,
-                    left ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot, Mirror(foot, side), seat.up);
+                    left ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot, Mirror(footAt, side), seat.up);
                 Limb(left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm, left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm,
-                    left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand, Mirror(hand, side), -seat.up + seat.right * (side * 0.5f));
+                    left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand, Mirror(handAt, side), -seat.up + seat.right * (side * 0.5f));
             }
 
             // look at the road, or at the target while shooting

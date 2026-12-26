@@ -1,5 +1,23 @@
 # TEST_REPORT
 
+## PART 16 — 26 December 2026
+| # | Test | Result |
+|---|---|---|
+| 1 | Compilation in Unity 6000.3.31f1 | ✅ no compile errors |
+| 2 | NUnit EditMode, run outside Unity with the API stubs | ✅ **139/139** |
+| 3 | Unity: Build → Validate Project | ✅ 0 errors, 0 warnings, 44 checks passed |
+| 4 | Windows build | ✅ Succeeded, 0 errors, 0 warnings, 235.1 MB, 74 s (`Builds/Windows_Yeni`, 26 Dec 2026 18:35). The finished .exe has not been played yet |
+| 5 | Play mode in the Editor, with the developer menu (Below The City → Dev) to jump to the places | ✅ power cut, torch, second phone call with subtitles, hidden writings, running light on the roofs; Karaköy generator with the battery, Galata generator on the roof, Taksim generator with the valve; districts light up one by one |
+| 6 | Dragon, Play mode in the Editor | ✅ wakes up, mount, take off, fly, sprint, breath, first ring, landing on a roof, getting off |
+| 7 | Last scene, started from the developer menu | ✅ light is back, Kerem speaks, the dragon circles the tower |
+| 8 | Main menu | ✅ new palms, the dragon flies behind the menu |
+| 9 | FPS counter in the Editor, "Orta" quality, laptop on battery, spot readings (not the 30 s benchmark) | dark city on foot 35–59 FPS, flying 33–69 FPS, main menu 90–111 FPS |
+
+Found and fixed during this test: light strips and café windows stayed lit in the dark, the torch blinded near walls, the dragon's wing skin was visible from one side only, the weapon chip covered the speedometer, the first ring was hard to find.
+
+**Not yet tested by playing:** all ten rings in one go, the first and third phone calls, the phone in the metro, the whole story from chapter 1 to 5 in one run, saving and loading during the power cut.
+
+
 ## PART 13–15 — 26 December 2026
 | # | Test | Result |
 |---|---|---|

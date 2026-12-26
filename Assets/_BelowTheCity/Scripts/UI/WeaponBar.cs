@@ -31,6 +31,8 @@ namespace BelowTheCity.UI
         private static readonly Color Off = new Color(0.13f, 0.1f, 0.19f, 0.85f);
 
         private PlayerWeapon weapon;
+        private Vector2 restPosition;
+        private bool lifted;
 
         private void Awake()
         {
@@ -54,6 +56,7 @@ namespace BelowTheCity.UI
         private void Update()
         {
             if (slotsRoot != null && closeAt > 0f && Time.unscaledTime > closeAt) SetOpen(false);
+            Lift(PlayerLocator.IsDriving);
             if (weapon != null) return;
             var p = PlayerLocator.Player;
             if (p == null) return;
@@ -67,6 +70,16 @@ namespace BelowTheCity.UI
                 SetOpen(false);
             }
             Refresh();
+        }
+
+        /// <summary>HUD chip only: above the speedometer while driving or flying.</summary>
+        private void Lift(bool up)
+        {
+            if (slotsRoot == null || up == lifted) return;
+            var rect = (RectTransform)transform;
+            if (up) restPosition = rect.anchoredPosition;
+            rect.anchoredPosition = up ? restPosition + new Vector2(0f, 150f) : restPosition;
+            lifted = up;
         }
 
         private void Toggle() => SetOpen(slotsRoot != null && !slotsRoot.activeSelf);

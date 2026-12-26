@@ -35,7 +35,7 @@ namespace BelowTheCity.Save
         {
             // While driving, the vehicle comes back too - on foot the player could be stranded at a "drive there" objective.
             string vehicleId = "";
-            if (PlayerLocator.IsDriving)
+            if (PlayerLocator.IsDriving && PlayerLocator.Vehicle is BelowTheCity.Vehicles.Vehicle)   // the dragon waits at its own place
             {
                 vehicleId = PlayerLocator.Vehicle.VehicleId;
                 position = PlayerLocator.VehicleTransform.position;
