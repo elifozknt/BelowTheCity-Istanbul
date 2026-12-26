@@ -83,6 +83,16 @@ namespace BelowTheCity.EditorTools
         }
 
         [MenuItem(Next, true)] private static bool CanNext() => Ready;
+        private const string Tune = "Below The City/Dev/Play mode: Name the music %#m";
+
+        [MenuItem(Tune, priority = 215)]
+        private static void NameTheMusic()
+        {
+            var clip = BelowTheCity.Audio.AudioManager.Instance != null ? BelowTheCity.Audio.AudioManager.Instance.CurrentMusic : null;
+            Debug.Log("[BTC Test] Music: " + (clip != null ? clip.name : "none"));
+        }
+
+        [MenuItem(Tune, true)] private static bool CanName() => Ready;
         [MenuItem(Last, true)] private static bool CanLast() => Ready;
         [MenuItem(Fly, true)] private static bool CanFly() => Ready;
         [MenuItem(Cut, true)] private static bool CanCut() => Ready;

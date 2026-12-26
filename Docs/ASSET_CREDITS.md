@@ -58,6 +58,8 @@ Tek üçüncü taraf asset ana karakterdir (**Microsoft Rocketbox, MIT**, aşağ
 | Lüks sedan, VIP minibüs, 21" tekerlek (LOD0/LOD1) | Bu proje | `tools/gen_cars_blender.py` | CC0 (projede üretildi) | `Art/Vehicles` | — |
 | Sokak modelleri: simit arabası, çay masası, olta takımı, kediler, martı, manav tezgâhı, ses kayıt cihazı, sarnıç mührü | Bu proje | `ArtSource/` (Blender) | CC0 (projede üretildi) | `Models/Props` | — |
 | Palmiye, ağaç, balkon, apartman girişi, otobüs durağı, dört sembol taşı | Bu proje | `tools/gen_props2.py` | CC0 (projede üretildi) | `Models/Props` | — |
+| Açık tekerlekli yarış arabası, tekerleği, sarı-kırmızı atkı | Bu proje | `tools/gen_race_models.py` | CC0 (projede üretildi; takım, sponsor veya kulüp işareti yok) | `Models/Props` | — |
+| Ejderha uçuş müziği, yarış motoru sesi | Bu proje | `tools/gen_race_audio.py` | CC0 (projede bestelendi ve üretildi) | `Audio/Music/music_dragon.ogg`, `Audio/SFX/f1_engine_loop.wav` | — |
 | Taksim ejderhası, nostaljik tramvay, telefon kulübesi, jeneratör, batarya, vana, ışık halkası | Bu proje | `tools/gen_story_models.py` | CC0 (projede üretildi) | `Models/Props` | — |
 | Telefon, jeneratör, ejderha, tramvay ve karartma sesleri | Bu proje | `tools/gen_story_audio.py` | CC0 (projede üretildi) | `Audio/SFX/story_*` | — |
 | Modern cephe dokuları ve sekiz dükkân vitrini | Bu proje | `tools/gen_modern_facades.py`, `tools/gen_shop_windows.py` | CC0 (projede üretildi) | `Art/Textures/T_FacadeModern*`, `T_FacadeCurtain*`, `T_ShopWindows_E.png` | — |

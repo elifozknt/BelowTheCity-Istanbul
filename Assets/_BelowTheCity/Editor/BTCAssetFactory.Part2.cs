@@ -174,13 +174,13 @@ namespace BelowTheCity.EditorTools
         {
             var m1 = Mission("MS_01_LastDelivery", "m1_last_delivery", "Son Teslimat", "Karaköy Kargo — Şef",
                 "Mesainin son paketi. Alıcı: Kemal Usta, Karaköy İskelesi.",
-                "Deniz, son paket seninle. Önce bacaklarını aç, sonra kamyonete bin. Kemal Usta iskelede bekliyor.",
+                "Deniz, son paket seninle. Önce bacaklarını aç, sonra yarış arabana bin. Kemal Usta iskelede bekliyor.",
                 "Teslimat kaydedildi. İyi akşamlar Deniz.",
                 BelowTheCity.Core.WorldFlags.PackageDelivered,
                 // PART 11: a calm start - walk, run, drive; the chase and the clock begin half way
                 Obj(ObjectiveType.ReachLocation, "warmup_walk", "İşarete yürü (W A S D, fareyle bak)", optional: true),
                 Obj(ObjectiveType.ReachLocation, "warmup_run", "Shift'e basılı tut, garajın arkasına koş", optional: true),
-                Obj(ObjectiveType.EnterVehicle, "delivery_van", "Kamyonete bin (F)",
+                Obj(ObjectiveType.EnterVehicle, "delivery_van", "Yarış arabana bin (F)",
                     message: "Sahil tarafı kapalı, garajdan çıkınca sağdan dolan. Acele etme, yol sakin."),
                 Obj(ObjectiveType.ReachLocation, "calm_drive", "Haritadaki yolu takip et", vehicle: true, optional: true),
                 Obj(ObjectiveType.ReachLocation, "pier_dropoff", "Paketi Karaköy İskelesi'ne götür", vehicle: true),

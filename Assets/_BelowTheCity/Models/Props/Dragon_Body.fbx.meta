@@ -27,6 +27,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: BTCP_Carbon
+    second: {fileID: 2100000, guid: d486d276b40fa9245b93396b3f567a03, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: BTCP_CatEye
     second: {fileID: 2100000, guid: a4622620987666943ab5e7f8e0b67712, type: 2}
   - first:
@@ -92,6 +97,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: BTCP_GlowRed
+    second: {fileID: 2100000, guid: ba7225b0b6e6c6b498fe98fe587242e3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: BTCP_GlowTurq
     second: {fileID: 2100000, guid: 46bfcd23069238f42a9f448628bffb40, type: 2}
   - first:
@@ -114,6 +124,16 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: BTCP_Horn
     second: {fileID: 2100000, guid: ab363610849d8d349a268c33874d37d3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BTCP_Knit
+    second: {fileID: 2100000, guid: 542afd599c6b67041bc46e71f8cf85e2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BTCP_KnitYellow
+    second: {fileID: 2100000, guid: 9243b1ba29cbcf74b9c0ef61b1c40893, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -157,6 +177,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: BTCP_RaceRed
+    second: {fileID: 2100000, guid: ccc7d31632323684bbeb42dadb6f5fe6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BTCP_RaceYellow
+    second: {fileID: 2100000, guid: ac85b08ecb1ffe84dad6c68b5d79b763, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: BTCP_Red
     second: {fileID: 2100000, guid: 684983338ad5ce043807fbc9823a4099, type: 2}
   - first:
@@ -179,6 +209,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: BTCP_Tea
     second: {fileID: 2100000, guid: 289dfd2e1f69de84180a968a4593afc9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BTCP_Tyre
+    second: {fileID: 2100000, guid: 84c524c5d9d8aee46838450e0a664771, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

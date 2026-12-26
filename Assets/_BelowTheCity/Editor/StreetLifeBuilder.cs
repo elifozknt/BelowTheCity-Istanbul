@@ -47,7 +47,12 @@ namespace BelowTheCity.EditorTools
             // PART 16
             ("DragonA", new Color(.013f, .155f, .165f), .38f, .35f, 0f), ("DragonB", new Color(.016f, .19f, .195f), .34f, .35f, 0f),
             ("DragonC", new Color(.010f, .115f, .135f), .42f, .35f, 0f), ("DragonBelly", new Color(.55f, .33f, .09f), .4f, .35f, 0f),
-            ("DragonWing", new Color(.03f, .26f, .27f), .55f, 0f, .12f), ("Horn", new Color(.45f, .36f, .24f), .5f, 0f, 0f)
+            ("DragonWing", new Color(.03f, .26f, .27f), .55f, 0f, .12f), ("Horn", new Color(.45f, .36f, .24f), .5f, 0f, 0f),
+            // PART 17
+            ("RaceRed", new Color(.52f, .012f, .018f), .16f, .1f, 0f), ("RaceYellow", new Color(.95f, .52f, .01f), .18f, 0f, 0f),
+            ("Carbon", new Color(.018f, .019f, .022f), .32f, .3f, 0f), ("Tyre", new Color(.012f, .012f, .013f), .75f, 0f, 0f),
+            ("Knit", new Color(.6f, .012f, .02f), .95f, 0f, 0f), ("KnitYellow", new Color(.95f, .55f, .015f), .95f, 0f, 0f),
+            ("GlowRed", new Color(1f, .02f, .02f), .4f, 0f, 4f)
         };
 
         [MenuItem("Below The City/Extras/Add Lost Courier + Street Life", priority = 60)]
@@ -69,6 +74,7 @@ namespace BelowTheCity.EditorTools
             ImportModels(mats);
             CityRefresh.Materials();   // PART 14: modern facades, car materials
             AdventureBuilder.PlayerPrefab(mats["Red"], mats["Black"]);   // PART 15: explorer moves
+            RaceCarBuilder.Install();   // PART 17: race car instead of the delivery van
             Decorate(BTCPaths.MainMenuScene, root => { CityRefresh.Palms(root, new System.Random(5), "MenuPalms"); StoryBuilder.Menu(root, mats); });   // PART 16
             Decorate(BTCPaths.IstanbulScene, root => Istanbul(root, mats));
             Decorate(BTCPaths.MetroScene, root => Metro(root, mats));

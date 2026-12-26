@@ -33,6 +33,7 @@ namespace BelowTheCity.EditorTools
             Writings(root);
             var dragon = Dragon(root);
             Quest(root, dragon);
+            Music(root, dragon);
             Finale(root, dragon);
             Panel();
             EndingTime();
@@ -62,7 +63,7 @@ namespace BelowTheCity.EditorTools
         {
             mats = materials;
             var root = EditorUtil.Empty("Story (PART 16)", extras).transform;
-            Phone(root, 4, null, new Vector3(8.4f, 0f, 30f), 270f, Condition(WorldFlags.SignalTraced, PowerRequirement.Any), 0,
+            Phone(root, 4, null, new Vector3(8.2f, 0f, 41.5f), 270f, Condition(WorldFlags.SignalTraced, PowerRequirement.Any), 0,
                 "Yaklaştın. Adımlarını duyuyorum.",
                 "Çekirdek uyanmadan kapım açılmaz. Üç hattı onar, gerisini şehir halleder.",
                 "Seni bekliyorum, kurye. On yıldır bekliyorum.");
@@ -399,6 +400,26 @@ namespace BelowTheCity.EditorTools
             shape.radius = 0.12f;
             ps.transform.localRotation = Quaternion.identity;
             return ps;
+        }
+
+        /// <summary>PART 17: own tune while flying.</summary>
+        private static void Music(Transform root, DragonMount dragon)
+        {
+            string path = BTCPaths.Root + "/Audio/Music/music_dragon.ogg";
+            if (AssetImporter.GetAtPath(path) is AudioImporter importer)
+            {
+                var s = importer.defaultSampleSettings;
+                s.loadType = AudioClipLoadType.Streaming;
+                s.compressionFormat = AudioCompressionFormat.Vorbis;
+                s.quality = 0.6f;
+                importer.defaultSampleSettings = s;
+                importer.SaveAndReimport();
+            }
+            var tune = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+            if (tune == null) { Debug.LogError("[BTC Extras] Sound missing: music_dragon"); return; }
+            var music = EditorUtil.Empty("DragonMusic", root).AddComponent<DragonMusic>();
+            EditorUtil.SetRef(music, "dragon", dragon);
+            EditorUtil.SetRef(music, "tune", tune);
         }
 
         private static void Quest(Transform root, DragonMount dragon)

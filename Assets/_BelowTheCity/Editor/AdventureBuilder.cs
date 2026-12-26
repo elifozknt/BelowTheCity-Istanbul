@@ -58,6 +58,7 @@ namespace BelowTheCity.EditorTools
                 EditorUtil.SetRef(moves, "gliderVisual", glider);
                 EditorUtil.SetRef(moves, "rope", rope);
                 EditorUtil.SetRef(root.GetComponent<PlayerHealth>(), "explorer", moves);
+                RaceCarBuilder.Scarf(root);   // PART 17
                 PrefabUtility.SaveAsPrefabAsset(root, path);
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }

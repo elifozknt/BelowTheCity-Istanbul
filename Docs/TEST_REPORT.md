@@ -1,5 +1,21 @@
 # TEST_REPORT
 
+## PART 17 — 26 December 2026
+| # | Test | Result |
+|---|---|---|
+| 1 | Compilation in Unity 6000.3.31f1 | ✅ no compile errors |
+| 2 | NUnit EditMode, run outside Unity with the API stubs | ✅ **141/141** |
+| 3 | Unity: Build → Validate Project | ✅ 0 errors, 0 warnings, 44 checks passed |
+| 4 | Windows build | ✅ Succeeded, 0 errors, 0 warnings, 236.3 MB, 53 s (`Builds/Windows_Yeni`, 26 Dec 2026 19:24). The finished .exe has not been played yet |
+| 5 | Race car, Play mode in the Editor | ✅ get in, the mission step counts, drive, brake, stands still. About 1.5 s of throttle: 31 km/h with the final tyres (27 km/h took about 3 s before) |
+| 6 | Scarf | ✅ visible while walking and while sitting in the car |
+| 7 | Music (developer menu: Name the music) | ✅ `music_dragon` in the air, `music_istanbul` again after landing and getting off |
+
+Found and fixed: the phone booth in the metro had no free place and was left out in PART 16; it now stands at the start of the platform (placed without a warning, not yet used by playing).
+
+**Not yet tested by playing:** all of chapter 1 with the race car (chase, ambush, bridge, rolling over).
+
+
 ## PART 16 — 26 December 2026
 | # | Test | Result |
 |---|---|---|

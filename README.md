@@ -11,10 +11,14 @@ A delivery courier in Istanbul follows a mysterious signal. It leads to a metro 
 - Repairing the energy lines brings the lights back.
 - When the core wakes up, fireworks go off over the Bosphorus.
 
-## Status: PART 16
+## Status: PART 17
 The game can be played from start to finish: 5 missions, 3 NPC types, 4 scenes, win and lose conditions. Audio, VFX, quality settings and build tools are included.
-- The code was compiled outside Unity with the real C# compiler. **139/139 tests pass.** The Unity API symbols the code uses were checked against the Unity source (`Docs/TEST_REPORT.md`).
+- The code was compiled outside Unity with the real C# compiler. **141/141 tests pass.** The Unity API symbols the code uses were checked against the Unity source (`Docs/TEST_REPORT.md`).
 - The build is made with one menu command: `Docs/BUILD.md`.
+- **PART 17: race car, scarf and flight tune** (`Editor/RaceCarBuilder.cs`, `Scripts/Story/DragonMusic.cs`)
+  - The courier drives an open-wheel race car instead of the van. Own model without any team or sponsor; the mission, the WheelColliders and the driving code are the same, with its own settings asset and engine sound.
+  - The teacher avatar wears a yellow and red striped scarf (own model, no club emblem). Clothes and hair are unchanged.
+  - An original tune plays while the dragon flies; on the ground the music of the scene comes back.
 - **PART 16: "Kerem nerede?" - darkness, phones and a dragon** (`Scripts/Story/`, placed by `Editor/StoryBuilder.cs`)
   - **A real power cut** (`CityBlackout.cs`, `WorldConditionActivator.cs`): after the delivery the sky turns to moonlight and the lamps, windows and signs go out in a wave. A torch (N) switches itself on.
   - **Ringing phone booths** (`PhoneBooth.cs`): Kerem calls, the talk is shown as subtitles.
@@ -120,7 +124,7 @@ Full table and honest status: `Docs/RUBRIC_CHECKLIST.md`
 | UI | 7 | Event-driven HUD, step list, directions, countdown, chapter card, minimap + GPS, phone, world-space prompts and enemy health bars, ?/! icons, settings |
 | Animation/VFX | 8 | Rocketbox courier: speed blend tree, airborne, driving, phone, cheer; sparks, explosions, fireworks, light wave, camera shake, damage flash, post-processing |
 | Audio | 5 | 4 music + 4 ambience loops (by Dual World state), 50+ effects, 3D sources, 4-channel volume settings |
-| Code | 7 | Small components, ScriptableObject data and event channels, interfaces, asmdefs, 139 unit tests |
+| Code | 7 | Small components, ScriptableObject data and event channels, interfaces, asmdefs, 141 unit tests |
 | Build | 5 | `BuildTools` (validation + build + report), quality presets, F2/F10 measurement, SRP Batcher, shadow budget |
 
 ## Documents

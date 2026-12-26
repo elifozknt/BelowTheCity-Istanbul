@@ -17,7 +17,7 @@ MonoBehaviour:
   summary: "Mesainin son paketi. Al\u0131c\u0131: Kemal Usta, Karak\xF6y \u0130skelesi."
   giverName: "Karak\xF6y Kargo \u2014 \u015Eef"
   startMessage: "Deniz, son paket seninle. \xD6nce bacaklar\u0131n\u0131 a\xE7, sonra
-    kamyonete bin. Kemal Usta iskelede bekliyor."
+    yar\u0131\u015F arabana bin. Kemal Usta iskelede bekliyor."
   completeMessage: "Teslimat kaydedildi. \u0130yi ak\u015Famlar Deniz."
   completionFlag: mission.delivery.done
   objectives:
@@ -39,7 +39,7 @@ MonoBehaviour:
     onCompleteMessage: 
     timeLimit: 0
     timeoutReason: 
-  - description: Kamyonete bin (F)
+  - description: "Yar\u0131\u015F arabana bin (F)"
     type: 2
     targetId: delivery_van
     markerTargetId: 
