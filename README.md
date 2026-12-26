@@ -11,10 +11,17 @@ A delivery courier in Istanbul follows a mysterious signal. It leads to a metro 
 - Repairing the energy lines brings the lights back.
 - When the core wakes up, fireworks go off over the Bosphorus.
 
-## Status: PART 12
+## Status: PART 15
 The game can be played from start to finish: 5 missions, 3 NPC types, 4 scenes, win and lose conditions. Audio, VFX, quality settings and build tools are included.
-- The code was compiled outside Unity with the real C# compiler. **120/120 tests pass.** The Unity API symbols the code uses were checked against the Unity source (`Docs/TEST_REPORT.md`).
+- The code was compiled outside Unity with the real C# compiler. **130/130 tests pass.** The Unity API symbols the code uses were checked against the Unity source (`Docs/TEST_REPORT.md`).
 - The build is made with one menu command: `Docs/BUILD.md`.
+- **PART 15: more freedom and a mystery case**
+  - New moves (`ExplorerMoves.cs`): double jump, glide (hold Space in the air), grappling hook (Z), ground slam (X in the air), echo vision (H).
+  - The case **"Kerem'in Son Gecesi"** (`CaseFile.cs`): find five echoes of the past, then accuse one of three suspects. The right answer gives reputation, equipment and a longer hook.
+- **PART 14: a more modern Istanbul**
+  - Contemporary facades with 3D balconies and lobbies, lit shop windows, remodelled cars, palms, trees and bus stops.
+  - Talking street vendors, fishermen and tea guests. The vendors' clues solve the four-stone riddle in the metro cistern (`SymbolPuzzle.cs`). A ghost tram runs during the blackout.
+- **PART 13: "Kayıp Kurye"** (`LostCourier.cs`): six voice logs of a lost courier across the three playable scenes; own Blender props (simit cart, fruit stall, fishing sets, cats, seagulls).
 - **PART 11–12** (teammate):
   - Free-look camera while driving, seated pose for the driver.
   - Difficulty setting.
@@ -38,7 +45,7 @@ The game can be played from start to finish: 5 missions, 3 NPC types, 4 scenes, 
   - **8 real human models** (Rocketbox, MIT) instead of capsule figures, with separate female and male animations.
   - **6 side jobs**: Galata Raid, Pier Defense, Runaway Van chase, Bosphorus Race, Lost Cargo, Taxi Master. Every job earns reputation (★).
   - **Gunfights**: aim (right click), fire (left click), reload (R). Headshots; enemies that take cover and fire in bursts (security guards, mercenaries).
-- **PART 7** (`Docs/SETUP_PART7.md`): **real Istanbul map** (OpenStreetMap). Real streets, building footprints, coastline, hills, the Galata and 15 July bridges, mosques, the Maiden's Tower. Mission locations are moved to their real places.
+- **PART 7** (`Docs/SETUP_PART7.md`): optional importer that can build the city from an OpenStreetMap file. **It is not used in the submitted game:** the playable Istanbul is our own hand-made map inspired by Karaköy, Galata and Taksim.
 - **PART 6** (`Docs/SETUP_PART6.md`):
   - Original **luxury vehicles**: clear-coat paint, LED strips, neon underglow.
   - **Crash damage**: dents, sparks, broken headlights, smoke and crash sounds.
@@ -60,6 +67,10 @@ Detailed steps: `Docs/SETUP_PART1.md` … `Docs/SETUP_PART10.md`
 | Move / camera | WASD / mouse, touchpad or arrow keys | Left / right stick |
 | Camera zoom | Wheel / two-finger scroll | — |
 | Run / jump | Shift / Space | Left stick press / A |
+| Double jump / glide | Space again in the air / hold Space in the air | — |
+| Grappling hook (up to 35 m; Space lets go) | Z | — |
+| Ground slam | X in the air | — |
+| Echo vision | H (on foot) | — |
 | Enter–exit vehicle | F | Y |
 | Aim / fire / reload | Right click / Left click / R | LT / RT / B |
 | Crouch (sneak) / dodge roll | X / C | — |
@@ -92,12 +103,12 @@ Full table and honest status: `Docs/RUBRIC_CHECKLIST.md`
 | NPC & AI | 25 | Civilian (6 states), Sentinel (8 states: vision cone + LOS + hearing + team alert), Mender (5 states, ally), armed enemies (`EnemyBrain`), NavMesh, stuck recovery |
 | Player & camera | 15 | `PlayerController` (CharacterController), Input System (keyboard, mouse, touchpad, gamepad), Cinemachine ThirdPersonFollow + Deoccluder |
 | Core loop | 10 | `GameManager` + `GameStateMachine`, 5 chapters (unlocking), timed objectives, checkpoints, Game Over (with cause) / Victory, menus |
-| Level design | 10 | Real Istanbul from OpenStreetMap: Karaköy, Galata, Taksim, garage, metro, cistern, District Zero (4 islands + upper level); procedural PBR textures |
+| Level design | 10 | Hand-made Istanbul inspired by the real districts: Karaköy, Galata, Taksim, garage, metro, cistern, District Zero (4 islands + upper level); procedural PBR textures |
 | Physics | 8 | WheelCollider vehicles, throwable energy cell and socket, lever/bridge, moving platform, explosive barrels, pickups, supply crates, triggers, raycasts |
 | UI | 7 | Event-driven HUD, step list, directions, countdown, chapter card, minimap + GPS, phone, world-space prompts and enemy health bars, ?/! icons, settings |
 | Animation/VFX | 8 | Rocketbox courier: speed blend tree, airborne, driving, phone, cheer; sparks, explosions, fireworks, light wave, camera shake, damage flash, post-processing |
 | Audio | 5 | 4 music + 4 ambience loops (by Dual World state), 50+ effects, 3D sources, 4-channel volume settings |
-| Code | 7 | Small components, ScriptableObject data and event channels, interfaces, asmdefs, 120 unit tests |
+| Code | 7 | Small components, ScriptableObject data and event channels, interfaces, asmdefs, 130 unit tests |
 | Build | 5 | `BuildTools` (validation + build + report), quality presets, F2/F10 measurement, SRP Batcher, shadow budget |
 
 ## Documents
@@ -114,7 +125,7 @@ Main character movement, game rules, weapons (one-shot sniper, three-shot pistol
 ## Credits
 - Characters and their animations: Microsoft Rocketbox Avatar Library (MIT, © 2020 Microsoft).
 - Teacher avatar: made with MetaPerson Creator (Avatar SDK), with the teacher's consent. Teacher animations: Adobe Mixamo.
-- Map data: © OpenStreetMap contributors (ODbL 1.0).
+- Map: hand-made, no map data is included. If the optional PART 7 importer is used: © OpenStreetMap contributors (ODbL 1.0).
 - Font: LiberationSans (SIL OFL).
-- Geometry, textures, music and sound effects were generated by code in this project (CC0).
+- Geometry, textures, music and sound effects were generated by code in this project (CC0), including the Blender models made with the scripts in `tools/`.
 - No ready-made game template or kit was used. Details: `Docs/ASSET_CREDITS.md`.

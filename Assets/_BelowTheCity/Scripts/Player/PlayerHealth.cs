@@ -23,6 +23,8 @@ namespace BelowTheCity.Player
         [Tooltip("Landing faster than this (m/s) hurts.")]
         [SerializeField, Min(0f)] private float fallDamageSpeed = 13f;
         [SerializeField, Min(0f)] private float damagePerExtraSpeed = 8f;
+        [Tooltip("PART 15: a ground slam absorbs its own landing.")]
+        [SerializeField] private BelowTheCity.Abilities.ExplorerMoves explorer;
 
         private float current;
         private float lastDamageTime = float.NegativeInfinity;
@@ -70,6 +72,7 @@ namespace BelowTheCity.Player
         {
             float impact = -lowestVerticalSpeed;
             lowestVerticalSpeed = 0f;
+            if (explorer != null && explorer.AbsorbsLanding) return;
             if (impact > fallDamageSpeed)
                 TakeDamage((impact - fallDamageSpeed) * damagePerExtraSpeed, transform.position, null);
         }

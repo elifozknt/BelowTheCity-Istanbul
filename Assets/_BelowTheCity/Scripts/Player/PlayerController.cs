@@ -219,10 +219,24 @@ namespace BelowTheCity.Player
             }
 
             // Çok yüksekten düşünce hız sonsuza gitmesin
-            verticalVelocity = Mathf.Max(verticalVelocity, -settings.maxFallSpeed);
+            // (süzülürken FallLimit bu sınırı daha da düşürür)
+            verticalVelocity = Mathf.Max(verticalVelocity, -(FallLimit ?? settings.maxFallSpeed));
         }
 
         // ---------------- Yardımcılar ----------------
+
+        /// <summary>PART 15: süzülürken en yüksek düşme hızı (m/s). null = normal düşüş.</summary>
+        public float? FallLimit { get; set; }
+
+        /// <summary>PART 15: karakteri havaya fırlatır ya da (eksi değerle) aşağı iter: çift zıplama, kanca, çakılma.</summary>
+        public void Launch(float vertical, Vector3 planar = default)
+        {
+            verticalVelocity = vertical;
+            planarVelocity += planar;
+            isGrounded = false;
+            lastGroundedTime = float.NegativeInfinity;      // coyote ile bir daha zıplamasın
+            lastJumpPressedTime = float.NegativeInfinity;
+        }
 
         private bool carriedOnGround;
 

@@ -1,5 +1,17 @@
 # TEST_REPORT
 
+## PART 13–15 — 26 December 2026
+| # | Test | Result |
+|---|---|---|
+| 1 | Compilation in Unity 6000.3.31f1 | ✅ no compile errors |
+| 2 | NUnit EditMode, run outside Unity with the API stubs | ✅ **130/130** |
+| 3 | Unity: Build → Validate Project (after the new content was placed) | ✅ 0 errors, 0 warnings, 44 checks passed |
+| 4 | Play mode in the Editor, BTC_Istanbul | ✅ double jump, grappling hook (and its "35 m" message), echo vision, talking to Balıkçı Rıza and his clue |
+| 5 | FPS counter in the Editor, "Orta" quality, spot readings (not the 30 s benchmark) | garage 106–121 FPS, waterfront 66–84 FPS, widest street views 46–64 FPS. Read before the last optimisation (people beyond about 70 m and palm leaf shadows left out) |
+
+**Not yet tested by playing:** glide and ground slam as separate moves, the case "Kerem'in Son Gecesi" from start to finish, the cistern riddle, the ghost tram, the six voice logs, and the finished Windows build. The F10 benchmark still has to be measured.
+
+
 ## PART 11–12 (teammate's changes) — 20 December 2026
 - The teammate's changes (72 C# files) were merged on top of PART 10.5. The compile-check stubs were extended for the new APIs they use (humanoid leg/shoulder bones, NavMesh area costs and carving, `NavMeshModifierVolume`, Cinemachine `ScreenComposerSettings`, model importer material remaps, skinned mesh bones/bind poses, `Texture2D.LoadImage`).
 - Compilation 0 errors. NUnit **120/120** (including the teammate's `Part11Tests` and `Part12Tests`).

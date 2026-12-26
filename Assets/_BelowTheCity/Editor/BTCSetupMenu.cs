@@ -35,6 +35,7 @@ namespace BelowTheCity.EditorTools
                 MetroSceneBuilder.Build(assets);
                 EditorUtility.DisplayProgressBar("Below The City", "District Zero scene...", 0.88f);
                 DistrictZeroSceneBuilder.Build(assets);
+                StreetLifeBuilder.AddToAllScenes();   // PART 13: props + lost courier side story
                 EditorUtility.DisplayProgressBar("Below The City", "Build settings...", 0.95f);
                 ConfigureBuildSettings();
                 AssetDatabase.SaveAssets();   // box meshes created while building scenes

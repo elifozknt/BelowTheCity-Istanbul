@@ -35,7 +35,7 @@ namespace BelowTheCity.EditorTools
             speedRoot.gameObject.SetActive(false);
 
             // ---- Controls card (left, above the health panel): only the keys for the current situation
-            var card = UIFactory.Panel("ControlsCard", t, GameplayHUDBuilder.HudBg, Vector2.zero, Vector2.zero, new Vector2(24f, 190f), new Vector2(424f, 500f));
+            var card = UIFactory.Panel("ControlsCard", t, GameplayHUDBuilder.HudBg, Vector2.zero, Vector2.zero, new Vector2(24f, 190f), new Vector2(424f, 580f));
             card.raycastTarget = false;
             var cardText = UIFactory.Text("Keys", card.transform, "", 22f, UIFactory.TextMain, TextAlignmentOptions.TopLeft);
             Anchor(cardText.rectTransform, Vector2.zero, Vector2.one, new Vector2(20f, 12f), new Vector2(-16f, -14f));
@@ -46,7 +46,7 @@ namespace BelowTheCity.EditorTools
             cardGroup.interactable = false;
             var hint = card.gameObject.AddComponent<HintFader>();
             EditorUtil.SetRef(hint, "label", cardText);
-            EditorUtil.SetString(hint, "onFootText", Keys("YÜRÜRKEN", "W A S D|Yürü", "Shift|Basılı tut: koş", "Fare|Etrafa bak", "Space|Zıpla", "X|Eğil: sessiz, zor görülürsün", "E|Konuş / kullan", "F|Araca bin", "M|Harita", "L|Görünüm: gündüz / gece / neon"));
+            EditorUtil.SetString(hint, "onFootText", OnFootKeys);
             EditorUtil.SetString(hint, "drivingText", Keys("ARAÇTA", "W / S|Gaz / fren, geri", "A / D|Sağa sola dön", "Fare|Etrafa bak", "Space|El freni", "Sol tık|Camdan ateş et", "R|Ters dönen aracı düzelt", "F|Dur ve in"));
             EditorUtil.SetString(hint, "fightText", Keys("ÇATIŞMADA", "Sağ tık|Nişan al", "Sol tık|Ateş et", "R|Şarjör değiştir", "C|Yuvarlan", "G|El bombası", "V|Zamanı yavaşlat", "1 – 5 / T|Silah değiştir / silahları gör", "B|Yumruk (mermisiz)", "K|Silah dükkânı"));
             UIFactory.WeaponBarPanel(t, false);   // small chip bottom right: the gun in hand; T opens all five
@@ -109,6 +109,10 @@ namespace BelowTheCity.EditorTools
         }
 
         /// <summary>"Key|what it does" lines in two columns.</summary>
+        /// <summary>PART 15: the explorer moves are listed here too (also written into the existing scenes by StreetLifeBuilder).</summary>
+        internal static string OnFootKeys => Keys("YÜRÜRKEN", "W A S D|Yürü", "Shift|Basılı tut: koş", "Space|Zıpla, havada bir daha", "Space tut|Havada süzül", "Z|Kanca", "H|Yankı görüşü",
+            "X|Eğil / havada çakıl", "E|Konuş / kullan", "F|Araca bin", "M|Harita", "L|Görünümü değiştir");
+
         private static string Keys(string title, params string[] rows)
         {
             var sb = new System.Text.StringBuilder($"<size=85%><color=#FF739E><b>{title}</b></color></size>");
