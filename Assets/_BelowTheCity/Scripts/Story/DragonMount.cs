@@ -26,6 +26,8 @@ namespace BelowTheCity.Story
         [SerializeField] private ParticleSystem breath;
         [SerializeField] private AudioSource roar;
         [SerializeField] private Light heart;
+        [Tooltip("PART 19: warm lights behind and in front of the saddle, only while somebody rides.")]
+        [SerializeField] private Light[] riderLights = new Light[0];
         [SerializeField] private FloatEventChannelSO speedChannel;
 
         [Header("Flight")]
@@ -78,6 +80,7 @@ namespace BelowTheCity.Story
             bool alive = IsAwake || orbitCentre.HasValue;   // the menu may have started the flight already
             rig.SetAsleep(!alive);
             if (heart != null) heart.enabled = alive;
+            LightRider();
             if (w != null) w.FlagChanged += OnFlag;
             if (!IsAwake && w != null && CityDistricts.Running(w.Data) >= CityDistricts.Count) Wake();
         }
@@ -126,6 +129,7 @@ namespace BelowTheCity.Story
             if (IsOccupied) return false;
             input = driver.GetComponentInChildren<PlayerInputReader>();
             occupied = true;
+            LightRider();
             SetKeys(true);
             return true;
         }
@@ -133,10 +137,16 @@ namespace BelowTheCity.Story
         public void Exit()
         {
             occupied = false;
+            LightRider();
             input = null;
             SetKeys(false);
             Speed = 0f;
             if (speedChannel != null) speedChannel.Raise(0f);
+        }
+
+        private void LightRider()
+        {
+            foreach (var l in riderLights) if (l != null) l.enabled = occupied;
         }
 
         private void SetKeys(bool on)

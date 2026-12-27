@@ -103,25 +103,26 @@ namespace BelowTheCity.Audio
 
         // ---------------------------------------------------------------- music & ambience
 
-        public void PlayMusic(AudioClip clip)
+        /// <summary>fadeSeconds below 0 = the normal crossfade. A song that starts with a voice needs a short one.</summary>
+        public void PlayMusic(AudioClip clip, float fadeSeconds = -1f)
         {
             if (clip == null || musicSources == null || musicSources[activeMusic].clip == clip && musicSources[activeMusic].isPlaying) return;
             if (musicFade != null) StopCoroutine(musicFade);
-            musicFade = StartCoroutine(Crossfade(musicSources, true, clip));
+            musicFade = StartCoroutine(Crossfade(musicSources, true, clip, fadeSeconds < 0f ? musicCrossfade : fadeSeconds));
         }
 
         public void StopMusic()
         {
             if (musicSources == null) return;
             if (musicFade != null) StopCoroutine(musicFade);
-            musicFade = StartCoroutine(Crossfade(musicSources, true, null));
+            musicFade = StartCoroutine(Crossfade(musicSources, true, null, musicCrossfade));
         }
 
         public void PlayAmbience(AudioClip clip)
         {
             if (ambienceSources == null || ambienceSources[activeAmbience].clip == clip && (clip == null || ambienceSources[activeAmbience].isPlaying)) return;
             if (ambienceFade != null) StopCoroutine(ambienceFade);
-            ambienceFade = StartCoroutine(Crossfade(ambienceSources, false, clip));
+            ambienceFade = StartCoroutine(Crossfade(ambienceSources, false, clip, musicCrossfade));
         }
 
         public void PlayUISound(AudioClip clip, float volume = 1f)
@@ -189,7 +190,7 @@ namespace BelowTheCity.Audio
             }
         }
 
-        private IEnumerator Crossfade(AudioSource[] pair, bool isMusic, AudioClip next)
+        private IEnumerator Crossfade(AudioSource[] pair, bool isMusic, AudioClip next, float seconds)
         {
             int from = isMusic ? activeMusic : activeAmbience;
             int to = 1 - from;
@@ -199,10 +200,10 @@ namespace BelowTheCity.Audio
             if (next != null) pair[to].Play(); else pair[to].Stop();
 
             float t = 0f;
-            while (t < musicCrossfade)
+            while (t < seconds)
             {
                 t += Time.unscaledDeltaTime;
-                float k = musicCrossfade > 0f ? Mathf.Clamp01(t / musicCrossfade) : 1f;
+                float k = seconds > 0f ? Mathf.Clamp01(t / seconds) : 1f;
                 if (isMusic) musicFadeLevel = k; else ambienceFadeLevel = k;
                 RefreshLoopVolumes();
                 yield return null;

@@ -46,7 +46,7 @@ namespace BelowTheCity.UI
                 chapterButtons[i].gameObject.SetActive(exists);
                 chapterButtons[i].interactable = open;
                 if (exists && i < chapterLabels.Length)
-                    chapterLabels[i].text = open ? $"{i + 1}.  {db.chapters[i].title.ToUpperInvariant()}" : $"{i + 1}.  KİLİTLİ";
+                    chapterLabels[i].text = open ? $"{i + 1}.  {TurkishText.Upper(db.chapters[i].title)}" : $"{i + 1}.  KİLİTLİ";
             }
             if (detail != null)
                 detail.text = db == null ? "" : $"{Mathf.Min(unlocked, db.chapters.Count)} / {db.chapters.Count} bölüm açık. Bir bölümü bitirince sonraki açılır.";

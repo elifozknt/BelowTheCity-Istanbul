@@ -40,7 +40,7 @@ namespace BelowTheCity.UI
 
             var db = ChapterDatabase.Instance;
             int chapter = db != null ? db.IndexOfMission(mission.missionId) : -1;
-            title.text = (chapter >= 0 ? $"BÖLÜM {chapter + 1}  •  " : "") + mission.title.ToUpperInvariant();
+            title.text = (chapter >= 0 ? $"BÖLÜM {chapter + 1}  •  " : "") + TurkishText.Upper(mission.title);
             Refresh();
             if (punch != null) StopCoroutine(punch);
             if (isActiveAndEnabled) punch = StartCoroutine(Punch());

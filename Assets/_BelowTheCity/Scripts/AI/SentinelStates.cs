@@ -126,6 +126,7 @@ namespace BelowTheCity.AI
     /// <summary>Short wind-up next to the player; if they are still in reach, they are caught.</summary>
     internal sealed class SentinelCaptureState : SentinelState
     {
+        private const float SecondGrabPause = 1.1f;   // time to break free
         private bool done;
         public SentinelCaptureState(SentinelBrain b) : base(b) { }
         public override string Name => "Capture";
@@ -149,6 +150,8 @@ namespace BelowTheCity.AI
                 done = true;
                 Brain.CatchPlayer();
             }
+            // PART 18: the player survived the first grab and did not run: grab again instead of standing still
+            else if (done && Brain.TimeInState >= Brain.Profile.captureTime + SecondGrabPause) Brain.ChangeState(Brain.Capture, reenter: true);
         }
     }
 

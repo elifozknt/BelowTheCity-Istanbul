@@ -2,9 +2,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using BelowTheCity.Core;
+using TMPro;
 using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace BelowTheCity.Performance
 {
@@ -21,10 +23,13 @@ namespace BelowTheCity.Performance
         private readonly float[] window = new float[240];
         private int windowCount, windowIndex;
         private ProfilerRecorder drawCalls, batches, triangles, setPass;
-        private GUIStyle style;
+        private GameObject panel;
+        private TextMeshProUGUI label;
+        private string shown;
         private bool visible;
         private bool benchmarking;
-        private float benchmarkEnd;
+        private float benchmarkStart, benchmarkEnd;
+        private const float SettleSeconds = 2f;   // the message and the panel appear first, then the frames are counted
         private readonly List<float> samples = new List<float>(4096);
         private string lastResult;
         private readonly List<float> overlayBuffer = new List<float>(240);
@@ -60,7 +65,7 @@ namespace BelowTheCity.Performance
             if (kb != null && kb.f2Key.wasPressedThisFrame) { visible = !visible; GameSettings.ShowFps = visible; }
             if (kb != null && kb.f10Key.wasPressedThisFrame && !benchmarking) StartBenchmark();
 
-            if (!benchmarking) return;
+            if (!benchmarking || Time.unscaledTime < benchmarkStart) return;
             samples.Add(dt);
             if (Time.unscaledTime >= benchmarkEnd) FinishBenchmark();
         }
@@ -69,7 +74,8 @@ namespace BelowTheCity.Performance
         {
             samples.Clear();
             benchmarking = true;
-            benchmarkEnd = Time.unscaledTime + benchmarkSeconds;
+            benchmarkStart = Time.unscaledTime + SettleSeconds;
+            benchmarkEnd = benchmarkStart + benchmarkSeconds;
             GameNotifications.Toast($"Performans ölçümü başladı ({benchmarkSeconds:0} sn) — normal oyna");
         }
 
@@ -89,19 +95,47 @@ namespace BelowTheCity.Performance
             Debug.Log($"[BTC] Benchmark {scene}: {s.AverageFps:0.0} avg FPS, 1% low {s.OnePercentLowFps:0.0}, worst {s.WorstMs:0.0} ms -> {file}");
         }
 
-        private void OnGUI()
+        // PART 19: OnGUI froze the game for 1.5-2.9 s on its first draw (it loads the fonts of Windows), so the panel uses the game's own font.
+        private void LateUpdate()
         {
-            if (!visible && !benchmarking) return;
-            if (style == null) style = new GUIStyle { fontSize = 16, richText = true, normal = { textColor = Color.white } };
-
+            bool show = visible || benchmarking;
+            if (panel == null) { if (!show) return; BuildPanel(); }
+            if (panel.activeSelf != show) panel.SetActive(show);
+            if (!show) return;
             if (Time.unscaledTime >= nextTextTime) { nextTextTime = Time.unscaledTime + 0.25f; overlayText = BuildText(); }
-            GUI.color = new Color(0f, 0f, 0f, 0.55f);
-            GUI.DrawTexture(new Rect(8, 8, 460, benchmarking || lastResult != null ? 92 : 70), Texture2D.whiteTexture);
-            GUI.color = Color.white;
-            GUI.Label(new Rect(16, 12, 450, 90), overlayText, style);
+            if (ReferenceEquals(shown, overlayText)) return;
+            label.text = shown = overlayText;
         }
 
-        // rebuilt 4 times per second, not every OnGUI call
+        private void BuildPanel()
+        {
+            panel = new GameObject("PerformancePanel");
+            panel.transform.SetParent(transform, false);
+            var canvas = panel.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 1100;   // above the fade
+            var back = new GameObject("Back").AddComponent<Image>();
+            back.transform.SetParent(panel.transform, false);
+            back.color = new Color(0f, 0f, 0f, 0.6f);
+            back.raycastTarget = false;
+            Place(back.rectTransform, new Vector2(8f, -8f), new Vector2(480f, 112f));
+            label = new GameObject("Text").AddComponent<TextMeshProUGUI>();
+            label.transform.SetParent(panel.transform, false);
+            label.font = TMP_Settings.defaultFontAsset;
+            label.fontSize = 16f;
+            label.color = Color.white;
+            label.raycastTarget = false;
+            Place(label.rectTransform, new Vector2(16f, -12f), new Vector2(464f, 104f));
+        }
+
+        private static void Place(RectTransform r, Vector2 at, Vector2 size)
+        {
+            r.anchorMin = r.anchorMax = r.pivot = new Vector2(0f, 1f);
+            r.anchoredPosition = at;
+            r.sizeDelta = size;
+        }
+
+        // rebuilt 4 times per second, not every frame
         private string BuildText()
         {
             overlayBuffer.Clear();

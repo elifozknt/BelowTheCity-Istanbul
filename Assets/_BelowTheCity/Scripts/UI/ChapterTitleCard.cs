@@ -41,7 +41,7 @@ namespace BelowTheCity.UI
             if (i < 0) return;
             lastShown = mission.missionId;
             number.text = $"BÖLÜM {i + 1}";
-            title.text = db.chapters[i].title.ToUpperInvariant();
+            title.text = TurkishText.Upper(db.chapters[i].title);
             tagline.text = db.chapters[i].tagline;
             if (routine != null) StopCoroutine(routine);
             if (isActiveAndEnabled) routine = StartCoroutine(Play());

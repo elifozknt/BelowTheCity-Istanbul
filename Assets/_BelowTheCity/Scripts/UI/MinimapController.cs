@@ -106,6 +106,7 @@ namespace BelowTheCity.UI
         private void LateUpdate()
         {
             if (mapCamera == null) return;
+            mapCamera.enabled = fullMap || Time.frameCount % 2 == 0;   // PART 19: icons every second frame are enough, saves a whole camera pass
             Vector3 focus = fullMap || !PlayerLocator.Exists ? fullMapCenter : PlayerLocator.Position;
             mapCamera.transform.position = new Vector3(focus.x, height, focus.z);
 

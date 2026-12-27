@@ -345,7 +345,7 @@ namespace BelowTheCity.EditorTools
             m.SetFloat("_SunSizeConvergence", 3f);
             m.SetFloat("_AtmosphereThickness", 1.0f);   // thicker air + a pink tint turned the whole sky green
             m.SetColor("_SkyTint", new Color(0.6f, 0.5f, 0.5f));
-            m.SetColor("_GroundColor", new Color(0.30f, 0.29f, 0.30f));
+            m.SetColor("_GroundColor", new Color(0.66f, 0.62f, 0.66f));   // PART 19: haze under the horizon instead of a black band
             m.SetFloat("_Exposure", 1.3f);
             EditorUtility.SetDirty(m);
             a.Mat["Sky"] = m;

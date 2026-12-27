@@ -1,5 +1,75 @@
 # TEST_REPORT
 
+## PART 19 — 27 December 2026 (frame rate, Profiler, dragon camera, new video)
+| # | Test | Result |
+|---|---|---|
+| 1 | NUnit EditMode, run outside Unity with the API stubs | ✅ **152/152** |
+| 2 | Rider visible on the dragon, seen in the .exe while mounting and flying | ✅ the flight camera is about 7 m behind him, two warm lights are on while he rides |
+| 3 | Camera stuck inside the dragon's neck while it stands on its plinth | ✅ fixed: the flat plinth had a capsule collider, which is a ball of 3 m |
+| 4 | Phone booth bell | changed: 5.5 s of ringing, 8 s of rest, after three calls 25 s of rest, and quieter (unit-tested, not listened to by a person yet) |
+| 5 | Validate Project | ✅ 0 errors, 0 warnings, 44 checks |
+| 6 | Windows build to hand in (`Builds/Windows_Yeni`) | ✅ Succeeded, 0 errors, 0 warnings, 236.4 MB, 42 s (not played through) |
+| 7 | Own song in `Muzik/ejderha.mp3`, tested in the film build | ✅ starts at take-off, without the slow fade-in (compared with the recorded sound) |
+
+**Unity Profiler** (development build of the game, 1920x1080, RTX 3050 6GB Laptop, about 600 frames each; recordings `Builds/Film/profile_chapterN.raw`, picture `Docs/PROFILER_CHAPTER1.jpg`):
+
+| Scene | Average frame | 99 % of the frames under | Garbage per frame |
+|---|---|---|---|
+| Istanbul, chapter 1 | 11.37 → **9.99 ms** | 21.85 → **16.09 ms** | **1.3 KB** |
+| Istanbul, chapter 3 | 13.35 → **11.12 ms** | 24.34 → **19.90 ms** | 74 → **1.6 KB** |
+| District Zero | 8.01 → 9.10 ms | 16.21 → **14.82 ms** | **1.9 KB** |
+
+(before → after the changes below. The largest part is waiting for the graphics card; no script of the game takes more than 0.3 ms.)
+
+**Frame rate** (the game's own 30 s F10 measurement, .exe, 1920x1080, same laptop, 27 December):
+
+| Scene | Average | 1 % low | Worst frame |
+|---|---|---|---|
+| Istanbul, chapter 1 (first scene after start) | 93.7 FPS | 34.3 FPS | 44.5 ms |
+| Istanbul, chapter 3 (dark city) | 88.6 FPS | 33.5 FPS | 41.9 ms |
+| District Zero | 108.7 FPS | 40.1 FPS | 34.8 ms |
+| Istanbul, chapter 1 again | 96.9 FPS | 40.3 FPS | 31.1 ms |
+
+What the Profiler led to:
+- The 2.4 s stall of PART 18 was the F2/F10 panel itself: `OnGUI` loads the fonts of Windows on its first draw. The panel now uses the game's own font.
+- `WorldConditionActivator` sorted a new list in every frame of the power-cut wave (74 KB of garbage per frame). It sorts once now.
+- 219 pipeline states are prepared while the menu is open (`ShaderWarmup.cs`).
+- The minimap is drawn every second frame, soft shadows are medium, ambient occlusion runs at half size.
+
+**Not yet done:** the whole story from chapter 1 to 5 in one go by a person, the last five rings, the Metro frame rate, a gamepad.
+
+## PART 18 — 26 December 2026 (demo video, played in the .exe)
+All tests in this part ran in a **Windows standalone build**, not in the Editor. The film build (`Builds/Film_Oyun`) is the same game plus the film tool (`Scripts/Film`, compiled only with `BTC_FILM`); a virtual keyboard and mouse press the real keys. Between scenes the player is moved to the next place and mission steps are skipped, so this is **not** a full play-through.
+
+| # | Test | Result |
+|---|---|---|
+| 1 | NUnit EditMode, run outside Unity with the API stubs | ✅ **145/145** |
+| 2 | Windows build to hand in (`Builds/Windows_Yeni`) | ✅ Succeeded, 0 errors, 0 warnings, 236.3 MB, 36 s |
+| 3 | Menu, settings, world look, New Game | ✅ |
+| 4 | Walk, run, double jump, roll, crouch, stairs, camera with the back to a wall | ✅ the camera stays in front of the wall |
+| 5 | Race car through the city (34 s), traffic and tram | ✅ |
+| 6 | Civilians: Wander, Observe, Interact, React (gunshot), Return | ✅ |
+| 7 | Gunfight, focus, grenade, pause and shop | ✅ |
+| 8 | Power cut, phone, hidden writing, Karaköy generator | ✅ |
+| 9 | Dragon: wakes up, mount, flight, first 5 of 10 rings | ✅ |
+| 10 | Metro: door, box thrown, Sentinel Patrol → Investigate → Return; sight → Chase → Capture → Game Over → Restart | ✅ |
+| 11 | District Zero: Mender, bridge lever, energy cell, repair under attack, Sentinels Stunned, lift | ✅ |
+| 12 | Core, countdown, lift, last scene, Victory screen | ✅ |
+| 13 | Exceptions in the game's own code in the log files | ✅ none (one exception came from the film tool itself, fixed) |
+
+**Frame rate** (the game's own 30 s F10 measurement, .exe, 1920x1080, RTX 3050 6GB Laptop):
+
+| Scene | Average | 1 % low | Worst frame |
+|---|---|---|---|
+| Istanbul, chapter 1 (first scene after start) | 89.2 FPS | 8.3 FPS | 2379.4 ms: one long stall, cause not found yet |
+| Istanbul, chapter 3 (dark city) | 92.3 FPS | 33.8 FPS | 41.6 ms |
+| District Zero | 116.0 FPS | 66.2 FPS | 20.8 ms |
+
+Found and fixed: a Sentinel stood still for ever after its first grab if the player survived it (now it grabs again after 1.1 s); the speedometer stayed on screen after restarting while driving; Turkish capital letters ("ALTıNDA"); a kinematic body warning when an energy cell is delivered.
+
+**Not yet done:** a Unity Profiler recording, the whole story from chapter 1 to 5 in one go by a person, the last five rings, the Metro frame rate, a gamepad.
+
+
 ## PART 17 — 26 December 2026
 | # | Test | Result |
 |---|---|---|

@@ -31,6 +31,12 @@ namespace BelowTheCity.Vehicles
 
         public bool IsDriving { get; private set; }
 
+        /// <summary>A new scene starts on foot. The channel keeps its last value, so restarting while driving left the speedometer on screen.</summary>
+        private void Awake()
+        {
+            if (drivingChannel != null) drivingChannel.Raise(false);
+        }
+
         public void EnterDrivingMode(IDrivable vehicle)
         {
             if (vehicle == null || IsDriving) return;

@@ -182,7 +182,7 @@ namespace BelowTheCity.EditorTools
             EditorUtil.SetInt(phone, "generatorsNeeded", generators);
             SetCondition(phone, condition);
             EditorUtil.SetStrings(phone, "lines", lines);
-            EditorUtil.SetRef(phone, "bell", Sound(go.transform, "Bell", "story_phone_ring", 0.9f, true, 1f, 60f));
+            EditorUtil.SetRef(phone, "bell", Sound(go.transform, "Bell", "story_phone_ring", 0.5f, true, 1f, 60f));
             EditorUtil.SetRef(phone, "voice", Sound(go.transform, "Voice", "story_phone_line", 0.6f, false, 0.4f, 30f));
             EditorUtil.SetRef(phone, "lamp", Lamp(go.transform, "RingLamp", new Vector3(0f, 2.05f, 0.1f), new Color(1f, 0.6f, 0.25f), 7f, 5f));
             EditorUtil.SetRef(phone, "beam", Beam(go.transform, "GlowGold"));
@@ -316,7 +316,10 @@ namespace BelowTheCity.EditorTools
             const float yaw = -21f, plinth = 0.22f;
             foreach (var c in Physics.OverlapBox(at + Vector3.up * 1.6f, new Vector3(2.2f, 1.2f, 3.6f), Quaternion.Euler(0f, yaw, 0f), ~0, QueryTriggerInteraction.Ignore))
                 Debug.LogWarning("[BTC Extras] The dragon stands in " + c.name);
-            EditorUtil.Cylinder("DragonPlinth", root, at, 3.1f, plinth, mats["Stone"]);
+            var stand = EditorUtil.Cylinder("DragonPlinth", root, at, 3.1f, plinth, mats["Stone"]);
+            // Unity gives a cylinder a capsule collider: on a flat disc that is an invisible ball of 3 m, and the rider camera got stuck in it.
+            Object.DestroyImmediate(stand.GetComponent<Collider>());
+            stand.AddComponent<MeshCollider>().sharedMesh = stand.GetComponent<MeshFilter>().sharedMesh;
 
             var go = EditorUtil.Empty("TaksimDragon", root, at + Vector3.up * plinth);
             go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
@@ -354,12 +357,17 @@ namespace BelowTheCity.EditorTools
             var mount = go.AddComponent<DragonMount>();
             EditorUtil.SetRef(mount, "rig", rig);
             EditorUtil.SetRef(mount, "model", model);
-            EditorUtil.SetRef(mount, "seat", EditorUtil.Empty("Seat", body, new Vector3(0f, 0.98f, 0.02f)).transform);
-            EditorUtil.SetRef(mount, "cameraTarget", EditorUtil.Empty("CameraTarget", go.transform, new Vector3(0f, 3.6f, -4.2f)).transform);
+            EditorUtil.SetRef(mount, "seat", EditorUtil.Empty("Seat", body, new Vector3(0f, 1.04f, 0.02f)).transform);
+            EditorUtil.SetRef(mount, "cameraTarget", EditorUtil.Empty("CameraTarget", go.transform, new Vector3(0f, 1.3f, 1.4f)).transform);   // PART 19: about 7 m behind the rider, so that he can be seen
             EditorUtil.SetRef(mount, "mouth", mouth);
             EditorUtil.SetRef(mount, "breath", Breath(mouth));
             EditorUtil.SetRef(mount, "roar", Sound(neck, "Roar", "story_dragon_roar", 1f, false, 0.6f, 220f));
             EditorUtil.SetRef(mount, "heart", Lamp(body, "HeartLight", new Vector3(0f, -0.6f, 2.1f), Turquoise, 8f, 4f));
+            EditorUtil.SetRefs(mount, "riderLights", new[]
+            {
+                Lamp(body, "RiderLight", new Vector3(0f, 2.75f, -1.5f), new Color(1f, 0.87f, 0.68f), 5.5f, 2.6f),
+                Lamp(body, "RiderLightFront", new Vector3(0.7f, 2.9f, 1.5f), new Color(1f, 0.87f, 0.68f), 4.5f, 3.4f)
+            });
             EditorUtil.SetRef(mount, "speedChannel", AssetDatabase.LoadAssetAtPath<Object>(BTCPaths.Events + "/EVT_VehicleSpeedKmh.asset"));
 
             var touch = EditorUtil.Empty("Touch", go.transform);

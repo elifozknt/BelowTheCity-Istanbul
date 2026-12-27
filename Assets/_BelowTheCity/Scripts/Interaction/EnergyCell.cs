@@ -15,8 +15,7 @@ namespace BelowTheCity.Interaction
         {
             IsLocked = true;
             var body = GetComponent<Rigidbody>();
-            body.linearVelocity = Vector3.zero;
-            body.angularVelocity = Vector3.zero;
+            if (!body.isKinematic) { body.linearVelocity = Vector3.zero; body.angularVelocity = Vector3.zero; }   // still in the hand: already kinematic
             body.isKinematic = true;
             GetComponent<Throwable>().enabled = false;   // cannot be picked up again
             foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;

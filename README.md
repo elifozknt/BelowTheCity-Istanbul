@@ -11,10 +11,18 @@ A delivery courier in Istanbul follows a mysterious signal. It leads to a metro 
 - Repairing the energy lines brings the lights back.
 - When the core wakes up, fireworks go off over the Bosphorus.
 
-## Status: PART 17
-The game can be played from start to finish: 5 missions, 3 NPC types, 4 scenes, win and lose conditions. Audio, VFX, quality settings and build tools are included.
-- The code was compiled outside Unity with the real C# compiler. **141/141 tests pass.** The Unity API symbols the code uses were checked against the Unity source (`Docs/TEST_REPORT.md`).
+## Status: PART 19
+The game can be played from start to finish: 5 missions, 4 NPC types, 4 scenes, win and lose conditions. Audio, VFX, quality settings and build tools are included.
+- The code was compiled outside Unity with the real C# compiler. **152/152 tests pass.** The Unity API symbols the code uses were checked against the Unity source (`Docs/TEST_REPORT.md`).
 - The build is made with one menu command: `Docs/BUILD.md`.
+- **PART 19: frame rate and dragon camera**
+  - The rider can be seen on the dragon: closer camera, two warm lights, no camera stuck in the plinth.
+  - Frame rate checked with the Unity Profiler (`Docs/TEST_REPORT.md`, `Docs/PROFILER_CHAPTER1.jpg`): prepared pipeline states, no more garbage in the power-cut wave, F2 panel without a stall.
+  - The phone booths pause between two calls.
+  - `DragonMusic.cs` plays the player's own `Muzik/ejderha.mp3` (folder next to the .exe) during the flight, if there is one. The song is not in this repository; the folder that is handed in holds one (`Docs/ASSET_CREDITS.md`).
+- **PART 18: demo video, filmed in the .exe** (`Scripts/Film/`, `Editor/FilmBuild.cs`)
+  - `Below The City → Film` builds the same game with a small film tool, which presses the keys and records every scene. The submitted build does not contain it.
+  - Fixed: a Sentinel no longer stands still after its first grab, the speedometer is gone after restarting while driving, Turkish capital letters.
 - **PART 17: race car, scarf and flight tune** (`Editor/RaceCarBuilder.cs`, `Scripts/Story/DragonMusic.cs`)
   - The courier drives an open-wheel race car instead of the van. Own model without any team or sponsor; the mission, the WheelColliders and the driving code are the same, with its own settings asset and engine sound.
   - The teacher avatar wears a yellow and red striped scarf (own model, no club emblem). Clothes and hair are unchanged.

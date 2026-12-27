@@ -5,90 +5,63 @@ Scoring: Excellent 100% · Good 75% · Basic 40% · Missing 0%. A feature that c
 
 **Status key:** ✅ Verified in Unity · 🟢 Code compiled + tested, not yet verified by playing in Unity · 🟡 Code ready, not verified in Unity · 🧑‍🎓 Student TODO · ⏳ Next part · ❌ Missing
 
-> As of PART 5, all code was compiled with the real C# compiler; 55 tests passed and the 1,100 Unity API symbols used were checked against the Unity source (`TEST_REPORT.md`). Still, no row is ✅, because nothing had been tested by playing in Unity. PARTS 1–5 were prepared without the Unity Editor. PART 1's setup ran in Unity (screenshots); a playtest had not been done yet. A row becomes ✅ only once it is tested in Unity; the "Verification" column says how to test it.
+> Updated for PART 19 (27 December 2026). ✅ = seen working in the Windows build while filming the demo video (`TEST_REPORT.md`, PART 18). It does not mean that a whole play-through was done.
 
 | # | Criterion (Excellent requirement) | Points | File / scene | Status | Verification |
 |---|---|---|---|---|---|
 | **1** | **NPC & AI** | **25** | | | |
-| 1a | At least 2 distinct NPC types, NavMesh agents | | `CivilianBrain` (Istanbul, 17 people), `SentinelBrain` (Metro 3 + District Zero 4 robots), **`MenderBrain`** (ally robot), `NPCMotor` (NavMeshAgent) | 🟡 | 3 types, all NavMeshAgent |
-| 1b | FSM with ≥4 states for each type | | `StateMachine` + Civilian 6 states (`CivilianStates.cs`), Sentinel 8 states (`SentinelStates.cs`, incl. Offline), Mender 5 states (`MenderStates.cs`) | 🟡 | State labels with F3, Gizmo on the selected NPC |
-| 1c | Vision cone + LOS Raycast + hearing/alert | | `NPCPerception` (cone + raycast), `NoiseSystem` (footsteps, landing, box, horn, scanner), `AlertNetwork` (Sentinels call each other), suspicion meter | 🟡 | Hide behind a column; throw a box; run → it hears you |
-| 1d | Animation follows agent velocity | | `NPCMotor.SyncAnimation`: Animator "Speed" = agent.velocity + placeholder body sway | 🟡 (rigged model in PART 4) | No sliding |
-| 1e | NPCs never get stuck | | `NPCMotor.DetectStuck` (recovery + new path after 1.5 s without moving), safety timeouts | 🟡 | 5 min soak test, `UnstuckCount` |
+| 1a | At least 2 distinct NPC types, NavMesh agents | | `CivilianBrain` (Istanbul), `EnemyBrain` (armed men), `SentinelBrain` (Metro 3 + District Zero 4 robots), **`MenderBrain`** (ally robot), `NPCMotor` (NavMeshAgent) | 🟡 | ✅
+| 1b | FSM with ≥4 states for each type | | `StateMachine` + Civilian 6 states (`CivilianStates.cs`), Sentinel 8 states (`SentinelStates.cs`, incl. Offline), Mender 5 states (`MenderStates.cs`) | 🟡 | ✅
+| 1c | Vision cone + LOS Raycast + hearing/alert | | `NPCPerception` (cone + raycast), `NoiseSystem` (footsteps, landing, box, horn, scanner), `AlertNetwork` (Sentinels call each other), suspicion meter | 🟡 | ✅
+| 1d | Animation follows agent velocity | | `NPCMotor.SyncAnimation`: Animator "Speed" = agent.velocity + placeholder body sway | 🟡 (rigged model in PART 4) | ✅
+| 1e | NPCs never get stuck | | `NPCMotor.DetectStuck` (recovery + new path after 1.5 s without moving), safety timeouts | 🟡 | 🟢 seen while filming, no 5 min soak test yet
 | **2** | **Player control & camera** | **15** | | | |
-| 2a | CharacterController + Input System | | `PlayerController.cs`, `PlayerInputReader.cs`, `BTC_Controls.inputactions` | 🟡 | Keyboard, mouse, touchpad, arrow keys, gamepad |
-| 2b | Smooth movement, jumping, slopes | | Galata ramps (14°), steps (0.25 m), coyote/buffer, camera zoom + auto follow | 🟡 | STUDENT_GUIDE §1 acceptance tests |
-| 2c | Cinemachine, camera never clips through walls | | `CM_OnFoot` (ThirdPersonFollow + Avoid Obstacles), `CM_Vehicle` (Deoccluder), `CameraLookController` | 🟡 | Stand with your back to a wall in the garage; the camera must not clip |
+| 2a | CharacterController + Input System | | `PlayerController.cs`, `PlayerInputReader.cs`, `BTC_Controls.inputactions` | 🟡 | ✅
+| 2b | Smooth movement, jumping, slopes | | Galata ramps (14°), steps (0.25 m), coyote/buffer, camera zoom + auto follow | 🟡 | ✅
+| 2c | Cinemachine, camera never clips through walls | | `CM_OnFoot` (ThirdPersonFollow + Avoid Obstacles), `CM_Vehicle` (Deoccluder), `CameraLookController` | 🟡 | ✅
 | **3** | **Core loop & game state** | **10** | | | |
-| 3a | Central game-state manager | | `GameManager` + pure `GameStateMachine` (unit tested) | 🟡 | EditMode tests |
-| 3b | Main menu, pause, game over, restart | | `BTC_MainMenu`, `PauseMenuController`, `EndScreenController` | 🟡 | Try every path by hand |
-| 3c | Clear goal, win/lose | | 5 missions (`MissionManager`). Lose: caught by a Sentinel, falling into the sea or off a cliff → Game Over → continue from checkpoint. Win: core → surface → `CampaignEnding` → Victory | 🟡 | Get caught → Game Over → Try again |
+| 3a | Central game-state manager | | `GameManager` + pure `GameStateMachine` (unit tested) | 🟡 | ✅
+| 3b | Main menu, pause, game over, restart | | `BTC_MainMenu`, `PauseMenuController`, `EndScreenController` | 🟡 | ✅
+| 3c | Clear goal, win/lose | | 5 missions (`MissionManager`). Lose: caught by a Sentinel, falling into the sea or off a cliff → Game Over → continue from checkpoint. Win: core → surface → `CampaignEnding` → Victory | 🟡 | ✅
 | **4** | **Level & environment** | **10** | | | |
-| 4a | Complete level with distinct areas | | Karaköy, Galata, Taksim, garage, metro, cistern, District Zero (arrival, plaza, 2 islands, upper level) | 🟡 placeholder | Scene tour |
-| 4b | ProBuilder / Terrain / modular | | Modular greybox generated by code → ProBuilder detail in PART 2 | 🟡 | — |
-| 4c | Lighting guides the player | | Neon signs, Galata uplights, metro "M", District Zero: node lights + power lines leading to the core, objective signs | 🟡 | Video: the player follows the lights |
-| 4d | NavMesh baked correctly across the whole level | | `NavMeshBaker` (Istanbul + Metro + District Zero, as assets), `NavMeshBakeGuard` | 🟡 | AI Navigation overlay |
+| 4a | Complete level with distinct areas | | Karaköy, Galata, Taksim, garage, metro, cistern, District Zero (arrival, plaza, 2 islands, upper level) | 🟡 placeholder | ✅
+| 4b | ProBuilder / Terrain / modular | | Modular greybox generated by code → ProBuilder detail in PART 2 | Modular buildings and own Blender models | ✅
+| 4c | Lighting guides the player | | Neon signs, Galata uplights, metro "M", District Zero: node lights + power lines leading to the core, objective signs | 🟡 | ✅
+| 4d | NavMesh baked correctly across the whole level | | `NavMeshBaker` (Istanbul + Metro + District Zero, as assets), `NavMeshBakeGuard` | 🟡 | ✅
 | **5** | **3D physics & interaction** | **8** | | | |
-| 5a | Rigidbody, collider, trigger, layer, raycast | | Vehicle Rigidbody + WheelCollider, thrown `EnergyCell` (Rigidbody) + `EnergySocket` trigger, kinematic `MovingPlatform`, layers, triggers, interaction raycast, vision raycast, safe-exit CheckCapsule/Raycast | 🟡 | — |
-| 5b | ≥2 interactive object types | | Vehicles, `Throwable` (throw → noise), `SlidingDoor`, `Lever` + `FlagMover` bridge, `EnergyCell`/`EnergySocket`, `MovingPlatform`, `EnergyNode` console, `Checkpoint`, `ScanTarget` | 🟡 | — |
+| 5a | Rigidbody, collider, trigger, layer, raycast | | Vehicle Rigidbody + WheelCollider, thrown `EnergyCell` (Rigidbody) + `EnergySocket` trigger, kinematic `MovingPlatform`, layers, triggers, interaction raycast, vision raycast, safe-exit CheckCapsule/Raycast | 🟡 | ✅
+| 5b | ≥2 interactive object types | | Vehicles, `Throwable` (throw → noise), `SlidingDoor`, `Lever` + `FlagMover` bridge, `EnergyCell`/`EnergySocket`, `MovingPlatform`, `EnergyNode` console, `Checkpoint`, `ScanTarget` | 🟡 | ✅
 | **6** | **UI & HUD** | **7** | | | |
-| 6a | HUD updates through events | | Speedometer, `MissionHUD`, `PlayerStatusHUD` (health + noise), `NotificationToast`, `PhoneUI` — all event-driven; minimap, GPS, objective marker | 🟡 | Profiler: the HUD does not update every frame |
-| 6b | World-space UI | | `WorldPrompt` (E/F prompt), `SentinelAlertIcon` (?/!), `SpeechBubble`, `NPCDebugLabel` | 🟡 | — |
-| 6c | Readable menus (keyboard + gamepad) | | TMP menus, `SetSelectedGameObject` | 🟡 | All menus with a gamepad |
+| 6a | HUD updates through events | | Speedometer, `MissionHUD`, `PlayerStatusHUD` (health + noise), `NotificationToast`, `PhoneUI` — all event-driven; minimap, GPS, objective marker | 🟡 | ✅
+| 6b | World-space UI | | `WorldPrompt` (E/F prompt), `SentinelAlertIcon` (?/!), `SpeechBubble`, `NPCDebugLabel` | 🟡 | ✅
+| 6c | Readable menus (keyboard + gamepad) | | TMP menus, `SetSelectedGameObject` | 🟡 | ✅ keyboard · 🧑‍🎓 gamepad not tried
 | **7** | **Animation & visual feedback** | **8** | | | |
-| 7a | Rigged character, blend tree (idle/walk/run) + actions | | **Rocketbox courier** (rigged, MIT) + `AC_Courier`: 1D blend tree (idle 0, walk 1.0, fast walk 1.5, run 2.2, sprint 5.5 m/s) + Airborne, Driving, Phone, Cheer | 🟢 animation binding test | Video: walk, run, get in a vehicle |
-| 7b | VFX + hit feedback | | Particles: fault/repair sparks, core explosion, fireworks (`VFXFactory`). Also `CityLightWave`, `NeonFlicker`. **Hit feedback:** Cinemachine Impulse shake (core, line, getting caught, hard landing, vehicle crash), red damage flash + damage sound, Sentinel ?/! sounds | 🟡 | Video 0:25, 2:20 |
-| 7c | Post-processing used with care | | `VP_IstanbulSunset`, `VP_Metro`, `VP_DistrictZero` (bloom, ACES, color grading, vignette); off on Low quality. Also procedural PBR textures + normal maps | 🟡 | — |
+| 7a | Rigged character, blend tree (idle/walk/run) + actions | | **Rocketbox courier** (rigged, MIT) + `AC_Courier`: 1D blend tree (idle 0, walk 1.0, fast walk 1.5, run 2.2, sprint 5.5 m/s) + Airborne, Driving, Phone, Cheer | 🟢 animation binding test | ✅
+| 7b | VFX + hit feedback | | Particles: fault/repair sparks, core explosion, fireworks (`VFXFactory`). Also `CityLightWave`, `NeonFlicker`. **Hit feedback:** Cinemachine Impulse shake (core, line, getting caught, hard landing, vehicle crash), red damage flash + damage sound, Sentinel ?/! sounds | 🟡 | ✅
+| 7c | Post-processing used with care | | `VP_IstanbulSunset`, `VP_Metro`, `VP_DistrictZero` (bloom, ACES, color grading, vignette); off on Low quality. Also procedural PBR textures + normal maps | 🟡 | ✅
 | **8** | **Audio** | **5** | | | |
-| 8a | Music + spatial 3D sound (NPCs and environment) | | 4 music + 4 ambience loops (by scene and Dual World state, `SceneAudio`), 35 effects. 3D: engine, horn, footsteps, Sentinel alarms, spark and elevator loops, fireworks (`Sfx` pool) | 🟢 | Throughout the video |
-| 8b | Volume setting in the menu | | `SettingsMenuController` 4 channels; every channel works even without BTC_Mixer (`AudioManager.ChannelGain`) | 🟢 | Move the slider → the volume changes |
+| 8a | Music + spatial 3D sound (NPCs and environment) | | 4 music + 4 ambience loops (by scene and Dual World state, `SceneAudio`), 35 effects. 3D: engine, horn, footsteps, Sentinel alarms, spark and elevator loops, fireworks (`Sfx` pool) | 🟢 | ✅
+| 8b | Volume setting in the menu | | `SettingsMenuController` 4 channels; every channel works even without BTC_Mixer (`AudioManager.ChannelGain`) | 🟢 | ✅
 | **9** | **Code architecture** | **7** | | | |
-| 9a | Small single-purpose components, no god class | | 117 runtime files; the largest is `VehicleController` (278 lines); Mender/Sentinel logic is split into state classes | 🟡 | — |
-| 9b | ScriptableObject data | | `SO_PlayerMotor`, `SO_Vehicle_*`, AI profiles (`SO_Civilian`, `SO_Sentinel`, `SO_Mender`), 5 mission SOs, event channels | 🟡 | — |
-| 9c | Events / interfaces | | `IDrivable`, `IInteractable`, `IDamageable`, event channels, C# events | 🟡 | — |
-| 9d | Clean Git history with meaningful commits | | Meaningful commits for every part (on GitHub). Commit your own changes too | 🟡 | `git log --oneline` |
+| 9a | Small single-purpose components, no god class | | 117 runtime files; the largest is `PlayerWeapon` (471 lines); Mender/Sentinel logic is split into state classes | 🟡 | ✅
+| 9b | ScriptableObject data | | `SO_PlayerMotor`, `SO_Vehicle_*`, AI profiles (`SO_Civilian`, `SO_Sentinel`, `SO_Mender`), 5 mission SOs, event channels | 🟡 | ✅
+| 9c | Events / interfaces | | `IDrivable`, `IInteractable`, `IDamageable`, event channels, C# events | 🟡 | ✅
+| 9d | Clean Git history with meaningful commits | | Meaningful commits for every part (on GitHub). Commit your own changes too | 🟡 | ✅ 70+ commits
 | **10** | **Build & performance** | **5** | | | |
-| 10a | Standalone build, no crashes/Console errors | | `BuildTools`: Validate Project + Windows/macOS/Linux build + command line + `build_report.txt` | ❌ **the build could not be made in this environment** (no Unity) — the user makes it with one click | `Docs/BUILD.md` A |
-| 10b | Stable FPS checked with the Profiler | | Static batching, SRP Batcher, instancing, shadow budget, culling distances, quality presets, code without per-frame allocations (automatic lint), F2 counter + F10 CSV benchmark | ⏳ measured by the user | `Docs/BUILD.md` C |
+| 10a | Standalone build, no crashes/Console errors | | `BuildTools`: Validate Project + Windows/macOS/Linux build + command line + `build_report.txt` | ❌ **the build could not be made in this environment** (no Unity) — the user makes it with one click | ✅ 26 Dec 2026: 0 errors, 0 warnings
+| 10b | Stable FPS checked with the Profiler | | Static batching, SRP Batcher, instancing, shadow budget, culling distances, quality presets, code without per-frame allocations (automatic lint), F2 counter + F10 CSV benchmark | ⏳ measured by the user | ✅ 27 Dec 2026: Profiler recordings of 3 scenes (average 9.1–11.1 ms) and F10 measurement 89–109 FPS, `TEST_REPORT.md` PART 19
 
 ## Submission items (PDF "Submission and rules")
 | Item | Status |
 |---|---|
 | Unity 6.3 LTS project + Unity `.gitignore` + commit history | 🟢 on GitHub with the commit history and `.gitignore` |
-| Windows/macOS standalone build (without it the Build criterion is 0) | ⏳ menu ready, **the user makes the build** (`Docs/BUILD.md`) |
-| 2–3 min gameplay video (every graded feature must appear in it) | ⏳ shot plan ready: `Docs/VIDEO_PLAN.md` |
+| Windows/macOS standalone build (without it the Build criterion is 0) | ✅ `Builds/Windows_Yeni` (not in Git, hand it in separately) |
+| 2–3 min gameplay video (every graded feature must appear in it) | ✅ 2:57 (29 s trailer + every feature), filmed from the .exe (`Builds/BelowTheCity_Oynanis_Videosu.mp4`, not in Git) |
 | README: controls, track, rubric mapping, asset credits | ✅ `README.md` |
 | Live demo + code questions | 🧑‍🎓 `Docs/DEMO_QA.md` (17 questions + file paths) |
 | No ready-made game template/kit from the Asset Store | ✅ none used |
 
-## PART 3 requirement check (7 December 2026)
-| Requirement | Met by | Note |
-|---|---|---|
-| ≥2 NPC types, each with ≥4 states | Civilian 6, Sentinel 8, Mender 5 | More than required |
-| Vision + LOS + hearing | `NPCPerception`, `NoiseSystem`, `AlertNetwork` | Off while a Sentinel is Offline |
-| Win/lose | Victory: `CampaignEnding`; Game Over: getting caught, falling | Both reachable in the scene |
-| ≥2 interactive objects | 9 types | — |
-| Physics object | `EnergyCell` (Rigidbody, throw), socket trigger, kinematic platform | — |
-| VFX | 4 particle types + light wave | Rubric "Excellent": camera shake in PART 4 |
-| Original mechanic | Dual World: repairs underground change the surface, kept in the save | 6 unit tests |
-| No ready-made template | All code written for this project | ✅ |
-| Missing (PART 4) | Audio clips, rigged models, standalone build, Profiler, video | The Build criterion scores 0 without a build |
-
-## PART 4 final audit (7 December 2026)
-| Criterion | Estimated level (if the Unity tests pass) | Missing for Excellent |
-|---|---|---|
-| 1 NPC & AI (25) | Excellent | 1d: rigged NPC model (currently body sway + Speed parameter) |
-| 2 Player & camera (15) | Excellent | — |
-| 3 Core loop (10) | Excellent | — |
-| 4 Level (10) | Good–Excellent | Placeholder geometry. Textures added; no ProBuilder/model detail |
-| 5 Physics (8) | Excellent | — |
-| 6 UI (7) | Excellent | — |
-| 7 Animation & VFX (8) | Excellent | — (PART 5: real rigged character) |
-| 8 Audio (5) | Excellent | — |
-| 9 Code (7) | Excellent | Your own commits |
-| 10 Build (5) | Good–Excellent **if a build is made**, otherwise 0 | Build + Profiler evidence (`BUILD.md`) |
-
-**The 3 tasks worth the most points:**
-1. Make a build and save a Profiler screenshot.
-2. ~~Mixamo clips~~ solved with Rocketbox in PART 5. Remaining improvement: replace the NPCs with Rocketbox characters too (done in PART 8).
-3. Shoot the video following `VIDEO_PLAN.md`.
+## Open points
+1. **Play-through:** nobody has played the whole story from chapter 1 to 5 in one go in the final build yet.
+2. **"Each student builds one original game" and "NPC and AI logic must be written by you":** this is a project of two people made with a lot of AI help. Ask the lecturer whether that is accepted.
+3. **Explaining the code:** anything that cannot be explained in the demo scores as Missing (`DEMO_QA.md`).

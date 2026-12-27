@@ -98,56 +98,80 @@ namespace BelowTheCity.World
 
             if (wave != null) StopCoroutine(wave);
             wave = null;
-            if (first || waveSpeed <= 0f) SetItems(on, float.MaxValue, Vector3.zero);
-            else wave = StartCoroutine(Wave(on));
+            FindChanges(on);
+            if (pending.Count == 0) return;
+            if (first || waveSpeed <= 0f) foreach (var c in pending) Apply(c);
+            else wave = StartCoroutine(Wave());
         }
 
-        /// <summary>Lamps change one after the other, starting where the player is, with a short flicker at the front.</summary>
-        private IEnumerator Wave(bool on)
+        private struct Change
         {
+            public int Index;
+            public bool IsLight, On;
+            public float Distance;
+        }
+
+        private readonly List<Change> pending = new List<Change>();
+
+        /// <summary>
+        /// Which lamps and windows differ from the new state, nearest first. PART 19: worked out once when the state changes;
+        /// before, every frame of the wave looked at all of them (1.2 ms and 74 KB a frame in the Profiler).
+        /// </summary>
+        private void FindChanges(bool on)
+        {
+            var data = WorldStateManager.Instance.Data;
             Vector3 start = PlayerLocator.Position;
-            for (float reach = 0f; reach < 600f; reach += waveSpeed * Time.deltaTime)
-            {
-                SetItems(on, reach, start);
-                yield return null;
-            }
-            SetItems(on, float.MaxValue, start);
-            wave = null;
-        }
-
-        private void SetItems(bool on, float reach, Vector3 start)
-        {
-            var data = WorldStateManager.Instance != null ? WorldStateManager.Instance.Data : null;
+            pending.Clear();
             for (int i = 0; i < lights.Count; i++)
             {
-                var l = lights[i];
-                if (l == null) continue;
-                Vector3 p = l.transform.position;
+                if (lights[i] == null) continue;
+                Vector3 p = lights[i].transform.position;
                 bool want = on || (districtAware && CityDistricts.IsPowered(data, p));
-                if (want == lightOn[i] && l.enabled == want) continue;
-                float ahead = reach - Vector3.Distance(p, start);
-                if (ahead < 0f) continue;
-                bool settled = ahead > FlickerWidth || reach == float.MaxValue;
-                l.enabled = settled ? want : Mathf.PerlinNoise(Time.time * 18f, i * 3.7f) > 0.5f;
-                if (settled) lightOn[i] = want;
+                if (want != lightOn[i] || lights[i].enabled != want) pending.Add(new Change { Index = i, IsLight = true, On = want, Distance = Vector3.Distance(p, start) });
             }
             for (int i = 0; i < renderers.Count; i++)
             {
-                var r = renderers[i];
-                if (r == null) continue;
-                Vector3 p = r.bounds.center;
+                if (renderers[i] == null) continue;
+                Vector3 p = renderers[i].bounds.center;
                 bool want = on || (districtAware && CityDistricts.IsPowered(data, p));
-                if (want == rendererOn[i]) continue;
-                if (reach - Vector3.Distance(p, start) < 0f) continue;
-                rendererOn[i] = want;
-                if (want) r.SetPropertyBlock(null);
-                else
-                {
-                    r.GetPropertyBlock(block);
-                    block.SetColor(EmissionId, Color.black);
-                    r.SetPropertyBlock(block);
-                }
+                if (want != rendererOn[i]) pending.Add(new Change { Index = i, On = want, Distance = Vector3.Distance(p, start) });
             }
+            pending.Sort((x, y) => x.Distance.CompareTo(y.Distance));
+        }
+
+        /// <summary>Lamps change one after the other, starting where the player is, with a short flicker at the front.</summary>
+        private IEnumerator Wave()
+        {
+            int done = 0;
+            for (float reach = 0f; done < pending.Count; reach += waveSpeed * Time.deltaTime)
+            {
+                for (; done < pending.Count && pending[done].Distance < reach - FlickerWidth; done++) Apply(pending[done]);
+                for (int i = done; i < pending.Count && pending[i].Distance < reach; i++)
+                {
+                    var c = pending[i];
+                    if (!c.IsLight) { if (rendererOn[c.Index] != c.On) Apply(c); }
+                    else if (lights[c.Index] != null) lights[c.Index].enabled = Mathf.PerlinNoise(Time.time * 18f, c.Index * 3.7f) > 0.5f;
+                }
+                yield return null;
+            }
+            wave = null;
+        }
+
+        private void Apply(Change c)
+        {
+            if (c.IsLight)
+            {
+                if (lights[c.Index] != null) lights[c.Index].enabled = c.On;
+                lightOn[c.Index] = c.On;
+                return;
+            }
+            rendererOn[c.Index] = c.On;
+            var r = renderers[c.Index];
+            if (r == null) return;
+            if (c.On) { r.SetPropertyBlock(null); return; }
+            r.GetPropertyBlock(block);
+            block.SetColor(EmissionId, Color.black);
+            r.SetPropertyBlock(block);
         }
 
         private const float FlickerWidth = 14f;
