@@ -4,6 +4,10 @@
 
 **Developers:** Elif Özkanat, Gülsüm Ceylan
 
+![Scenes from the game: Istanbul, race car, dragon flight, metro robots, District Zero, victory screen, driving, gunmen, blackout](Docs/images/SCREENSHOTS.jpg)
+
+Full report: [PDF](Docs/BelowTheCity_Final_Report.pdf) · [Word](Docs/BelowTheCity_Final_Report.docx)
+
 Final project for CSE 4213 Game Programming. Track: **3D**. Engine: Unity **6.3 LTS**. Packages: URP, Input System, Cinemachine 3, AI Navigation.
 
 A delivery courier in Istanbul follows a mysterious signal. It leads to a metro station that is on no map, and from there to District Zero, a high-tech city beneath Istanbul. **Dual World Energy System:** energy lines repaired underground change the Istanbul on the surface.
@@ -13,12 +17,12 @@ A delivery courier in Istanbul follows a mysterious signal. It leads to a metro 
 
 ## Status: PART 19
 The game can be played from start to finish: 5 missions, 4 NPC types, 4 scenes, win and lose conditions. Audio, VFX, quality settings and build tools are included.
-- The code was compiled outside Unity with the real C# compiler. **152/152 tests pass.** The Unity API symbols the code uses were checked against the Unity source (`Docs/TEST_REPORT.md`).
+- The code was compiled outside Unity with the real C# compiler. **153/153 tests pass.** The Unity API symbols the code uses were checked against the Unity source (`Docs/TEST_REPORT.md`).
 - The build is made with one menu command: `Docs/BUILD.md`.
 - **PART 19: frame rate and dragon camera**
   - The rider can be seen on the dragon: closer camera, two warm lights, no camera stuck in the plinth.
   - Frame rate checked with the Unity Profiler (`Docs/TEST_REPORT.md`, `Docs/PROFILER_CHAPTER1.jpg`): prepared pipeline states, no more garbage in the power-cut wave, F2 panel without a stall.
-  - The phone booths pause between two calls.
+  - The phone booths ring twice when the player comes near, then only their light calls him.
   - `DragonMusic.cs` plays the player's own `Muzik/ejderha.mp3` (folder next to the .exe) during the flight, if there is one. The song is not in this repository; the folder that is handed in holds one (`Docs/ASSET_CREDITS.md`).
 - **PART 18: demo video, filmed in the .exe** (`Scripts/Film/`, `Editor/FilmBuild.cs`)
   - `Below The City → Film` builds the same game with a small film tool, which presses the keys and records every scene. The submitted build does not contain it.
@@ -132,7 +136,7 @@ Full table and honest status: `Docs/RUBRIC_CHECKLIST.md`
 | UI | 7 | Event-driven HUD, step list, directions, countdown, chapter card, minimap + GPS, phone, world-space prompts and enemy health bars, ?/! icons, settings |
 | Animation/VFX | 8 | Rocketbox courier: speed blend tree, airborne, driving, phone, cheer; sparks, explosions, fireworks, light wave, camera shake, damage flash, post-processing |
 | Audio | 5 | 4 music + 4 ambience loops (by Dual World state), 50+ effects, 3D sources, 4-channel volume settings |
-| Code | 7 | Small components, ScriptableObject data and event channels, interfaces, asmdefs, 141 unit tests |
+| Code | 7 | Small components, ScriptableObject data and event channels, interfaces, asmdefs, 153 unit tests |
 | Build | 5 | `BuildTools` (validation + build + report), quality presets, F2/F10 measurement, SRP Batcher, shadow budget |
 
 ## Documents
@@ -145,6 +149,9 @@ Full table and honest status: `Docs/RUBRIC_CHECKLIST.md`
 
 ## Rules, state machines, who made what
 Main character movement, game rules, weapons (one-shot sniper, three-shot pistol), every state machine and the contribution list: `Docs/OYUN_KURALLARI_VE_DURUMLAR.md` (Turkish).
+
+## Copyright
+Copyright © 2026 Elif Özkanat and Gülsüm Ceylan. All rights reserved. Terms and the work of other people: `LICENSE.md`.
 
 ## Credits
 - Characters and their animations: Microsoft Rocketbox Avatar Library (MIT, © 2020 Microsoft).

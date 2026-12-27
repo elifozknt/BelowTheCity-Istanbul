@@ -3,12 +3,12 @@
 ## PART 19 — 27 December 2026 (frame rate, Profiler, dragon camera, new video)
 | # | Test | Result |
 |---|---|---|
-| 1 | NUnit EditMode, run outside Unity with the API stubs | ✅ **152/152** |
+| 1 | NUnit EditMode, run outside Unity with the API stubs | ✅ **153/153** |
 | 2 | Rider visible on the dragon, seen in the .exe while mounting and flying | ✅ the flight camera is about 7 m behind him, two warm lights are on while he rides |
 | 3 | Camera stuck inside the dragon's neck while it stands on its plinth | ✅ fixed: the flat plinth had a capsule collider, which is a ball of 3 m |
-| 4 | Phone booth bell | changed: 5.5 s of ringing, 8 s of rest, after three calls 25 s of rest, and quieter (unit-tested, not listened to by a person yet) |
+| 4 | Phone booth bell | changed: two calls of 3 s when the player is within 22 m, then silence; the lamp and the beam of light stay on (unit-tested, not listened to by a person yet) |
 | 5 | Validate Project | ✅ 0 errors, 0 warnings, 44 checks |
-| 6 | Windows build to hand in (`Builds/Windows_Yeni`) | ✅ Succeeded, 0 errors, 0 warnings, 236.4 MB, 42 s (not played through) |
+| 6 | Windows build to hand in (`Builds/Windows_Yeni`) | ✅ Succeeded, 0 errors, 0 warnings, 236.4 MB, 38 s (not played through) |
 | 7 | Own song in `Muzik/ejderha.mp3`, tested in the film build | ✅ starts at take-off, without the slow fade-in (compared with the recorded sound) |
 
 **Unity Profiler** (development build of the game, 1920x1080, RTX 3050 6GB Laptop, about 600 frames each; recordings `Builds/Film/profile_chapterN.raw`, picture `Docs/PROFILER_CHAPTER1.jpg`):
