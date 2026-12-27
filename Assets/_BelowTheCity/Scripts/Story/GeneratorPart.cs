@@ -14,7 +14,7 @@ namespace BelowTheCity.Story
         [SerializeField] private GameObject visual;
 
         private static WorldStateManager World => WorldStateManager.Instance;
-        private bool IsBattery => valveOf == null;
+        public bool IsBattery => valveOf == null;
         private bool Taken => World != null && World.HasFlag(BackupGenerator.BatteryFlag);
 
         public string InteractionPrompt => IsBattery ? "Bataryayı al" : "Vanayı aç";

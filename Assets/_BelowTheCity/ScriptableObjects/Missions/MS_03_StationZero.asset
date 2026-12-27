@@ -17,19 +17,36 @@ MonoBehaviour:
   summary: "Taksim metrosunun kapal\u0131 peronu. G\xFCvenlik robotlar\u0131na g\xF6r\xFCnme,
     g\xFCr\xFClt\xFC yapma. Kutu f\u0131rlat\u0131p dikkatlerini da\u011F\u0131t."
   giverName: Bilinmeyen Numara
-  startMessage: "Taksim metrosu. Kapal\u0131 peron. Robotlar sesi duyar \u2014 ko\u015Fma.
-    Teneke kutu f\u0131rlat\u0131p (Sol t\u0131k) dikkat da\u011F\u0131t."
+  startMessage: "Taksim metrosuna ineceksin. Ama \u00F6nce ta\u015F ejderhay\u0131 uyand\u0131r: \u00FC\u00E7 jenerat\u00F6r, turkuaz \u0131\u015F\u0131klar (N: fener). Acelen varsa do\u011Frudan metroya in."
   completeMessage: "Buras\u0131\u2026 \u0130stanbul'un alt\u0131nda ba\u015Fka bir
     \u015Fehir var. (Devam\u0131 PART 3)"
   completionFlag: mission.station.found
   objectives:
+  - description: "Ta\u015F ejderhay\u0131 uyand\u0131r: \u00FC\u00E7 jenerat\u00F6r\u00FC \u00E7al\u0131\u015Ft\u0131r"
+    type: 1
+    targetId: dragon.awake
+    markerTargetId: 
+    requireVehicle: 0
+    optional: 1
+    onCompleteMessage: 
+    timeLimit: 0
+    timeoutReason: 
+  - description: "Taksim'de uyanan ejderhaya bin (F), Space ile havalan"
+    type: 1
+    targetId: dragon.ridden
+    markerTargetId: 
+    requireVehicle: 0
+    optional: 1
+    onCompleteMessage: 
+    timeLimit: 0
+    timeoutReason: 
   - description: Taksim metrosuna in
     type: 4
     targetId: BTC_Metro
     markerTargetId: metro_entrance
     requireVehicle: 0
     optional: 0
-    onCompleteMessage: 
+    onCompleteMessage: "Kapal\u0131 peron. Robotlar sesi duyar, ko\u015Fma. Teneke kutu f\u0131rlat\u0131p (Sol t\u0131k) dikkat da\u011F\u0131t."
     timeLimit: 0
     timeoutReason: 
   - description: "Servis kap\u0131s\u0131n\u0131 a\xE7 (E), kapal\u0131 perona gir"

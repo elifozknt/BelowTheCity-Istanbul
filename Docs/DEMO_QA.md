@@ -39,6 +39,7 @@ Rubric: "a feature you cannot explain in the demo is scored as Missing." Each an
     - `WorldConditionActivator` updates the surface lights and the tram only when an event arrives.
 11. **Is the save system safe?** `SaveManager` writes to a `.tmp` file first, then replaces the real file; if writing is cut off, the old save is not corrupted. The JSON round trip is tested.
 12. **Do missions come from data?** Yes: `MissionDefinition` (ScriptableObject) holds the objectives and `MissionManager` matches them. Nodes repaired out of order are skipped automatically with `MissionLogic.IsAlreadySatisfied`.
+    - The two dragon steps of chapter 3 are `optional`: `MissionLogic.FindMatch` looks past them, so walking into the metro is always possible. `DragonGuide` (an `ObjectiveGuide`) gives the text and the marker of the next generator.
 
 ### UI, audio, performance
 13. **Does the HUD update every frame?** No. Mission, health and speed update through events. Only fading effects and the 5 Hz distance text run per frame.

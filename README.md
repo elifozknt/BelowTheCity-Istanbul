@@ -15,10 +15,13 @@ A delivery courier in Istanbul follows a mysterious signal. It leads to a metro 
 - Repairing the energy lines brings the lights back.
 - When the core wakes up, fireworks go off over the Bosphorus.
 
-## Status: PART 19
+## Status: PART 20
 The game can be played from start to finish: 5 missions, 4 NPC types, 4 scenes, win and lose conditions. Audio, VFX, quality settings and build tools are included.
-- The code was compiled outside Unity with the real C# compiler. **153/153 tests pass.** The Unity API symbols the code uses were checked against the Unity source (`Docs/TEST_REPORT.md`).
+- The code was compiled outside Unity with the real C# compiler. **161/161 tests pass.** The Unity API symbols the code uses were checked against the Unity source (`Docs/TEST_REPORT.md`).
 - The build is made with one menu command: `Docs/BUILD.md`.
+- **PART 20: the dragon is part of the story**
+  - Chapter 3 starts with two new steps: "wake the stone dragon" (three generators) and "ride it". The text, the marker and the GPS lead to the next battery, generator, valve and then to the dragon (`DragonGuide.cs`).
+  - Both steps are optional: walking into the metro skips them. The win condition is unchanged.
 - **PART 19: frame rate and dragon camera**
   - The rider can be seen on the dragon: closer camera, two warm lights, no camera stuck in the plinth.
   - Frame rate checked with the Unity Profiler (`Docs/TEST_REPORT.md`, `Docs/PROFILER_CHAPTER1.jpg`): prepared pipeline states, no more garbage in the power-cut wave, F2 panel without a stall.
@@ -37,7 +40,7 @@ The game can be played from start to finish: 5 missions, 4 NPC types, 4 scenes, 
   - **Three backup generators** (`BackupGenerator.cs`): carry a battery, follow a running light over the roofs, reach a valve in time. Each one lights its own district again.
   - **Hidden writing** (`HiddenWriting.cs`): Kerem's hints show only in the light of the torch.
   - **The dragon of Taksim** (`DragonMount.cs`): a stone statue that wakes up when all three generators run. It can be ridden and flown over the whole map. Optional quest "Işığın Halkaları": ten rings of light (`DragonQuest.cs`).
-  - **Last scene** (`StoryFinale.cs`): Kerem at the Galata tower, the dragon circling above. The missions and the win condition are unchanged.
+  - **Last scene** (`StoryFinale.cs`): Kerem at the Galata tower, the dragon circling above. The win condition is unchanged.
   - Modelled tram; real palms and the flying dragon behind the main menu.
 - **PART 15: more freedom and a mystery case**
   - New moves (`ExplorerMoves.cs`): double jump, glide (hold Space in the air), grappling hook (Z), ground slam (X in the air), echo vision (H).
@@ -136,7 +139,7 @@ Full table and honest status: `Docs/RUBRIC_CHECKLIST.md`
 | UI | 7 | Event-driven HUD, step list, directions, countdown, chapter card, minimap + GPS, phone, world-space prompts and enemy health bars, ?/! icons, settings |
 | Animation/VFX | 8 | Rocketbox courier: speed blend tree, airborne, driving, phone, cheer; sparks, explosions, fireworks, light wave, camera shake, damage flash, post-processing |
 | Audio | 5 | 4 music + 4 ambience loops (by Dual World state), 50+ effects, 3D sources, 4-channel volume settings |
-| Code | 7 | Small components, ScriptableObject data and event channels, interfaces, asmdefs, 153 unit tests |
+| Code | 7 | Small components, ScriptableObject data and event channels, interfaces, asmdefs, 161 unit tests |
 | Build | 5 | `BuildTools` (validation + build + report), quality presets, F2/F10 measurement, SRP Batcher, shadow budget |
 
 ## Documents

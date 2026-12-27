@@ -68,8 +68,8 @@ namespace BelowTheCity.Missions
         /// </summary>
         public static bool IsAlreadySatisfied(ObjectiveDefinition objective, BelowTheCity.Core.WorldStateData world) =>
             objective != null && world != null &&
-            objective.type == ObjectiveType.PowerNode &&
-            world.repairedEnergyNodes.Contains(objective.targetId);
+            (objective.type == ObjectiveType.PowerNode ? world.repairedEnergyNodes.Contains(objective.targetId)
+                : objective.type == ObjectiveType.Interact && world.HasFlag(objective.targetId));   // PART 20: the dragon may be awake already
     }
 
     /// <summary>One mission = ordered objectives + messages. Data only (rubric: ScriptableObjects).</summary>

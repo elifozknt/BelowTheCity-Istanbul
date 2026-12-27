@@ -210,10 +210,13 @@ namespace BelowTheCity.EditorTools
 
             var m3 = Mission("MS_03_StationZero", "m3_station_zero", "Station Zero", "Bilinmeyen Numara",
                 "Taksim metrosunun kapalı peronu. Güvenlik robotlarına görünme, gürültü yapma. Kutu fırlatıp dikkatlerini dağıt.",
-                "Taksim metrosu. Kapalı peron. Robotlar sesi duyar — koşma. Teneke kutu fırlatıp (Sol tık) dikkat dağıt.",
+                "Taksim metrosuna ineceksin. Ama önce taş ejderhayı uyandır: üç jeneratör, turkuaz ışıklar (N: fener). Acelen varsa doğrudan metroya in.",
                 "Burası… İstanbul'un altında başka bir şehir var. (Devamı PART 3)",
                 BelowTheCity.Core.WorldFlags.StationZeroFound,
-                Obj(ObjectiveType.EnterScene, BelowTheCity.Core.SceneIds.Metro, "Taksim metrosuna in", marker: "metro_entrance"),
+                // PART 20: optional, so the metro can be entered at once
+                Obj(ObjectiveType.Interact, BelowTheCity.Story.DragonMount.AwakeFlag, "Taş ejderhayı uyandır: üç jeneratörü çalıştır", optional: true),
+                Obj(ObjectiveType.Interact, BelowTheCity.Story.DragonMount.RiddenFlag, "Taksim'de uyanan ejderhaya bin (F), Space ile havalan", optional: true),
+                Obj(ObjectiveType.EnterScene, BelowTheCity.Core.SceneIds.Metro, "Taksim metrosuna in", marker: "metro_entrance", message: "Kapalı peron. Robotlar sesi duyar, koşma. Teneke kutu fırlatıp (Sol tık) dikkat dağıt."),
                 Obj(ObjectiveType.ReachLocation, "platform_zone", "Servis kapısını aç (E), kapalı perona gir"),
                 Obj(ObjectiveType.Interact, "hidden_panel", "Robotlara görünme, peronun sonundaki paneli aç (E)"),
                 Obj(ObjectiveType.ReachLocation, "station_zero_deep", "Gizli geçitten aşağı in"));

@@ -21,7 +21,7 @@ Every energy line repaired underground changes the surface: street lights and ne
 |---|---|---|---|
 | 1 | The Last Delivery: delivery by van, GPS route | Garage → Karaköy | Vehicle physics, HUD, GPS |
 | 2 | Unknown Signal: signal scan in Galata | Galata | Raycast interaction, scanner |
-| 3 | Station Zero: the metro and the hidden passage | Taksim metro | Trigger, scene change |
+| 3 | Station Zero: wake and ride the stone dragon (optional), then the metro and the hidden passage | Istanbul → Taksim metro | Trigger, scene change |
 | 4 | Machines Below: escape the Sentinels, repair nodes, Mender escort | District Zero | NPC AI (25 points), physics objects |
 | 5 | Wake the City: activate the core | Core → surface | Victory, Dual World |
 

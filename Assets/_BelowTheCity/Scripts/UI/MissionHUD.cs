@@ -51,7 +51,7 @@ namespace BelowTheCity.UI
         {
             if (mission == null || current < 0 || current >= mission.objectives.Count) return "";
             string text = needsVehicle ? NeedVehicleText : !string.IsNullOrEmpty(guide) ? guide : mission.objectives[current].description;
-            return $"<b>{text}</b>\n<color=#AEB4C4><size=70%>Adım {current + 1}/{mission.objectives.Count}</size></color>";
+            return $"<b>{text}</b>\n<color=#AEB4C4><size=70%>Adım {current + 1}/{mission.objectives.Count}{(mission.objectives[current].optional ? "  •  isteğe bağlı" : "")}</size></color>";
         }
 
         public const string NeedVehicleText = "Bir araca bin (F)";

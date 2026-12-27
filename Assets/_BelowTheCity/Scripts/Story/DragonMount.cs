@@ -5,6 +5,7 @@ using BelowTheCity.Core;
 using BelowTheCity.Events;
 using BelowTheCity.Input;
 using BelowTheCity.Interfaces;
+using BelowTheCity.Missions;
 using BelowTheCity.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -19,7 +20,7 @@ namespace BelowTheCity.Story
     /// </summary>
     public sealed class DragonMount : MonoBehaviour, IDrivable
     {
-        public const string AwakeFlag = "dragon.awake", Id = "dragon";
+        public const string AwakeFlag = "dragon.awake", RiddenFlag = "dragon.ridden", Id = "dragon";
 
         [SerializeField] private DragonRig rig;
         [SerializeField] private Transform model, seat, cameraTarget, mouth;
@@ -52,6 +53,7 @@ namespace BelowTheCity.Story
 
         public event Action TookOff;
         public bool IsAwake { get; private set; }
+        public bool IsRidden => occupied;
         public bool Grounded { get; private set; } = true;
         public float Speed { get; private set; }
 
@@ -105,6 +107,7 @@ namespace BelowTheCity.Story
             if (heart != null) heart.enabled = true;
             if (roar != null) roar.Play();
             CameraShake.Shake(transform.position, 0.8f, 150f);
+            MissionEvents.Report(ObjectiveType.Interact, AwakeFlag);   // PART 20: a step of chapter 3
         }
 
         /// <summary>The finale: circles a place by itself. A fixed ring, no AI.</summary>
@@ -198,6 +201,8 @@ namespace BelowTheCity.Story
                 vertical = climb;
                 Sfx.Play(SoundId.SlowMoWhoosh, transform.position);
                 TookOff?.Invoke();
+                if (WorldStateManager.Instance != null) WorldStateManager.Instance.SetFlag(RiddenFlag);
+                MissionEvents.Report(ObjectiveType.Interact, RiddenFlag);
             }
             float wantVertical = Grounded ? 0f : up ? climb : down ? -climb * 1.25f : 0f;
             vertical = Mathf.MoveTowards(vertical, wantVertical, climb * 2.6f * dt);

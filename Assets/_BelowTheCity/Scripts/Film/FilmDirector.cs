@@ -43,7 +43,8 @@ namespace BelowTheCity.Film
             // FilmTrailer.cs
             ("18_city", Take18City), ("19_power", Take19Power), ("20_car", Take20Car), ("21_blast", Take21Blast), ("22_roof", Take22Roof),
             ("23_beast", Take23Beast), ("24_robot", Take24Robot), ("25_deep", Take25Deep), ("26_core", Take26Core),
-            ("27_profile", Take27Profile)
+            ("27_profile", Take27Profile),
+            ("28_mission", Take28Mission)
         };
 
         private static string folder;

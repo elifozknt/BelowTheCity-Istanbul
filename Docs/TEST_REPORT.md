@@ -1,5 +1,17 @@
 # TEST_REPORT
 
+## PART 20 — 27 December 2026 (the dragon as mission steps of chapter 3)
+| # | Test | Result |
+|---|---|---|
+| 1 | NUnit EditMode, run outside Unity with the API stubs | ✅ **161/161** |
+| 2 | Film take 28 in the .exe, real keys, order Taksim → Galata → Karaköy (the player is moved between the places by the tool) | ✅ text and marker were right at each step: generator, valve, roof, battery, generator, dragon, take-off |
+| 3 | Run from the Taksim generator to its valve | ✅ 7.8 s of the 16 s |
+| 4 | Short way: new chapter 3, straight into the metro | ✅ both dragon steps are skipped, the next step is the service door |
+| 5 | Validate Project | ✅ 0 errors, 0 warnings, 44 checks |
+| 6 | Windows build to hand in (`Builds/Windows_Yeni`) | ✅ Succeeded, 0 errors, 0 warnings, 236.4 MB, 46 s (the same code as the film build above; not played through) |
+
+Not tested: climbing to the Galata roof and walking between the three districts in one go by a person.
+
 ## PART 19 — 27 December 2026 (frame rate, Profiler, dragon camera, new video)
 | # | Test | Result |
 |---|---|---|

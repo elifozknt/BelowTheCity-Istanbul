@@ -33,6 +33,7 @@ namespace BelowTheCity.EditorTools
             Writings(root);
             var dragon = Dragon(root);
             Quest(root, dragon);
+            EditorUtil.Empty("DragonGuide", root).AddComponent<DragonGuide>();   // PART 20: steps of chapter 3
             Music(root, dragon);
             Finale(root, dragon);
             Panel();

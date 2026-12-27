@@ -33,7 +33,8 @@ namespace BelowTheCity.Story
 
         private static WorldStateManager World => WorldStateManager.Instance;
         private string Flag => CityDistricts.FlagOf(district);
-        private bool Running => World != null && World.HasFlag(Flag);
+        public GeneratorTask Task => task;
+        public bool Running => World != null && World.HasFlag(Flag);
         public bool ValveOpen => deadline > 0f;
 
         public string InteractionPrompt =>
