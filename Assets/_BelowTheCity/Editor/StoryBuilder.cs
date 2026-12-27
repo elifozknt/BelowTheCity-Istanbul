@@ -517,12 +517,19 @@ namespace BelowTheCity.EditorTools
             Stretch(line.rectTransform, Vector2.zero, Vector2.one, new Vector2(28f, 10f), new Vector2(-24f, -46f));
             var status = UIFactory.Text("Status", root, "", 34f, new Color(1f, 0.82f, 0.35f), TextAlignmentOptions.Center, FontStyles.Bold);
             Stretch(status.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-460f, -250f), new Vector2(460f, -200f));
+            var keys = UIFactory.Panel("DragonKeys", root, new Color(0.02f, 0.05f, 0.08f, 0.6f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-520f, -288f), new Vector2(520f, -254f));
+            keys.raycastTarget = false;
+            var row = UIFactory.Text("Row", keys.transform, DragonMount.KeysRow, 19f, UIFactory.TextMain, TextAlignmentOptions.Center);
+            Stretch(row.rectTransform, Vector2.zero, Vector2.one, new Vector2(8f, 0f), new Vector2(-8f, 0f));
+            row.textWrappingMode = TextWrappingModes.NoWrap;
+            row.raycastTarget = false;
             who.raycastTarget = line.raycastTarget = status.raycastTarget = false;
             var panel = root.gameObject.AddComponent<StoryPanel>();
             EditorUtil.SetRef(panel, "call", group);
             EditorUtil.SetRef(panel, "speaker", who);
             EditorUtil.SetRef(panel, "line", line);
             EditorUtil.SetRef(panel, "status", status);
+            EditorUtil.SetRef(panel, "keys", keys.gameObject);
         }
 
         private static void Stretch(RectTransform rt, Vector2 min, Vector2 max, Vector2 offMin, Vector2 offMax)

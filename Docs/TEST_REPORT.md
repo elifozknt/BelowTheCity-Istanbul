@@ -8,7 +8,10 @@
 | 3 | Run from the Taksim generator to its valve | ✅ 7.8 s of the 16 s |
 | 4 | Short way: new chapter 3, straight into the metro | ✅ both dragon steps are skipped, the next step is the service door |
 | 5 | Validate Project | ✅ 0 errors, 0 warnings, 44 checks |
-| 6 | Windows build to hand in (`Builds/Windows_Yeni`) | ✅ Succeeded, 0 errors, 0 warnings, 236.4 MB, 46 s (the same code as the film build above; not played through) |
+| 6 | Windows build to hand in (`Builds/Windows_Yeni`) | ✅ Succeeded, 0 errors, 0 warnings, 236.4 MB, 30 s (not played through) |
+| 7 | Row with the flight keys, film take 7 in the .exe | ✅ visible during the whole flight, does not cover the ring line or the minimap |
+| 8 | Own song in the .exe | ✅ found and loaded (185 s) |
+| 9 | Own song in Play mode of the Editor | ✅ found and loaded from `Builds/Windows_Yeni/Muzik` (before this it was missing there and the other tune played) |
 
 Not tested: climbing to the Galata roof and walking between the three districts in one go by a person.
 

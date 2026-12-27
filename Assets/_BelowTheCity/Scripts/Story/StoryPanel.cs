@@ -9,6 +9,8 @@ namespace BelowTheCity.Story
     {
         [SerializeField] private CanvasGroup call;
         [SerializeField] private TMP_Text speaker, line, status;
+        [Tooltip("PART 20: one small row with the keys, while the player rides the dragon.")]
+        [SerializeField] private GameObject keys;
         [SerializeField, Min(1f)] private float lettersPerSecond = 34f;
         [SerializeField, Min(0f)] private float pause = 1.7f;
 
@@ -20,6 +22,7 @@ namespace BelowTheCity.Story
             Instance = this;
             call.alpha = 0f;
             status.text = "";
+            if (keys != null) keys.SetActive(false);
         }
 
         private void OnDestroy() { if (Instance == this) Instance = null; }
@@ -34,6 +37,11 @@ namespace BelowTheCity.Story
         public static void Status(string text)
         {
             if (Instance != null && Instance.status.text != text) Instance.status.text = text;
+        }
+
+        public static void Keys(bool on)
+        {
+            if (Instance != null && Instance.keys != null) Instance.keys.SetActive(on);
         }
 
         private IEnumerator Type(string who, string[] lines)

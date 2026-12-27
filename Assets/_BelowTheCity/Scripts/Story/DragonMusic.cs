@@ -26,6 +26,10 @@ namespace BelowTheCity.Story
         private IEnumerator Start()
         {
             string folder = Path.Combine(Path.GetDirectoryName(Application.dataPath) ?? "", OwnFolder);
+#if UNITY_EDITOR
+            if (!Directory.Exists(folder)) folder = Path.Combine("Builds", "Windows_Yeni", OwnFolder);   // Play mode: the song of the finished game
+#endif
+            folder = Path.GetFullPath(folder);
             foreach (var (ending, type) in new[] { (".mp3", AudioType.MPEG), (".ogg", AudioType.OGGVORBIS), (".wav", AudioType.WAV) })
             {
                 string file = Path.Combine(folder, OwnFile + ending);
@@ -39,6 +43,7 @@ namespace BelowTheCity.Story
                 if (own == null) continue;
                 own.name = OwnFile;
                 tune = own;
+                Debug.Log($"[BTC] dragon song: {file} ({own.length:0} s)");
                 yield break;
             }
         }

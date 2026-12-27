@@ -49,6 +49,9 @@ namespace BelowTheCity.Story
 
         public const string KeysText = "<size=85%><color=#FF739E><b>EJDERHADA</b></color></size>\n<b>Space</b><pos=34%>Havalan, yüksel\n<b>C</b><pos=34%>Alçal\n<b>W / S</b><pos=34%>Hızlan / yavaşla\n<b>A / D</b><pos=34%>Dön\n<b>Shift</b><pos=34%>Rüzgâr gibi uç\n<b>E</b><pos=34%>Işık nefesi\n<b>F</b><pos=34%>Yere konunca in";
 
+        /// <summary>The same keys in one row, at the top of the screen for the whole flight.</summary>
+        public const string KeysRow = "<b>Space</b> yüksel   •   <b>C</b> alçal   •   <b>W</b> hızlan   •   <b>S</b> yavaşla   •   <b>A D</b> dön   •   <b>Shift</b> çok hızlı   •   <b>E</b> ışık nefesi   •   <b>F</b> in (yerde)";
+
         private const float SeaLevel = 2.5f;
 
         public event Action TookOff;
@@ -134,6 +137,7 @@ namespace BelowTheCity.Story
             occupied = true;
             LightRider();
             SetKeys(true);
+            StoryPanel.Keys(true);
             return true;
         }
 
@@ -143,6 +147,7 @@ namespace BelowTheCity.Story
             LightRider();
             input = null;
             SetKeys(false);
+            StoryPanel.Keys(false);
             Speed = 0f;
             if (speedChannel != null) speedChannel.Raise(0f);
         }

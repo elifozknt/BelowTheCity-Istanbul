@@ -22,6 +22,7 @@ The game can be played from start to finish: 5 missions, 4 NPC types, 4 scenes, 
 - **PART 20: the dragon is part of the story**
   - Chapter 3 starts with two new steps: "wake the stone dragon" (three generators) and "ride it". The text, the marker and the GPS lead to the next battery, generator, valve and then to the dragon (`DragonGuide.cs`).
   - Both steps are optional: walking into the metro skips them. The win condition is unchanged.
+  - The flight keys stay in one small row at the top of the screen while the player rides the dragon.
 - **PART 19: frame rate and dragon camera**
   - The rider can be seen on the dragon: closer camera, two warm lights, no camera stuck in the plinth.
   - Frame rate checked with the Unity Profiler (`Docs/TEST_REPORT.md`, `Docs/PROFILER_CHAPTER1.jpg`): prepared pipeline states, no more garbage in the power-cut wave, F2 panel without a stall.
