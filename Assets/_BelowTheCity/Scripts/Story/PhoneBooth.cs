@@ -20,9 +20,9 @@ namespace BelowTheCity.Story
         [SerializeField] private GameObject beam;
         [SerializeField, Min(5f)] private float ringDistance = 60f;
 
-        /// <summary>PART 19: like a real phone: it rings, it rests, and after three calls it rests longer.</summary>
-        private const float RingFor = 5.5f, RestFor = 8f, LongRestFor = 25f;
-        private const int EagerCalls = 3;
+        /// <summary>PART 19: two short calls when the player comes near, then only the lamp and the beam of light call him.</summary>
+        private const float RingFor = 3f, RestFor = 5f, BellDistance = 22f;
+        private const int Calls = 2;
         private float ringingSince = -1f;
 
         private static WorldStateManager World => WorldStateManager.Instance;
@@ -37,11 +37,7 @@ namespace BelowTheCity.Story
         /// <summary>Pure rule, unit-tested: does the bell sound this many seconds after the phone started to call?</summary>
         public static bool BellSounds(float seconds)
         {
-            if (seconds < 0f) return false;
-            const float eager = EagerCalls * (RingFor + RestFor);
-            return seconds < eager
-                ? seconds % (RingFor + RestFor) < RingFor
-                : (seconds - eager) % (RingFor + LongRestFor) >= LongRestFor;
+            return seconds >= 0f && seconds < Calls * (RingFor + RestFor) && seconds % (RingFor + RestFor) < RingFor;
         }
 
         private bool Ringing => World != null && ShouldRing(World.Data, condition, generatorsNeeded, callNumber);
@@ -60,10 +56,10 @@ namespace BelowTheCity.Story
 
         private void Update()
         {
-            bool ring = Ringing && PlayerLocator.Exists && (PlayerLocator.Position - transform.position).sqrMagnitude < ringDistance * ringDistance;
-            if (!ring) ringingSince = -1f;
-            else if (ringingSince < 0f) ringingSince = Time.time;
-            bool sound = ring && BellSounds(Time.time - ringingSince);
+            float away = PlayerLocator.Exists ? (PlayerLocator.Position - transform.position).sqrMagnitude : float.MaxValue;
+            bool ring = Ringing && away < ringDistance * ringDistance;
+            if (ring && ringingSince < 0f && away < BellDistance * BellDistance) ringingSince = Time.time;
+            bool sound = ring && ringingSince >= 0f && BellSounds(Time.time - ringingSince);
             if (bell != null && bell.isPlaying != sound) { if (sound) bell.Play(); else bell.Stop(); }
             if (beam != null && beam.activeSelf != ring) beam.SetActive(ring);
             if (lamp != null) lamp.enabled = ring && Mathf.Repeat(Time.time, 0.8f) < 0.45f;
