@@ -3,7 +3,7 @@
 **Bütçe: 0 TL.** Yalnızca ticari kullanıma uygun ücretsiz assetler kullanılır. Lisansı belirsiz asset **kullanılmaz**.
 
 ## A. Projedeki assetler (final, PART 4)
-Tek üçüncü taraf asset ana karakterdir (**Microsoft Rocketbox, MIT**, aşağıda). Geri kalan her asset bu projede üretildi; proje bunları **CC0** olarak yayınlar.
+Üçüncü taraf assetler: MetaPerson ana karakteri, Mixamo animasyonları, **Microsoft Rocketbox (MIT)** karakterleri, LiberationSans yazı tipi ve "Gamsız Hayat" şarkısı (tam liste **D** tablosunda). Geri kalan her asset bu projede üretildi; proje bunları **CC0** olarak yayınlar.
 
 | Asset | Nasıl üretildi | Projede yolu | Lisans |
 |---|---|---|---|

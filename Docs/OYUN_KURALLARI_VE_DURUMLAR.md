@@ -38,7 +38,7 @@ Karakter **MetaPerson Creator** ile yapıldı (Humanoid iskelet). Animasyonlar *
 | Can **kendiliğinden dolmaz**. İlk yardım çantası (+40), erzak sandığı ödülü ya da yeniden başlama doldurur. | regenPerSecond = 0 | `PlayerHealth` |
 | Robot yakalarsa | 100 hasar (çoğu zaman yakalanma = Game Over) | `SO_Sentinel` → captureDamage |
 | Yüksekten düşme | Hız eşiğini aşarsa hasar | `PlayerHealth` |
-| Boğaz'a düşme | Ölüm | `PlayerHealth` → killHeight |
+| Boğaz'a düşme | Ölüm yok: karakter veya araç en yakın kıyıya geri konur | `WaterRescue` |
 | 5. bölüm kaçışı | 150 saniye | Görev verisi |
 | Ateş etmek ses çıkarır | Siviller kaçar, bekçiler bakmaya gelir | `WeaponDefinition` → noiseRadius |
 | Hızlı araba | 18 km/s üstü ve 9 m'den yakınsa siviller kaçar | `SO_Civilian` |
